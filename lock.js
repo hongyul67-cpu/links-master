@@ -421,6 +421,35 @@ window.HubLock = (function () {
     });
   }
 
+  /* 학기 교사 코드 생성기 (2026-12-03~) — 동료 선생님께 마스터 암호 대신 알려 줄 8자리.
+     1학기 3/1~8/31, 2학기 9/1~2월 말, 시작 2주 전부터 통한다. 코드 = HMAC(시크릿, "HONGT|"+"2027-1").
+     규칙은 _weekly/weekly.py 의 sem_code·semesters 와 똑같아야 한다(도구 빌드가 그쪽으로 감싼다).
+     시크릿(ms)이 있는 마스터 암호로 열었을 때만 값을 준다 — 학기 교사 코드로는 다음 학기 코드를 못 만든다. */
+  function semOf(d) {
+    var y = d.getFullYear(), m = d.getMonth() + 1;
+    if (m >= 3 && m < 9) return { id: y + '-1', from: new Date(y, 2, 1), to: new Date(y, 8, 1) };
+    if (m >= 9) return { id: y + '-2', from: new Date(y, 8, 1), to: new Date(y + 1, 2, 1) };
+    return { id: (y - 1) + '-2', from: new Date(y - 1, 8, 1), to: new Date(y, 2, 1) };
+  }
+  function semCode(ms, id) {
+    return crypto.subtle.importKey('raw', ms, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
+      .then(function (k) { return crypto.subtle.sign('HMAC', k, new TextEncoder().encode((info.tprefix || 'HONGT|') + id)); })
+      .then(function (sig) {
+        var u = new Uint8Array(sig);
+        return String((((u[0] << 24) >>> 0) + (u[1] << 16) + (u[2] << 8) + u[3]) % 90000000 + 10000000);
+      });
+  }
+  function semCodes() {
+    if (!info || info.role !== 'teacher' || !info.ms) return Promise.resolve(null);
+    var now = semOf(new Date()), next = semOf(addDays(now.to, 1)), ms = b64(info.ms);
+    return Promise.all([semCode(ms, now.id), semCode(ms, next.id)]).then(function (c) {
+      return [now, next].map(function (s, i) {
+        return { sem: s.id, code: pretty(c[i]), raw: c[i], from: iso(addDays(s.from, -14)), start: iso(s.from),
+                 to: iso(addDays(s.to, -1)), now: i === 0 };
+      });
+    });
+  }
+
   /* 공유 링크·내보내기 파일을 잠그는 데 쓴다.
      sk 는 암호문 안에만 있으므로, 받은 사람도 교사용 암호나 그 주 코드를 넣어야 풀린다.
      tools.enc 가 sk 를 넣기 전 빌드면 null — 그때는 build_lock.py 를 다시 돌린다. */
@@ -429,6 +458,6 @@ window.HubLock = (function () {
     return { sk: info.sk, kdf: kit.kdf, keys: kit.keys };
   }
 
-  return { mount: mount, open: open, forget: forget, codes: codes, panel: panel, shareKit: shareKit,
+  return { mount: mount, open: open, forget: forget, codes: codes, panel: panel, shareKit: shareKit, semCodes: semCodes,
            role: function () { return info && info.role; } };
 })();

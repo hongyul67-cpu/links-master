@@ -164,6 +164,15 @@
   .wkrow button.ghost{background:var(--card2);color:var(--tx);border:1px solid var(--line)}
   .wkrow button:hover{filter:brightness(1.1)}
   .wknote{margin:12px 0 0;font-size:12px;color:var(--dim);line-height:1.6}
+/* 학기 교사 코드(동료 선생님용) — 마스터 암호로 열었을 때만 */
+  .smbox{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
+  .smbox.off{display:none}
+  .smrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 10px;margin-top:8px;
+    background:var(--card2);border:1px solid var(--line);border-radius:10px}
+  .smrow .smid{font-weight:800;min-width:92px}
+  .smrow .smd{flex:1;font-size:12.5px;color:var(--dim);min-width:150px}
+  .smrow .smc{font-size:22px;font-weight:900;letter-spacing:2px;color:var(--warn);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .smrow button{padding:7px 12px;font-size:12.5px;font-weight:700;border-radius:9px;border:0;background:var(--accent);color:#fff;cursor:pointer;font-family:inherit}
   </style>
 </head>
 <body>
@@ -281,6 +290,13 @@
   </div>
   <p class="wknote">이 8자리 하나로 <b>공업일반 · 이 허브 · 반도체 · NCS</b> 가 모두 열립니다.
     그 주 월요일부터 <b>7일</b>만 통합니다. 교사용 암호를 알려 주면 기간 제한 없이 열리니 주의하세요.</p>
+  <div class="smbox off" id="smbox">
+    <div class="wkttl">🧑‍🏫 학기 교사 코드 <span style="font-weight:500;font-size:12.5px;color:var(--dim)">— 동료 선생님께는 마스터 암호 대신 이것을</span></div>
+    <div id="smrows"></div>
+    <p class="wknote">이 8자리로 잠금 도구를 열면 <b>선생님 화면</b>(이번 주 학생 코드·시험지 PDF)이 열립니다. 그 학기 동안만 통하고(시작 2주 전부터), 한 번 넣은 기기는 그 학기 동안 모든 도구가 선생님으로 열립니다.
+      새어도 그 학기로 끝나고, 이 코드로는 다음 학기 코드를 만들 수 없습니다. 이 허브(마스터)는 이 코드로 열리지 않습니다.<br>
+      ※ 학기 교사 코드를 아직 받지 않는 도구는 그 도구 빌드를 다시 돌려야 통합니다(작업지시-학기교사코드.md).</p>
+  </div>
 </div>
 
 <!-- 버전 · 점검 정보 -->
@@ -307,7 +323,7 @@
   </div>
 </div>
 
-<script src="lock.js?v=e93f10d3"></script>
+<script src="lock.js?v=f1f192bf"></script>
 <!-- 남이 만든 라이브러리는 vendor/ 에 직접 담아 두고 여기서만 부릅니다.
      예전에는 cdn.jsdelivr.net 에서 받아 썼는데, 학교 망이 막으면 QR이 안 만들어졌고
      암호를 넣는 이 화면에서 남의 서버 코드가 같이 도는 것도 마음에 걸렸습니다.
@@ -1174,7 +1190,7 @@ if (typeof HubLock === "undefined") {
   verFill();                      // 버전·점검 정보 채우기
 });
 
-/* 버전 표시 — 빌드 표식(lock.js?v=e93f10d3)과 실제 도구 수를 그대로 읽어 쓴다.
+/* 버전 표시 — 빌드 표식(lock.js?v=f1f192bf)과 실제 도구 수를 그대로 읽어 쓴다.
    숫자를 손으로 적어 두면 실제와 어긋나므로 화면에서 직접 센다.
    함수 선언이라 호이스팅되므로 위 mount 보다 늦게 적혀 있어도 된다. */
 function verFill(){
@@ -1206,7 +1222,29 @@ function wkFill(){
       else done();
     };
     document.getElementById("wkmore").onclick = function(){ HubLock.panel(); };
+    smFill();
   }).catch(function(){ box.classList.add("off"); });
+}
+/* 학기 교사 코드 — 이번 학기 · 다음 학기. 시크릿이 있는 마스터 암호로 열었을 때만(HubLock.semCodes) */
+function smFill(){
+  var sb = document.getElementById("smbox");
+  if(!HubLock.semCodes){ return; }
+  HubLock.semCodes().then(function(list){
+    if(!list){ sb.classList.add("off"); return; }
+    var rows = document.getElementById("smrows");
+    rows.innerHTML = list.map(function(s){
+      return '<div class="smrow"><span class="smid">'+s.sem+'학기'+(s.now?' (지금)':' (다음)')+'</span>'+
+        '<span class="smd">'+s.from+' ~ '+s.to+' 통함<br>학기 시작 '+s.start+'</span>'+
+        '<span class="smc">'+s.code+'</span><button type="button" data-c="'+s.raw+'">복사</button></div>';
+    }).join("");
+    Array.prototype.forEach.call(rows.querySelectorAll("button"), function(b){
+      b.onclick = function(){
+        var old = b.textContent, done = function(){ b.textContent = "복사됨 ✓"; setTimeout(function(){ b.textContent = old; }, 1400); };
+        if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(b.getAttribute("data-c")).then(done, done); else done();
+      };
+    });
+    sb.classList.remove("off");
+  }).catch(function(){ sb.classList.add("off"); });
 }
 </script>
 </body>
