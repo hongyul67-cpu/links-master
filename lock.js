@@ -439,11 +439,18 @@ window.HubLock = (function () {
         return String((((u[0] << 24) >>> 0) + (u[1] << 16) + (u[2] << 8) + u[3]) % 90000000 + 10000000);
       });
   }
-  function semCodes() {
+  /* all 이면 지금 학기부터 마지막 학기까지 전부. 마지막 = 학생 코드가 있는 기간(epoch + weeks주) 안에서
+     시작하는 학기 — weekly.py 의 semesters 와 같은 규칙(지금은 2031-1). epoch·weeks 가 없는 옛 빌드면 둘만. */
+  function semCodes(all) {
     if (!info || info.role !== 'teacher' || !info.ms) return Promise.resolve(null);
-    var now = semOf(new Date()), next = semOf(addDays(now.to, 1)), ms = b64(info.ms);
-    return Promise.all([semCode(ms, now.id), semCode(ms, next.id)]).then(function (c) {
-      return [now, next].map(function (s, i) {
+    var now = semOf(new Date()), next = semOf(addDays(now.to, 1)), ms = b64(info.ms), list = [now, next];
+    if (all && info.epoch && info.weeks) {
+      var p = info.epoch.split('-'), last = addDays(new Date(+p[0], +p[1] - 1, +p[2]), info.weeks * 7);
+      list = [now];
+      for (var s = next; s.from < last && list.length < 40; s = semOf(addDays(s.to, 1))) list.push(s);
+    }
+    return Promise.all(list.map(function (s) { return semCode(ms, s.id); })).then(function (c) {
+      return list.map(function (s, i) {
         return { sem: s.id, code: pretty(c[i]), raw: c[i], from: iso(addDays(s.from, -14)), start: iso(s.from),
                  to: iso(addDays(s.to, -1)), now: i === 0 };
       });
