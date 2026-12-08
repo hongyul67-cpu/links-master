@@ -6,9 +6,12 @@
    그래서 도구 목록(tools.enc)을 실제로 AES-GCM 으로 암호화해서 올리고,
    여기서 WebCrypto 로 푼다. 암호가 틀리면 복호화가 실패한다.
 
-   암호는 두 종류다 (수업용).
-     교사용 — 문구형, 만료 없음. 열면 그 주 학생 코드가 화면에 바로 나온다.
-     학생용 — 8자리 숫자, 그 주 월요일 ~ 다음 월요일 7일만.
+   암호는 세 종류다 (수업용).
+     교사용      — 문구형, 만료 없음. 열면 그 주 학생 코드가 화면에 바로 나온다.
+     학기 교사용 — 8자리 숫자, 그 학기(시작 2주 전 ~ 학기 끝)만. 동료 선생님께 알려 주는 것.
+                   시크릿(ms) 대신 그 학기 주들의 학생 코드 표(codes)만 들어 있어
+                   이번 주 코드는 보이지만 다음 학기 교사 코드는 만들 수 없다. (2026-12-08~)
+     학생용      — 8자리 숫자, 그 주 월요일 ~ 다음 월요일 7일만.
    본문은 내용키(CK) 하나로 암호화돼 있고, CK 가 암호마다 따로 감싸여 있다.
    그래서 어떤 암호로 열든 같은 자료가 나오지만, 기간은 암호문 안에 박혀 있어
    화면이나 이 파일을 고쳐도 만료를 넘길 수 없다.
@@ -25,6 +28,7 @@ window.HubLock = (function () {
      기간이 있는 학생 코드는 공용 키에 넣지 않는다 — 다른 도구가 만료된 것을 물게 된다. */
   var LS_OWN = 'hub_pw_v1';
   var LS_SHARED = 'hong_pw_v1';
+  var LS_SEM = 'hong_sem_v1';   // 학기 교사 코드 — 도구 공용. 기간이 있어 LS_SHARED 와 따로 둔다
 
   var ck = null;           // 내용키 — 데이터와 도판을 모두 이걸로 푼다
   var onOpen = null;
@@ -146,10 +150,12 @@ window.HubLock = (function () {
               localStorage.setItem(LS_OWN, pw);
               /* 만료되는 코드는 공용에 넣지 않는다 */
               if (!info.exp) localStorage.setItem(LS_SHARED, pw);
+              /* 학기 교사 코드는 그 학기 동안 다른 잠긴 도구도 교사로 열게 공용 학기 칸에 둔다 */
+              else if (info.role === 'teacher' && info.sem) localStorage.setItem(LS_SEM, pw);
             } catch (e) {}
             /* 교사용으로 직접 열었을 때만 코드 화면을 띄운다.
                저장된 암호로 조용히 열릴 때(quiet)는 수업 중이므로 바로 들어간다. */
-            if (!quiet && info.role === 'teacher' && info.ms) showCodes();
+            if (!quiet && isTeacher()) showCodes();
             else enter();
             return true;
           });
@@ -161,6 +167,8 @@ window.HubLock = (function () {
            지우면 망이 잠깐 끊긴 것만으로 다음에 또 암호를 물어보게 된다. */
         var pwWrong = (m !== 'NOFETCH' && m !== 'NOFILE');
         if (pwWrong) { try { localStorage.removeItem(LS_OWN); } catch (e2) {} }   // 공용 키는 건드리지 않는다
+        /* 끝난 학기 교사 코드는 공용 학기 칸에서도 뺀다 — 그대로 두면 열 때마다 헛시도한다 */
+        try { if (m === 'EXPIRED' && localStorage.getItem(LS_SEM) === pw) localStorage.removeItem(LS_SEM); } catch (e3) {}
         if (!quiet) {
           if (m === 'EXPIRED') say('사용 기간이 끝난 코드입니다 (' + e.when + '까지).<br>선생님께 이번 주 코드를 받으세요.', 'bad');
           else if (m === 'NOTYET') say('아직 쓸 수 없는 코드입니다.<br>' + e.when + '부터 쓸 수 있어요.', 'bad');
@@ -192,20 +200,36 @@ window.HubLock = (function () {
       });
   }
 
+  /* 교사로 열었나 — 마스터 암호(시크릿 ms 가 있다) 또는 학기 교사 코드(학생 코드 표 codes 가 있다) */
+  function isTeacher() { return !!(info && info.role === 'teacher' && (info.ms || info.codes)); }
+
+  /* 그 주 학생 코드. 마스터는 시크릿으로 계산하고, 학기 교사는 받은 표에서 읽는다(표 밖이면 null). */
+  function codeOf(mon) {
+    if (info.ms) return weekCode(b64(info.ms), mon);
+    return Promise.resolve((info.codes && info.codes[iso(mon)]) || null);
+  }
+
   /* 배포용으로 미리 불러 줘야 하므로 3개월(13주)치를 보여 준다.
      교실 화면에 띄울 때는 다음 주 코드가 보이지 않게 접어 둘 수 있다. */
   var WEEKS_SHOWN = 13;
 
-  function codeRows(ms, n) {
+  /* 학기 교사 코드로 열었으면 학기가 끝나는 주까지만 나온다(표에 있는 만큼) */
+  function codeRows(n) {
     var thisMon = monday(new Date());
     var mons = [];
     for (var i = 0; i < n; i++) mons.push(addDays(thisMon, i * 7));
-    return Promise.all(mons.map(function (m) { return weekCode(ms, m); }))
+    return Promise.all(mons.map(codeOf))
       .then(function (cs) {
         return mons.map(function (m, i) {
           return { mon: m, end: addDays(m, 7), code: cs[i], now: i === 0 };
-        });
+        }).filter(function (r) { return r.code; });
       });
+  }
+  /* 맨 아래 안내 — 학기 교사 코드로 연 선생님께는 그 코드를 학생에게 주지 말라고 한다 */
+  function noteHTML() {
+    return info.ms
+      ? '학생에게는 이 8자리 숫자만 알려 주세요.<br>교사용 암호를 알려 주면 기간 제한 없이 열립니다.'
+      : info.sem + '학기 교사 코드로 열었습니다.<br>학생에게는 위 8자리 숫자만 알려 주세요 — 교사 코드는 알려 주면 안 됩니다.';
   }
 
   function tableHTML(rows, folded) {
@@ -232,8 +256,8 @@ window.HubLock = (function () {
   }
 
   function showCodes() {
-    var ms = b64(info.ms);
-    codeRows(ms, WEEKS_SHOWN).then(function (rows) {
+    codeRows(WEEKS_SHOWN).then(function (rows) {
+      if (!rows.length) return enter();             // 표에 이번 주가 없으면(학기 시작 전 2주) 그냥 들어간다
       var box = $('gimBox');
       box.innerHTML =
         '<div class="ico">🧑‍🏫</div>' +
@@ -243,8 +267,7 @@ window.HubLock = (function () {
         '<div class="foldwarn" id="gimFold">교실 화면이면 <b>접어 두세요</b> · 눌러서 3개월치 보기</div>' +
         '<div class="codewrap">' + tableHTML(rows, true) + '</div>' +
         '<button id="gimGo2">목록 열기</button>' +
-        '<div class="note">학생에게는 이 8자리 숫자만 알려 주세요.<br>' +
-        '교사용 암호를 알려 주면 기간 제한 없이 열립니다.</div>';
+        '<div class="note">' + noteHTML() + '</div>';
       var folded = true;
       $('gimFold').onclick = function () {
         folded = !folded;
@@ -261,9 +284,9 @@ window.HubLock = (function () {
 
   /* 잠금이 풀린 뒤에도 코드를 다시 꺼내 볼 수 있게 (배포용) */
   function panel() {
-    if (!info || info.role !== 'teacher' || !info.ms) return false;
-    var ms = b64(info.ms);
-    codeRows(ms, WEEKS_SHOWN).then(function (rows) {
+    if (!isTeacher()) return false;
+    codeRows(WEEKS_SHOWN).then(function (rows) {
+      if (!rows.length) return;
       var ov = document.createElement('div');
       ov.id = 'gimPanel';
       ov.innerHTML = '<div id="gimBox">' +
@@ -381,9 +404,10 @@ window.HubLock = (function () {
        (수업 중에 매번 코드표가 뜨면 방해가 된다). */
     var tries = [];
     try {
-      var a = localStorage.getItem(LS_OWN), b = localStorage.getItem(LS_SHARED);
-      if (a) tries.push(a);
-      if (b && b !== a) tries.push(b);
+      [LS_OWN, LS_SHARED, LS_SEM].forEach(function (k) {
+        var v = localStorage.getItem(k);
+        if (v && tries.indexOf(v) < 0) tries.push(v);
+      });
     } catch (e) {}
     (function next(i) {
       if (i >= tries.length) { $('gimPw').focus(); return; }
@@ -404,6 +428,7 @@ window.HubLock = (function () {
     try {
       localStorage.removeItem(LS_OWN);
       localStorage.removeItem(LS_SHARED);
+      localStorage.removeItem(LS_SEM);
       localStorage.removeItem('share_pw_v1');
     } catch (e) {}
     location.reload();
@@ -414,10 +439,11 @@ window.HubLock = (function () {
   /* 이번 주 코드와 기간. 교사용으로 열었을 때만 값을 준다 —
      학생 코드로 들어온 사람에게 다음 주 코드까지 보여 주면 안 되기 때문이다. */
   function codes() {
-    if (!info || info.role !== 'teacher' || !info.ms) return Promise.resolve(null);
+    if (!isTeacher()) return Promise.resolve(null);
     var mon = monday(new Date());
-    return weekCode(b64(info.ms), mon).then(function (c) {
-      return { code: pretty(c), raw: c, from: iso(mon), to: iso(addDays(mon, 7)) };
+    return codeOf(mon).then(function (c) {
+      if (!c) return null;
+      return { code: pretty(c), raw: c, from: iso(mon), to: iso(addDays(mon, 7)), sem: info.ms ? null : info.sem };
     });
   }
 

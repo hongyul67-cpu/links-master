@@ -7,9 +7,11 @@
 #   master.html 을 그대로 받아 열면 목록이 다 보이기 때문이다.
 #   그래서 목록 자체를 AES-GCM 으로 암호화해서 올리고, 브라우저에서 WebCrypto 로 푼다.
 #
-# 암호가 두 종류인 이유:
-#   교사용 - 문구형, 만료 없음. 열면 그 주 학생 코드가 화면에 바로 나온다.
-#   학생용 - 8자리 숫자, 그 주 월요일 ~ 다음 월요일 7일만.
+# 암호가 세 종류인 이유:
+#   교사용      - 문구형, 만료 없음. 열면 그 주 학생 코드가 화면에 바로 나온다.
+#   학기 교사용 - 8자리 숫자, 그 학기만(시작 2주 전부터). 동료 선생님께 알려 주는 것 (2026-12-08~).
+#                 시크릿 대신 그 학기 주들의 학생 코드 표만 감싸 넣는다 (_weekly/weekly.py teacher_sems).
+#   학생용      - 8자리 숫자, 그 주 월요일 ~ 다음 월요일 7일만.
 #   목록은 임의의 내용키(CK)로 한 번 암호화하고, CK 를 암호마다 따로 감싼다.
 #   감싼 것들은 순서를 섞어 어느 것이 교사용인지 알 수 없다.
 #
@@ -220,7 +222,11 @@ def main():
     for n, d0, d1, c in sheet:
         keys.append(wrap(c, {"ck": ck_b64, "sk": sk_b64, "nbf": d0.isoformat(), "exp": d1.isoformat(),
                              "role": "student", "label": d0.isoformat()}))
-    print(" 완료")
+    # 학기 교사 코드 - 다른 잠긴 도구들과 같은 코드. sk 도 넣어야 [링크+QR] 이 학기 교사에게도 된다.
+    sems = weekly.teacher_sems(cfg)
+    for c, info in sems:
+        keys.append(wrap(c, dict(info, ck=ck_b64, sk=sk_b64)))
+    print(" 완료 (학기 교사 %d개: %s)" % (len(sems), ", ".join(i["sem"] for _, i in sems)))
     secrets.SystemRandom().shuffle(keys)         # 어느 것이 교사용인지 감춘다
 
     io.open(os.path.join(HERE, "tools.enc"), "w", encoding="utf-8").write(json.dumps({
