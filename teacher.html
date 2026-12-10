@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>교사용 수업 묶음</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.55 "Malgun Gothic","Pretendard",system-ui,sans-serif;color:#18334a;background:#eef3f3;word-break:keep-all;overflow-wrap:anywhere}
+main{width:min(1100px,100%);margin:auto;padding:20px}
+h1{font-size:clamp(1.35rem,3vw,1.9rem);margin:0 0 4px}
+h2{font-size:1.3rem;margin:0}
+h3{font-size:1.08rem;margin:18px 0 6px}
+.sub{color:#466575;margin:0}
+.box{background:#fff;border:1px solid #ccd8db;border-radius:10px;padding:18px;margin:14px 0}
+#lock{max-width:460px;margin:10vh auto 0}
+#lock form{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+input,select,button{font:inherit}
+#code{flex:1 1 200px;padding:10px 12px;border:1px solid #8aa3ab;border-radius:7px;letter-spacing:.08em}
+button,.btn{background:#165865;color:#fff;border:0;padding:10px 18px;border-radius:7px;cursor:pointer;font-weight:700;text-decoration:none;display:inline-block}
+button.ghost{background:#fff;color:#165865;border:1px solid #165865}
+#msg{min-height:1.5em;margin:10px 0 0;font-weight:700}
+#msg.bad{color:#a12d2d}#msg.wait{color:#466575}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.bar select{padding:9px;border:1px solid #8aa3ab;border-radius:7px;max-width:100%}
+.mod{border-top:3px solid #165865}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;color:#315a66;font-size:.92em;margin:6px 0}
+.links a{display:inline-block;margin:4px 10px 0 0;color:#105b70;font-weight:700}
+.rubric{background:#f3f8f8;border-left:4px solid #165865;padding:10px 12px;margin:8px 0}
+table{border-collapse:collapse;width:100%;table-layout:fixed}
+td,th{border:1px solid #b6c8cd;padding:7px 8px;text-align:left;vertical-align:top}
+th{background:#e3eeef}
+.qa td:first-child{width:34%;color:#315a66}
+.flow td:first-child{width:72px;white-space:nowrap}
+.flow td:nth-child(2){width:150px}
+.week{margin:10px 0;padding:10px 12px;border:1px solid #d5e1e3;border-radius:8px;scroll-margin-top:12px}
+.week:target,.week.now{outline:3px solid #e0a526;background:#fff8e6}
+.week h4{margin:0 0 6px;font-size:1rem}
+.note{color:#7a4a00;font-weight:700}
+.empty{color:#6b7f86}
+details>summary{cursor:pointer;font-weight:700;color:#165865;margin:6px 0}
+.score{font-weight:700}
+@media (max-width:700px){main{padding:10px}.box{padding:13px}.flow td:nth-child(2){width:96px}.qa td:first-child{width:40%}}
+@page{size:A4;margin:12mm}
+@media print{body{background:#fff;font-size:10.5pt}main{padding:0}.noprint{display:none!important}.box{border:0;padding:0;margin:0 0 6mm}.mod{break-before:page}.mod:first-of-type{break-before:auto}details{display:block}details>*{display:block}.week{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+  <section id="lock" class="box">
+    <h1>교사용 수업 묶음</h1>
+    <p class="sub">정답·예시 답안 · 2차시 진행 순서 · 채점 기준. 교사용 암호나 학기 교사 코드로만 열립니다. 학생 주간 코드로는 열리지 않습니다.</p>
+    <form id="form" autocomplete="off">
+      <input id="code" type="password" inputmode="text" autocomplete="off" aria-label="교사 코드" placeholder="교사 코드">
+      <button type="submit">열기</button>
+    </form>
+    <p id="msg" role="status"></p>
+  </section>
+
+  <div id="app" hidden>
+    <section class="box noprint">
+      <div class="bar">
+        <div><h1>교사용 수업 묶음</h1><p class="sub" id="who"></p></div>
+        <div>
+          <button type="button" onclick="window.print()">이 과목 인쇄</button>
+          <button type="button" class="ghost" id="forget">이 기기에서 잊기</button>
+        </div>
+      </div>
+      <p style="margin:12px 0 0"><label>과목 <select id="course"></select></label></p>
+    </section>
+    <div id="view"></div>
+  </div>
+</main>
+<script>
+(function () {
+  'use strict';
+  var LS_SHARED = 'hong_pw_v1', LS_SEM = 'hong_sem_v1';
+  var SITE = 'https://hongyul67-cpu.github.io/';
+  var GRADE = SITE + 'cheolgyoan-master/grade-practical.html#file-grading';
+  var data = null, info = null;
+  function $(id) { return document.getElementById(id); }
+  function b64(s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  function el(tag, attrs, kids) {
+    var e = document.createElement(tag);
+    if (attrs) for (var k in attrs) { if (k === 'text') e.textContent = attrs[k]; else if (k === 'cls') e.className = attrs[k]; else e.setAttribute(k, attrs[k]); }
+    (kids || []).forEach(function (c) { if (c != null) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return e;
+  }
+  function link(text, href) { return el('a', {href: href, target: '_blank', rel: 'noopener noreferrer', text: text}); }
+  function today() { var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
+  function say(t, cls) { var m = $('msg'); m.textContent = t; m.className = cls || ''; }
+
+  var encP = null;
+  function loadEnc() {
+    if (!encP) encP = fetch('teacher.enc', {cache: 'no-cache'}).then(function (r) { if (!r.ok) throw new Error('NOFETCH'); return r.json(); });
+    return encP;
+  }
+  function open(pw) {
+    var enc;
+    return loadEnc().then(function (e) {
+      enc = e;
+      return crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+    }).then(function (base) {
+      return crypto.subtle.deriveKey({name: 'PBKDF2', salt: b64(enc.kdf.salt), iterations: enc.kdf.iter, hash: 'SHA-256'},
+        base, {name: 'AES-GCM', length: 256}, false, ['decrypt']);
+    }).then(function (kek) {
+      var i = 0;
+      function next() {
+        if (i >= enc.keys.length) throw new Error('WRONG');
+        var k = enc.keys[i++];
+        return crypto.subtle.decrypt({name: 'AES-GCM', iv: b64(k.iv)}, kek, b64(k.blob))
+          .then(function (p) { return JSON.parse(new TextDecoder().decode(p)); }, next);
+      }
+      return next();
+    }).then(function (nfo) {
+      var t = today();
+      if (nfo.nbf && t < nfo.nbf) { var a = new Error('NOTYET'); a.when = nfo.nbf; throw a; }
+      if (nfo.exp && t >= nfo.exp) { var x = new Error('EXPIRED'); x.when = nfo.exp; throw x; }
+      info = nfo;
+      return crypto.subtle.importKey('raw', b64(nfo.ck), {name: 'AES-GCM'}, false, ['decrypt']);
+    }).then(function (ck) {
+      var body = b64(enc.data);
+      return crypto.subtle.decrypt({name: 'AES-GCM', iv: body.slice(0, 12)}, ck, body.slice(12));
+    }).then(function (gz) {
+      var s = new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'));
+      return new Response(s).text();
+    }).then(function (txt) {
+      data = JSON.parse(txt);
+      try {
+        if (!info.exp) localStorage.setItem(LS_SHARED, pw);
+        else if (info.sem) localStorage.setItem(LS_SEM, pw);
+      } catch (e) {}
+      show();
+    });
+  }
+
+  function tryStored() {
+    var list = [];
+    try { [LS_SHARED, LS_SEM].forEach(function (k) { var v = localStorage.getItem(k); if (v) list.push(v); }); } catch (e) {}
+    var p = Promise.reject();
+    list.forEach(function (pw) { p = p.catch(function () { return open(pw); }); });
+    return p;
+  }
+
+  $('form').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var pw = $('code').value.replace(/\s+/g, '');
+    if (!pw) { say('코드를 넣어 주세요.', 'bad'); return; }
+    say('여는 중입니다 …', 'wait');
+    open(pw).catch(function (e) {
+      var m = e && e.message;
+      say(m === 'EXPIRED' ? '기간이 끝난 학기 교사 코드입니다(' + e.when + '까지).' :
+          m === 'NOTYET' ? '아직 쓸 수 없는 학기 교사 코드입니다(' + e.when + '부터).' :
+          m === 'NOFETCH' ? '자료 파일을 받지 못했습니다. 인터넷 연결을 확인해 주세요.' :
+          '코드가 맞지 않습니다. 교사용 암호나 학기 교사 코드를 넣어 주세요.', 'bad');
+      $('code').select();
+    });
+  });
+  $('forget').addEventListener('click', function () {
+    try { localStorage.removeItem(LS_SHARED); localStorage.removeItem(LS_SEM); } catch (e) {}
+    location.replace(location.pathname);
+  });
+
+  function params() {
+    var q = new URLSearchParams(location.search);
+    var h = new URLSearchParams(location.hash.replace(/^#/, ''));
+    return {c: q.get('c') || h.get('c'), w: q.get('w') || h.get('w')};
+  }
+
+  function show() {
+    $('lock').hidden = true; $('app').hidden = false;
+    $('who').textContent = (info.label || '교사용') + '으로 열림 · 과목 ' + data.courses.length + '개 · 정답은 이 화면에서만 보입니다';
+    var sel = $('course'), groups = {};
+    data.courses.forEach(function (c, i) {
+      var g = groups[c.group] || (groups[c.group] = sel.appendChild(el('optgroup', {label: c.group})));
+      g.appendChild(el('option', {value: c.slug, text: c.subject}));
+    });
+    var p = params();
+    if (p.c && data.courses.some(function (c) { return c.slug === p.c; })) sel.value = p.c;
+    sel.onchange = function () { history.replaceState(null, '', location.pathname + '?c=' + sel.value); render(sel.value, null); };
+    render(sel.value, p.w);
+  }
+
+  function render(slug, week) {
+    var c = data.courses.filter(function (x) { return x.slug === slug; })[0];
+    var unit = c.optional ? '차시' : '주';
+    var v = $('view'); v.textContent = '';
+    v.appendChild(el('section', {cls: 'box'}, [
+      el('h2', {text: c.subject + ' · 교사용'}),
+      el('p', {cls: 'sub', text: '모듈 ' + c.modules.length + '개 · ' + (c.optional ? '선택 실습 3차시 · 차시마다 활동 1 → 활동 2 → 결과물' :
+        '17주 · 주 2차시(100분) · 기본 진행 10-25-35-20-10분')}),
+      el('p', {cls: 'links noprint'}, [link(c.optional ? '학생 작업표' : '학생 17주 작업표', SITE + 'links-master/semester/' + c.slug + '.html'), link('활동 답안 채점 화면', GRADE)])
+    ]));
+    c.modules.forEach(function (m) {
+      var t = m.task || {}, mats = t.materials || [];
+      var box = el('section', {cls: 'box mod', id: 'm' + m.n});
+      box.appendChild(el('h2', {text: m.n + '. ' + m.name}));
+      box.appendChild(el('div', {cls: 'meta'}, [
+        el('span', {text: '자료 ' + m.period}),
+        el('span', {text: m.first + (m.last > m.first ? '~' + m.last : '') + unit}),
+        el('span', {text: '결과물: ' + m.result})
+      ]));
+      var ln = el('p', {cls: 'links noprint'});
+      mats.forEach(function (x) { ln.appendChild(link(x.name, x.url)); });
+      if (t.url) ln.appendChild(link('파일 과제', t.url));
+      if (m.teacherLink) ln.appendChild(link(m.teacherLink[0], m.teacherLink[1]));
+      box.appendChild(ln);
+
+      box.appendChild(el('h3', {text: '채점 기준'}));
+      box.appendChild(el('div', {cls: 'rubric'}, [
+        el('div', {text: '도달 기준 · ' + m.criterion}),
+        m.rubric ? el('div', {text: m.rubric}) : el('div', {cls: 'empty', text: m.teacherLink ? '철도 전용 채점 흐름을 씁니다(위 교사용 자료).' : '채점 예시가 아직 없습니다.'})
+      ]));
+
+      box.appendChild(el('h3', {text: '정답·예시 답안'}));
+      if (!m.examples.length) box.appendChild(el('p', {cls: 'empty', text: '가상 답안이 아직 없습니다.'}));
+      m.examples.forEach(function (ex, i) {
+        var tb = el('tbody');
+        ex.qa.forEach(function (qa) { tb.appendChild(el('tr', null, [el('td', {text: qa[0] || '—'}), el('td', {text: qa[1]})])); });
+        var rv = (m.reviews || [])[i] || (m.reviews || [])[0];
+        box.appendChild(el('details', {open: ''}, [
+          el('summary', {text: '예시 답안 ' + (m.examples.length > 1 ? (i + 1) + ' ' : '') + '(가상 학생)'}),
+          el('table', {cls: 'qa'}, [el('thead', null, [el('tr', null, [el('th', {text: '문항'}), el('th', {text: '예시 답'})])]), tb]),
+          rv ? el('p', null, [el('span', {cls: 'score', text: '채점 예 ' + rv.score + '점 · '}), rv.feedback || '']) : null
+        ]));
+      });
+
+      box.appendChild(el('h3', {text: '주마다 · 정답과 2차시 진행 순서'}));
+      m.weeks.forEach(function (w) {
+        var wb = el('div', {cls: 'week', id: 'w' + w.week});
+        wb.appendChild(el('h4', {text: w.week + unit + ' · ' + w.first + ' / ' + w.second}));
+        if (w.flow) {
+          var tb = el('tbody');
+          w.flow.forEach(function (f) { tb.appendChild(el('tr', null, [el('td', {text: f[0] + '분'}), el('td', {text: f[1]}), el('td', {text: f[2] || ''})])); });
+          wb.appendChild(el('table', {cls: 'flow'}, [tb]));
+        } else {
+          wb.appendChild(el('p', {text: '활동 1 · ' + w.first + ' → 활동 2 · ' + w.second + ' → 결과물 · ' + w.result}));
+        }
+        if (w.answers && w.answers.length) {
+          var at = el('tbody');
+          w.answers.forEach(function (a) { at.appendChild(el('tr', null, [el('td', {text: a[0]}), el('td', {text: a[1]})])); });
+          wb.appendChild(el('details', {open: ''}, [el('summary', {text: '이 ' + unit + ' 유인물 정답'}), el('table', {cls: 'qa'}, [at])]));
+        } else {
+          wb.appendChild(el('p', {cls: 'empty', text: '이 ' + unit + ' 유인물 정답 · 과목 보강 때 채웁니다. 지금은 위 예시 답안을 씁니다.'}));
+        }
+        if (w.notes) wb.appendChild(el('p', {cls: 'note', text: '되물을 질문 · 흔한 오답 · ' + w.notes}));
+        if (w.rubric) wb.appendChild(el('p', {text: '이 ' + unit + ' 확인 기준 · ' + w.rubric}));
+        box.appendChild(wb);
+      });
+      v.appendChild(box);
+    });
+    if (week) {
+      var r = $('w' + week);
+      if (r) { r.classList.add('now'); r.scrollIntoView({block: 'start'}); }
+    }
+  }
+
+  if (!window.crypto || !crypto.subtle || typeof DecompressionStream === 'undefined') {
+    say('이 브라우저에서는 열 수 없습니다. 최신 크롬이나 엣지로 열어 주세요.', 'bad');
+  } else {
+    tryStored().catch(function () { $('code').focus(); });
+  }
+})();
+</script>
+</body>
+</html>
