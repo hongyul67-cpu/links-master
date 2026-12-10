@@ -777,13 +777,16 @@ function sharedLessons(t){
     return row;
   });
 }
+/* PASSRC 허브 화면에서는 그대로. 공유 파일(buildHTML)·뷰어(s.html)는 rc·sec 를 붙이는 passRc 를 따로 둔다 */
+function passRc(u){ return u; }
 function semesterHTML(plans){
   if(!Array.isArray(plans)) return "";
   return plans.map(pair=>{
     if(!Array.isArray(pair)) return "";
     const [label,key]=pair;
     if(typeof label!=="string" || typeof key!=="string" || !/^[a-z0-9-]+$/.test(key)) return "";
-    return '<a class="semester-link" target="_blank" rel="noopener noreferrer" href="https://'+GH_USER+'.github.io/links-master/semester/'+key+'.html">'+esc(label)+'</a>';
+    const href=passRc(new URL("https://"+GH_USER+".github.io/links-master/semester/"+key+".html")).href;
+    return '<a class="semester-link" target="_blank" rel="noopener noreferrer" href="'+esc(href)+'">'+esc(label)+'</a>';
   }).join("");
 }
 function sharedLessonHTML(t){
@@ -795,7 +798,7 @@ function sharedLessonHTML(t){
     try{
       const u=new URL(path,base);
       if(u.origin!==base.origin || !u.pathname.startsWith(base.pathname) || u.username || u.password) return "";
-      return '<a href="'+esc(u.href)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'</a>';
+      return '<a href="'+esc(passRc(u).href)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'</a>';
     }catch{return ""}
   }
   const entries=t.lessons.map(row=>{
@@ -898,6 +901,10 @@ function ordr(t){return (typeof t.ord==="number")?t.ord:9999;}
 function myRc(){try{return localStorage.getItem(LSK)||"";}catch(e){return "";}}
 function curRc(){return (ALLOW_RC&&myRc())||BAKED_RC||"";}
 function validRc(u){return /^https:\\/\\/script\\.google\\.com\\/macros\\/s\\/.+\\/exec$/.test(u);}
+/* PASSRC 과제·수업 자료·작업표 링크에도 결과수집 주소(rc)와, 이 파일 주소에 있으면 sec 를 이어 붙인다 */
+function passRc(u){var rc=curRc(),sec="";try{sec=new URLSearchParams(location.search).get("sec")||"";}catch(e){}
+  if(rc&&/^https:\\/\\/script\\.google\\.com\\/macros\\/s\\/[^\\/]+\\/exec(\\?.*)?$/.test(rc)){if(!/[?&]rc=/.test(u.search))u.search=(u.search?u.search+"&":"?")+"rc="+encodeURIComponent(rc)+(sec?"&sec="+encodeURIComponent(sec):"");}
+  return u;}
 function linkOf(t){var u=t.url||("https://"+GH_USER+".github.io/"+t.repo+"/");var rc=curRc();
   if(rc&&t.repo)u+=(u.indexOf("?")<0?"?":"&")+"rc="+encodeURIComponent(rc);
   if(BAKED_FIX&&t.repo)u+=(u.indexOf("?")<0?"?":"&")+"fix=1";
