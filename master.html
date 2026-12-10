@@ -173,6 +173,11 @@
   .smrow .smd{flex:1;font-size:12.5px;color:var(--dim);min-width:150px}
   .smrow .smc{font-size:22px;font-weight:900;letter-spacing:2px;color:var(--warn);font-variant-numeric:tabular-nums;white-space:nowrap}
   .smrow button{padding:7px 12px;font-size:12.5px;font-weight:700;border-radius:9px;border:0;background:var(--accent);color:#fff;cursor:pointer;font-family:inherit}
+  #fileWork[hidden],#fileWork [hidden]{display:none}
+  #fileWork h3{font-size:15px;margin:12px 0 5px}
+  #fileWork nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:6px}
+  #fileWork a{display:flex;align-items:center;min-height:42px;padding:6px 12px;background:var(--card2);border:1px solid var(--line);border-radius:9px;color:var(--tx);font-weight:650;text-decoration:none}
+  #fileWork a:hover,#fileWork a:focus-visible{color:var(--accent);border-color:var(--accent)}
   </style>
 </head>
 <body>
@@ -181,6 +186,12 @@
   <p class="sub">전체 도구 목록이 담긴 <b>나만 보는 파일</b>이에요. 여기서 필요한 것만 골라 <b>공유용 파일</b>을 만들어 보냅니다.</p>
   <div class="warnbox">⚠️ 이 파일은 <b>GitHub에 올리지 마세요.</b> 내보낸 공유용 파일에는 <b>고른 도구만</b> 들어가서 전체 목록이 새지 않아요.</div>
 
+  <section class="panel" id="fileWork" hidden>
+    <h2>파일 과제와 채점</h2>
+    <p class="hint">학생에게 과제 링크와 답안 파일을 받을 곳을 함께 안내하세요.</p>
+    <h3>학생 과제</h3><nav id="fileTasks" aria-label="학생 파일 과제"></nav>
+    <div id="fileTeachers" hidden><h3>교사 채점</h3><nav id="fileGrades" aria-label="교사 파일 채점"></nav></div>
+  </section>
   <div class="panel">
     <h2><span class="step">1</span>보낼 도구 고르기</h2>
     <div class="search">
@@ -324,7 +335,7 @@
   </div>
 </div>
 
-<script src="lock.js?v=8b293eef"></script>
+<script src="lock.js?v=e40e5237"></script>
 <!-- 남이 만든 라이브러리는 vendor/ 에 직접 담아 두고 여기서만 부릅니다.
      예전에는 cdn.jsdelivr.net 에서 받아 썼는데, 학교 망이 막으면 QR이 안 만들어졌고
      암호를 넣는 이 화면에서 남의 서버 코드가 같이 도는 것도 마음에 걸렸습니다.
@@ -481,6 +492,23 @@ function escDesc(s){ return esc(s).replace(/&lt;(\/?)b&gt;/g, "<$1b>"); }
 function toolUrl(t){ return t.url || ("https://" + GH_USER + ".github.io/" + t.repo + "/"); }
 
 /* ── 도구 카드 목록 (영역 → 과목 → 카드) ── */
+function addFileLinks(container, tool, links){
+  for(const [label, path] of links){
+    const link = document.createElement("a");
+    link.href = new URL(path, toolUrl(tool)).href;
+    link.textContent = label;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    container.appendChild(link);
+  }
+}
+const fileTools = TOOLS.filter(t => t.fileAssignments).sort((a,b) => a.fileAssignments.order-b.fileAssignments.order);
+for(const tool of fileTools) addFileLinks(document.getElementById("fileTasks"), tool, tool.fileAssignments.links);
+document.getElementById("fileWork").hidden = !fileTools.length;
+if(HubLock.role()==="teacher"){
+  for(const tool of TOOLS.filter(t => t.fileGrading)) addFileLinks(document.getElementById("fileGrades"), tool, tool.fileGrading);
+  document.getElementById("fileTeachers").hidden = !document.getElementById("fileGrades").childElementCount;
+}
 const listEl = document.getElementById("list");
 const TYPE_CLASS = { "게임":"t-game", "개념":"t-concept", "문제풀이":"t-quiz" };
 function rankT(t){ return (t.type && t.type in TYPE_ORDER) ? TYPE_ORDER[t.type] : 99; }
@@ -1191,7 +1219,7 @@ if (typeof HubLock === "undefined") {
   verFill();                      // 버전·점검 정보 채우기
 });
 
-/* 버전 표시 — 빌드 표식(lock.js?v=8b293eef)과 실제 도구 수를 그대로 읽어 쓴다.
+/* 버전 표시 — 빌드 표식(lock.js?v=e40e5237)과 실제 도구 수를 그대로 읽어 쓴다.
    숫자를 손으로 적어 두면 실제와 어긋나므로 화면에서 직접 센다.
    함수 선언이라 호이스팅되므로 위 mount 보다 늦게 적혀 있어도 된다. */
 function verFill(){
