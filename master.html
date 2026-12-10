@@ -177,6 +177,7 @@
   #fileWork{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:.5rem 0 1rem}
   #fileWork strong{font-size:14px}#fileGrades,.lesson-links{display:flex;gap:6px;flex-wrap:wrap}
   #fileGrades a,.card-lessons a{display:inline-flex;align-items:center;min-height:36px;padding:4px 9px;border:1px solid var(--line);border-radius:8px;color:var(--accent);text-decoration:none}
+.semester-link{display:inline-block;margin:5px 8px 4px 0;padding:5px 8px;border:1px solid #9aabb3;border-radius:6px;font-size:14px;font-weight:600;color:inherit}
   .card-lessons{margin-top:7px;cursor:default;border-top:1px solid var(--line);padding-top:4px}
   .card-lessons summary{cursor:pointer;font-weight:700;color:var(--tx);padding:7px 0;font-size:14px}
   .card-lessons summary:focus-visible,.card-lessons a:focus-visible,#fileGrades a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -337,7 +338,7 @@
   </div>
 </div>
 
-<script src="lock.js?v=23ad2ae4"></script>
+<script src="lock.js?v=85cdc8ac"></script>
 <!-- 남이 만든 라이브러리는 vendor/ 에 직접 담아 두고 여기서만 부릅니다.
      예전에는 cdn.jsdelivr.net 에서 받아 썼는데, 학교 망이 막으면 QR이 안 만들어졌고
      암호를 넣는 이 화면에서 남의 서버 코드가 같이 도는 것도 마음에 걸렸습니다.
@@ -535,6 +536,7 @@ function itemHTML(o){
           <button type="button" data-copy="${esc(toolUrl(t))}" title="이 도구 주소만 복사">📋 복사</button>
           <button type="button" data-qr="${o.i}" title="이 도구 QR (수업 중 화면 띄우기)">📱 QR</button>
         </span>
+        ${semesterHTML(t.semesterPlans)}
         ${cardLessons(t)}
       </div></div>`;
 }
@@ -665,8 +667,8 @@ function applySearch(){
     det.querySelectorAll(".item").forEach(it => {
       const t = TOOLS[+it.querySelector("input").dataset.i];
       const lessonNames=(t.fileAssignments?.links||[]).map(([name,,period])=>name+" "+(period||t.fileAssignments.lesson||"")).join(" ");
-      const hay = ((t.name||"") + " " + (t.desc||"") + " " + (t.cat||"")+" "+lessonNames).toLowerCase();
-      const show = (!q || hay.indexOf(q) > -1) && (curDist==="전체" || t.dist===curDist) && (!onlyLessons.checked || !!t.fileAssignments);
+      const hay = ((t.name||"") + " " + (t.desc||"") + " " + (t.cat||"")+" "+lessonNames+" "+(t.semesterPlans||[]).map(([label])=>label).join(" ")).toLowerCase();
+      const show = (!q || hay.indexOf(q) > -1) && (curDist==="전체" || t.dist===curDist) && (!onlyLessons.checked || !!t.fileAssignments || !!t.semesterPlans);
       it.style.display = show ? "" : "none";
       if(show) vis++;
     });
@@ -775,8 +777,18 @@ function sharedLessons(t){
     return row;
   });
 }
+function semesterHTML(plans){
+  if(!Array.isArray(plans)) return "";
+  return plans.map(pair=>{
+    if(!Array.isArray(pair)) return "";
+    const [label,key]=pair;
+    if(typeof label!=="string" || typeof key!=="string" || !/^[a-z0-9-]+$/.test(key)) return "";
+    return '<a class="semester-link" target="_blank" rel="noopener noreferrer" href="https://'+GH_USER+'.github.io/links-master/semester/'+key+'.html">'+esc(label)+'</a>';
+  }).join("");
+}
 function sharedLessonHTML(t){
-  if(!Array.isArray(t.lessons) || !/^[a-z0-9][a-z0-9._-]*$/i.test(t.repo)) return "";
+  const plans=semesterHTML(t.semesterPlans);
+  if(!Array.isArray(t.lessons) || !/^[a-z0-9][a-z0-9._-]*$/i.test(t.repo)) return plans;
   const base=new URL("https://"+GH_USER+".github.io/"+t.repo+"/");
   function link(label,path){
     if(typeof label!=="string" || typeof path!=="string" || !path) return "";
@@ -796,10 +808,10 @@ function sharedLessonHTML(t){
     const materials=pairs.map(pair=>Array.isArray(pair)?link(pair[0],pair[1]):"").join("");
     return '<section><h4>'+esc((period?period+" · ":"")+name)+'</h4>'+materials+task+'</section>';
   }).join("");
-  return entries?'<details class="shared-lessons"><summary>차시별 수업 자료</summary>'+entries+'</details>':"";
+  return plans+(entries?'<details class="shared-lessons"><summary>차시별 수업 자료</summary>'+entries+'</details>':"");
 }
 async function buildHTML(sel, title, rc, allowRc, fix){
-  const row = t => ({ emoji:t.emoji, name:t.name, desc:t.desc, repo:t.repo, url:t.url, cat:t.cat, type:t.type, ord:t.ord, lessons:sharedLessons(t) });
+  const row = t => ({ emoji:t.emoji, name:t.name, desc:t.desc, repo:t.repo, url:t.url, cat:t.cat, type:t.type, ord:t.ord, lessons:sharedLessons(t), semesterPlans:t.semesterPlans });
   /* 자작·공개 도구는 파일 안에 그대로 넣어 코드 없이 열리게 하고,
      교과서·기출(cr)이 든 것만 암호화해서 넣는다. 받은 사람이 코드·암호를 넣으면 더해진다. */
   const freeData = sel.filter(t => !needsCode(t)).map(row);
@@ -823,6 +835,7 @@ details[open] .chev{transform:rotate(90deg)}.count{margin-left:auto;font-size:12
 details.section:not([open]) > .grid{display:none}
 a.card{display:block;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px 16px;transition:.12s}
 a.card:hover{transform:translateY(-2px);border-color:var(--accent);background:var(--card2)}
+.semester-link{display:inline-block;margin:5px 8px 4px 0;padding:5px 8px;border:1px solid #9aabb3;border-radius:6px;font-size:14px;font-weight:600;color:inherit}
 .shared-item{min-width:0}.shared-item:has(.shared-lessons){background:var(--card);border:1px solid var(--line);border-radius:14px}.shared-item:has(.shared-lessons)>a.card{border:0}.shared-lessons{margin:0 14px 12px;border-top:1px solid var(--line);padding-top:6px}.shared-lessons summary{cursor:pointer;font-size:14px;font-weight:700}.shared-lessons h4{margin:8px 0 3px}.shared-lessons a{display:inline-block;margin:2px 6px 2px 0;padding:4px;color:var(--accent)}
 .name{font-size:16px;font-weight:700;margin:0 0 4px;display:flex;align-items:center;gap:8px}.emoji{font-size:18px}
 .desc{color:var(--dim);font-size:13px;margin:0}.meta{display:flex;align-items:center;gap:8px;margin-top:10px}
@@ -875,6 +888,7 @@ const TYPE_ORDER=${JSON.stringify(TYPE_ORDER)};
 const TYPE_CLASS={"게임":"t-game","개념":"t-concept","문제풀이":"t-quiz"};
 /* 자작·공개 도구는 처음부터 들어 있고, 코드로 열리는 것만 나중에 더해진다 */
 let TOOLS=${JSON.stringify(freeData).replace(/</g,"\\u003c")};
+${semesterHTML.toString()}
 ${sharedLessonHTML.toString()}
 const LSK="rc_endpoint_v1";
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
@@ -1054,7 +1068,8 @@ function needsCode(t){ return !!t.cr; }
 function shareRow(t){
   const row=[t.emoji||"🔗", t.name, t.repo||"", t.url||"", (t.sub?(t.cat+" · "+t.sub):(t.cat||"기타")), t.type||""];
   const lessons=sharedLessons(t);
-  if(lessons) row.push(lessons);
+  if(lessons || t.semesterPlans) row.push(lessons || null);
+  if(t.semesterPlans) row.push(t.semesterPlans);
   return row;
 }
 
@@ -1067,7 +1082,7 @@ async function buildShareUrl(){
   const free = sel.filter(t => !needsCode(t));
   const lock = sel.filter(needsCode);
   const base = {
-    v: sel.some(t=>t.fileAssignments)?3:SHARE_FMT,
+    v: sel.some(t=>t.fileAssignments || t.semesterPlans)?3:SHARE_FMT,
     t: title,
     g: gid || undefined,               // exec 배포ID만 담아 주소 단축 (뷰어가 앞뒤 붙여 복원)
     r: (!gid && rc) ? rc : undefined,   // 형식이 exec 아니면 전체주소로 보존(호환)
@@ -1266,7 +1281,7 @@ if (typeof HubLock === "undefined") {
   verFill();                      // 버전·점검 정보 채우기
 });
 
-/* 버전 표시 — 빌드 표식(lock.js?v=23ad2ae4)과 실제 도구 수를 그대로 읽어 쓴다.
+/* 버전 표시 — 빌드 표식(lock.js?v=85cdc8ac)과 실제 도구 수를 그대로 읽어 쓴다.
    숫자를 손으로 적어 두면 실제와 어긋나므로 화면에서 직접 센다.
    함수 선언이라 호이스팅되므로 위 mount 보다 늦게 적혀 있어도 된다. */
 function verFill(){
