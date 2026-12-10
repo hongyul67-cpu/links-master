@@ -340,6 +340,7 @@ window.HubLock = (function () {
     '#gimPw:placeholder-shown{-webkit-text-security:none}' +
     '#gimPw::placeholder{color:#5d5285;letter-spacing:0;font-size:13.5px}' +
     '#gimPw:focus{border-color:#8a6dff;box-shadow:0 0 0 3px rgba(138,109,255,.22)}' +
+    '#gimKeys{font-size:13px;color:#ffd76a;margin-top:6px}' +
     '#gimGo,#gimGo2{width:100%;margin-top:12px;padding:14px;font-size:16px;font-weight:800;border:0;border-radius:12px;' +
     'background:linear-gradient(135deg,#8a6dff,#5b3fd6);color:#fff;cursor:pointer}' +
     '#gimGo:active,#gimGo2:active{transform:translateY(1px)}' +
@@ -369,11 +370,40 @@ window.HubLock = (function () {
     '<h1>학습도구 허브</h1>' +
     '<p>관리용 목록입니다.<br>암호나 이번 주 코드를 넣어 주세요.</p>' +
     '<input id="gimPw" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="8자 · 이번 주 코드 또는 이름번호" aria-label="암호">' +
+    '<div id="gimKeys" role="status" aria-live="polite" aria-atomic="true"></div>' +
     '<button id="gimGo">열기</button>' +
     '<div id="gimMsg"></div>' +
     '<div class="note">학생 코드는 그 주 월요일부터 7일간 씁니다.<br>' +
     '한 번 열면 이 기기에서는 다음부터 바로 들어갑니다.</div>' +
     '</div></div>';
+
+  function showKeyboardState(field, status) {
+    var caps = false, language = '';
+    function render() {
+      var label = [caps ? 'Caps Lock 켜짐' : '', language].filter(Boolean).join(' · ');
+      if (status.textContent !== label) status.textContent = label;
+    }
+    function updateKeys(e) {
+      if (e.getModifierState) caps = e.getModifierState('CapsLock');
+      if (e.key === 'HangulMode' || e.key === 'Lang1' || e.code === 'Lang1') language = '';
+      render();
+    }
+    function updateLanguage(e) {
+      var text = e.data || '';
+      if (/[ㄱ-ㅎㅏ-ㅣ가-힣\u1100-\u11ff]/.test(text)) language = '한글 입력 중';
+      else if (/^[a-z]+$/i.test(text)) language = '영문 입력 중';
+      else language = '';
+      render();
+    }
+    field.addEventListener('keydown', updateKeys);
+    field.addEventListener('keyup', updateKeys);
+    field.addEventListener('compositionupdate', updateLanguage);
+    field.addEventListener('input', function (e) {
+      if (e.inputType === 'insertText' || e.inputType === 'insertCompositionText') updateLanguage(e);
+      else { language = ''; render(); }
+    });
+    field.addEventListener('blur', function () { caps = false; language = ''; render(); });
+  }
 
   /* cb = 암호가 풀린 뒤 실행할 앱 시작 함수 */
   function mount(cb) {
@@ -395,6 +425,7 @@ window.HubLock = (function () {
 
     /* NFC — 조합이 덜 끝난 자모(ㅎㅗㅇ)가 섞여 들어와도 완성형(홍)과 같은 암호로 본다 */
     $('gimGo').onclick = function () { open($('gimPw').value.replace(/\s+/g, '').normalize('NFC')); };
+    showKeyboardState($('gimPw'), $('gimKeys'));
     $('gimPw').addEventListener('keydown', function (e) {
       if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) $('gimGo').click();
     });
