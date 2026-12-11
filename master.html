@@ -176,6 +176,7 @@
   #fileWork[hidden]{display:none}
   #fileWork{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:.5rem 0 1rem}
   #fileWork strong{font-size:14px}#fileGrades,.lesson-links{display:flex;gap:6px;flex-wrap:wrap}
+  .teacher-plan{display:inline-block;padding:6px 4px;font-size:14px;font-weight:600;color:inherit;text-decoration:underline;text-underline-offset:3px}
   #fileGrades a,.card-lessons a{display:inline-flex;align-items:center;min-height:36px;padding:4px 9px;border:1px solid var(--line);border-radius:8px;color:var(--accent);text-decoration:none}
 .semester-link{display:inline-block;margin:5px 8px 4px 0;padding:5px 8px;border:1px solid #9aabb3;border-radius:6px;font-size:14px;font-weight:600;color:inherit}
   .card-lessons{margin-top:7px;cursor:default;border-top:1px solid var(--line);padding-top:4px}
@@ -536,7 +537,7 @@ function itemHTML(o){
           <button type="button" data-copy="${esc(toolUrl(t))}" title="이 도구 주소만 복사">📋 복사</button>
           <button type="button" data-qr="${o.i}" title="이 도구 QR (수업 중 화면 띄우기)">📱 QR</button>
         </span>
-        ${semesterHTML(t.semesterPlans)}
+        ${semesterHTML(t.semesterPlans, HubLock.role()==="teacher")}
         ${cardLessons(t)}
       </div></div>`;
 }
@@ -779,14 +780,17 @@ function sharedLessons(t){
 }
 /* PASSRC 허브 화면에서는 그대로. 공유 파일(buildHTML)·뷰어(s.html)는 rc·sec 를 붙이는 passRc 를 따로 둔다 */
 function passRc(u){ return u; }
-function semesterHTML(plans){
+function semesterHTML(plans, withTeacher=false){
   if(!Array.isArray(plans)) return "";
   return plans.map(pair=>{
     if(!Array.isArray(pair)) return "";
     const [label,key]=pair;
     if(typeof label!=="string" || typeof key!=="string" || !/^[a-z0-9-]+$/.test(key)) return "";
     const href=passRc(new URL("https://"+GH_USER+".github.io/links-master/semester/"+key+".html")).href;
-    return '<a class="semester-link" target="_blank" rel="noopener noreferrer" href="'+esc(href)+'">'+esc(label)+'</a>';
+    const plan='<a class="semester-link" target="_blank" rel="noopener noreferrer" href="'+esc(href)+'">'+esc(label)+'</a>';
+    if(!withTeacher) return plan;
+    const title=plans.length>1 ? label.split(" · ")[0]+" 교사용 진행안·정답" : "교사용 진행안·정답";
+    return plan+' <a class="teacher-plan" href="teacher.html?c='+key+'" target="_blank" rel="noopener noreferrer">'+esc(title)+'</a>';
   }).join("");
 }
 function sharedLessonHTML(t){

@@ -230,6 +230,12 @@ details>summary{cursor:pointer;font-weight:700;color:#165865;margin:6px 0}
       m.weeks.forEach(function (w) {
         var wb = el('div', {cls: 'week', id: 'w' + w.week});
         wb.appendChild(el('h4', {text: w.week + unit + ' · ' + w.first + ' / ' + w.second}));
+        if (w.handout) {
+          wb.appendChild(el('div', {cls: 'links noprint'}, [
+            link(w.week + unit + ' 유인물', w.handout),
+            link('작업표에서 이 주 보기', SITE + 'links-master/semester/' + c.slug + '.html#w' + w.week)
+          ]));
+        }
         if (w.flow) {
           var tb = el('tbody');
           w.flow.forEach(function (f) { tb.appendChild(el('tr', null, [el('td', {text: f[0] + '분'}), el('td', {text: f[1]}), el('td', {text: f[2] || ''})])); });
@@ -244,7 +250,7 @@ details>summary{cursor:pointer;font-weight:700;color:#165865;margin:6px 0}
         } else {
           wb.appendChild(el('p', {cls: 'empty', text: '이 ' + unit + ' 유인물 정답 · 과목 보강 때 채웁니다. 지금은 위 예시 답안을 씁니다.'}));
         }
-        if (w.notes) wb.appendChild(el('p', {cls: 'note', text: '되물을 질문 · 흔한 오답 · ' + w.notes}));
+        if (w.notes) wb.appendChild(el('p', {cls: 'note', text: w.notes}));
         if (w.rubric) wb.appendChild(el('p', {text: '이 ' + unit + ' 확인 기준 · ' + w.rubric}));
         box.appendChild(wb);
       });
