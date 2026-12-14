@@ -230,6 +230,12 @@ details>summary{cursor:pointer;font-weight:700;color:#165865;margin:6px 0}
       m.weeks.forEach(function (w) {
         var wb = el('div', {cls: 'week', id: 'w' + w.week});
         wb.appendChild(el('h4', {text: w.week + unit + ' · ' + w.first + ' / ' + w.second}));
+        if (w.classroom) {
+          var actions = el('div', {cls: 'links noprint'}, [link('교사 진행표 · 설명 슬라이드', w.classroom)]);
+          if (w.practice) actions.appendChild(link('교사 시범 · 학생 짝 실습', w.practice));
+          if (w.assessment) actions.appendChild(link('단원 말 형성평가', w.assessment));
+          wb.appendChild(actions);
+        }
         if (w.handout) {
           wb.appendChild(el('div', {cls: 'links noprint'}, [
             link(w.week + unit + ' 유인물', w.handout),
