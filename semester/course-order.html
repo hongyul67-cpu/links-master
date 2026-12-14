@@ -7,6 +7,9 @@ a{color:#154f61}a:focus-visible,button:focus-visible,select:focus-visible{outlin
 #directory{max-width:1360px;margin:auto;padding:clamp(15px,2.5vw,38px)}#directory header{border-bottom:2px solid var(--ink);padding-bottom:13px;margin-bottom:15px}#directory header p{margin-top:5px;color:#4c626b}.course-grid{columns:3 270px;column-gap:14px}.subject-group{break-inside:avoid;background:white;border:1px solid var(--line);border-radius:7px;overflow:hidden;margin-bottom:12px}.subject-group h2{background:var(--pale);font-size:1.05rem;padding:8px 12px}.subject-group ul{list-style:none;margin:0;padding:3px 9px 5px}.subject-group li+li{border-top:1px solid #e6eded}.subject-group a{display:block;padding:4px 5px;color:#164654;text-decoration:none}.subject-group a:hover{background:var(--pale);text-decoration:underline}
 #classroom{height:100vh;height:100dvh;display:flex;flex-direction:column;min-height:0}.top{display:flex;gap:10px;align-items:center;justify-content:space-between;background:#fff;border-bottom:2px solid var(--green);padding:9px 16px}.top h1{font-size:clamp(1.08rem,2vw,1.6rem)}.top a{font-size:.82rem}.top nav{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.workspace{display:grid;grid-template-columns:clamp(170px,19vw,272px) minmax(0,1fr);min-height:0;flex:1}aside{background:#f4f8f8;border-right:1px solid var(--line);overflow:auto;padding:10px}aside h2{font-size:.87rem;color:#335660;margin:10px 5px 5px}aside button{display:block;text-align:left;width:100%;background:#fff;border:1px solid var(--line);padding:7px 9px;border-radius:5px;margin:4px 0;cursor:pointer;line-height:1.35;font-size:.87rem}aside button[aria-current=true]{background:var(--green);color:white;border-color:var(--green);font-weight:bold}#mobile-source{display:none}iframe{display:block;width:100%;height:100%;min-height:0;border:0;background:white}.pane{display:flex;flex-direction:column;min-width:0;min-height:0}#message{padding:9px 13px;color:#244b57;background:#fff}
 @media(max-width:680px){.top{align-items:flex-start;gap:4px;padding:7px 9px}.top nav{gap:6px}.top a{font-size:.75rem}.workspace{display:flex;flex-direction:column}.workspace aside{padding:5px 8px;border:0;overflow:visible}#source-list{display:none}#mobile-source{display:block;width:100%;border:1px solid var(--line);border-radius:4px;padding:5px;background:white;font-size:.9rem}.pane{flex:1}#directory{padding:15px}.course-grid{columns:2 170px}}
+#setup-submit{border:1px solid var(--line);background:#fff;color:var(--green);font:inherit;font-size:.82rem;padding:4px 7px;border-radius:4px;cursor:pointer}
+#submission-settings{width:min(460px,94vw);color:var(--ink);border:1px solid var(--green);border-radius:8px;padding:18px}#submission-settings::backdrop{background:#15343e70}
+#submission-form{display:grid;gap:8px}#submission-form input{width:100%;padding:7px;font:inherit}#submission-form button{padding:6px;cursor:pointer}#submission-status{font-size:.88rem}
 </style></head><body>
 <main id="directory"><header><h1>과목별 수업 순서</h1><p>과목을 고른 뒤 교사용 자료에서 설명할 장이나 학생이 작업할 장을 여세요.</p></header><div class="course-grid"><section class="subject-group"><h2>자동화와 전기</h2><ul><li><a href="?course=smart-factory" data-slug="smart-factory">스마트공장</a></li><li><a href="?course=automation" data-slug="automation">자동화설비</a></li><li><a href="?course=sequence" data-slug="sequence">시퀀스 제어</a></li><li><a href="?course=electromechanics" data-slug="electromechanics">전자 기계 이론</a></li><li><a href="?course=digital-logic" data-slug="digital-logic">디지털 논리 회로</a></li><li><a href="?course=electronics" data-slug="electronics">전자 회로</a></li><li><a href="?course=electrical" data-slug="electrical">전기기능사 필기</a></li></ul></section>
 <section class="subject-group"><h2>설비와 공정</h2><ul><li><a href="?course=semiconductor" data-slug="semiconductor">반도체설비보전</a></li><li><a href="?course=hvac" data-slug="hvac">공조냉동과 자동제어</a></li><li><a href="?course=renewable-energy" data-slug="renewable-energy">신재생에너지 발전설비</a></li><li><a href="?course=gas" data-slug="gas">가스기능사</a></li></ul></section>
@@ -16,17 +19,27 @@ a{color:#154f61}a:focus-visible,button:focus-visible,select:focus-visible{outlin
 <section class="subject-group"><h2>사무와 정보</h2><ul><li><a href="?course=computer-skills-1" data-slug="computer-skills-1">컴퓨터활용능력 1급</a></li><li><a href="?course=computer-skills-2" data-slug="computer-skills-2">컴퓨터활용능력 2급</a></li><li><a href="?course=itq-hangul" data-slug="itq-hangul">ITQ 한글</a></li><li><a href="?course=itq-excel" data-slug="itq-excel">ITQ 엑셀</a></li><li><a href="?course=itq-presentation" data-slug="itq-presentation">ITQ 파워포인트</a></li></ul></section>
 <section class="subject-group"><h2>진로와 기초학습</h2><ul><li><a href="?course=work-life" data-slug="work-life">성공적인 직업생활</a></li><li><a href="?course=career-ncs" data-slug="career-ncs">취업과 NCS 직업기초능력</a></li><li><a href="?course=interview" data-slug="interview">취업 면접</a></li><li><a href="?course=basic-skills" data-slug="basic-skills">국어·영어·수학 기초학력 보충</a></li><li><a href="?course=social-life" data-slug="social-life">사회생활 준비</a></li><li><a href="?course=geometry" data-slug="geometry">수학 도형의 방정식</a></li></ul></section>
 <section class="subject-group"><h2>인공지능과 프로젝트</h2><ul><li><a href="?course=ai-steps" data-slug="ai-steps">단계별 인공지능 활용</a></li><li><a href="?course=ai-literacy" data-slug="ai-literacy">AI 활용 리터러시</a></li><li><a href="?course=capstone" data-slug="capstone">캡스톤디자인</a></li></ul></section></div></main>
-<div id="classroom" hidden><header class="top"><div><a href="course-order.html">← 전 과목</a><h1 id="course-title"></h1></div><nav aria-label="과목 이동"><a id="semester">학기 편성표</a><a id="separate" target="_blank" rel="noopener">선택한 자료 새 창</a></nav></header>
+<div id="classroom" hidden><header class="top"><div><a href="course-order.html">← 전 과목</a><h1 id="course-title"></h1></div><nav aria-label="과목 이동"><button type="button" id="setup-submit">제출용 수업 링크</button><a id="semester">학기 편성표</a><a id="separate" target="_blank" rel="noopener">선택한 자료 새 창</a></nav></header>
 <div class="workspace"><aside aria-label="수업 자료 선택"><select id="mobile-source" aria-label="수업 자료 선택"></select><div id="source-list"></div></aside>
 <div class="pane"><p id="message" role="status">교사용 수업 자료를 불러오는 중입니다.</p><iframe id="native" title="선택한 수업의 장별 목차" allow="fullscreen" allowfullscreen hidden></iframe></div></div></div>
+<dialog id="submission-settings" aria-labelledby="submission-title"><form id="submission-form">
+<h2 id="submission-title">제출용 수업 링크</h2><label for="submission-exec">선생님의 결과 수집 Apps Script 웹 앱 주소 (/exec)</label>
+<input type="url" id="submission-exec" required autocomplete="off">
+<button type="submit">수업 링크 만들기</button>
+<label for="submission-link" hidden>학생에게 나눠 줄 수업 주소</label><input type="text" id="submission-link" readonly hidden>
+<button type="button" id="submission-copy" hidden>주소 복사</button><p id="submission-status" role="status"></p>
+<button type="button" id="submission-close">닫기</button></form></dialog>
+<script src="https://hongyul67-cpu.github.io/links/worksheet-submit.js"></script>
 <script>
 (() => {
  const q=new URLSearchParams(location.search),slug=q.get('course');
+ const classURL=address=>window.WorksheetSubmit?window.WorksheetSubmit.carry(address):new URL(address,location.href).href;
+ document.querySelectorAll('.subject-group a,.top nav a[href],.top div a[href]').forEach(a=>{a.href=classURL(a.href);});
  if(!slug||!/^[a-z0-9-]+$/.test(slug))return;
  const $=id=>document.getElementById(id);
  const sourceBase=location.protocol==='file:'?'https://hongyul67-cpu.github.io':location.origin;
  const semester=slug+'.html';
- $('classroom').hidden=false;$('directory').hidden=true;$('semester').href=semester;
+ $('classroom').hidden=false;$('directory').hidden=true;$('semester').href=classURL(semester);
  const label=[...document.querySelectorAll('.subject-group a')].find(a=>a.dataset.slug===slug)?.textContent||'과목';
  $('course-title').textContent=label+' · 수업 순서';
  document.title=label+' · 수업 순서';
@@ -47,8 +60,9 @@ a{color:#154f61}a:focus-visible,button:focus-visible,select:focus-visible{outlin
      const entry=course.sources[index],next=new URL(entry.url,sourceBase);
      if(next.origin!==new URL(sourceBase).origin)throw Error('공식 수업 주소를 확인하세요.');
      select.value=String(index);buttons.forEach((b,i)=>b.setAttribute('aria-current',String(i===index)));
-     frame.title=entry.name+' · 실제 수업과 활동지';frame.src=next.href;frame.hidden=false;
-     $('separate').href=next.href;$('message').hidden=true;
+     const lessonURL=classURL(next.href);
+     frame.title=entry.name+' · 실제 수업과 활동지';frame.src=lessonURL;frame.hidden=false;
+     $('separate').href=lessonURL;$('message').hidden=true;
      if(remember){const u=new URL(location.href);u.searchParams.set('source',String(index+1));history.replaceState(null,'',u.href);}
    }
    for(const kind of ['custom','board','module']){
@@ -63,6 +77,36 @@ a{color:#154f61}a:focus-visible,button:focus-visible,select:focus-visible{outlin
      }
    }
    select.onchange=()=>pick(Number(select.value),true);
+   const settings=$('submission-settings'),endpoint=$('submission-exec'),share=$('submission-link'),copy=$('submission-copy'),status=$('submission-status');
+   const shareLabel=document.querySelector('label[for="submission-link"]');
+   function showLink(link){
+     share.value=link;share.hidden=copy.hidden=shareLabel.hidden=!link;
+   }
+   $('setup-submit').onclick=()=>{
+     const current=new URL(location.href).searchParams.get('rc')||'';
+     let saved='';
+     try{saved=localStorage.getItem('rc_endpoint_v1')||'';}catch(_){}
+     endpoint.value=current||(window.WorksheetSubmit?.isReceiver(saved)?saved:'');
+     showLink(current?location.href:'');status.textContent='';settings.showModal();
+   };
+   $('submission-close').onclick=()=>settings.close();
+   $('submission-form').onsubmit=event=>{
+     event.preventDefault();
+     const value=endpoint.value.trim();
+     if(!window.WorksheetSubmit?.isReceiver(value)){status.textContent='기존 결과 수집 웹 앱에서 /exec로 끝나는 주소를 복사해 주세요.';return;}
+     const link=new URL(location.href);
+     if(link.searchParams.get('rc')!==value)link.searchParams.delete('sec');
+     link.searchParams.set('rc',value);
+     history.replaceState(null,'',link.href);showLink(link.href);
+     $('semester').href=classURL(semester);
+     document.querySelector('.top div a').href=classURL('course-order.html');
+     pick(Number(select.value),false);status.textContent='이 주소로 들어온 학생의 활동지를 지정한 시트에서 받습니다.';
+   };
+   copy.onclick=async()=>{
+     share.select();
+     try{await navigator.clipboard.writeText(share.value);status.textContent='수업 주소를 복사했습니다.';}
+     catch(_){status.textContent='선택된 수업 주소를 복사해 주세요.';}
+   };
    pick(q.has('source')?Number(q.get('source'))-1:0,false);
  }
  openCourse().catch(()=>{ $('message').textContent='과목의 장별 목록을 여는 데 실패했습니다. 학기 편성표에서 수업 자료를 열 수 있습니다.'; });
