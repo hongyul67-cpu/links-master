@@ -1,4 +1,99 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>기초 제도와 도면읽기 · 학생 작업표</title><link rel="stylesheet" href="semester.css"><main><nav><button type="button" onclick="window.print()">작업표 인쇄</button></nav><section><header><div><p class="kicker">17주 · 주 2차시 · 1–9주</p><h1>기초 제도와 도면읽기 작업표</h1></div><p class="who">반 ______ &nbsp; 번호 ______ &nbsp; 이름 __________</p></header><div class="materials" id="course-slide-map"><a class="task" href="course-order.html?course=drafting">수업 순서 한눈에 · 장별 유인물과 PC 실습</a></div><details class="cp-box" id="class-plus"><summary>수업 보강 · 종이를 줄였는데 치수 숫자도 줄였나요?</summary><div><p><b>관찰과 시범</b>　80 × 40 mm 판을 1 대 2로 그린다. 표시된 치수와 종이에서 잰 값을 두 줄로 나눈다.</p><p><b>직접 해보기</b>　짝에게 자를 건네기 전에 실제 치수 두 곳을 짚도록 한다.</p><p><b>짝 확인</b>　근거가 된 원자료를 서로 짚고, 조건 하나를 바꾼 뒤 역할을 바꿉니다.</p><p class="cp-links"><b>D01 종이에 그린 길이와 실물 구분</b> <a href="practice/index.html#D01" target="_blank" rel="noopener noreferrer">학생 PC ↗</a> <a href="practice/index.html#D01-print" target="_blank" rel="noopener noreferrer">A4 ↗</a></p><p class="cp-links"><a href="https://hongyul67-cpu.github.io/drawing-master-hub/?bp-slide=s-1vk5tgb" target="_blank" rel="noopener noreferrer">기존 장 · 척도 — 실물과 그림의 비율 ↗</a> <a href="https://ocw.mit.edu/courses/2-007-design-and-manufacturing-i-spring-2009/pages/related-resources/drawing_and_sketching/" target="_blank" rel="noopener noreferrer">MIT 공개강의 · 투상과 치수 ↗</a></p>
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>기초 제도와 도면읽기 · 학생 작업표</title><link rel="stylesheet" href="semester.css"><main><nav><button type="button" onclick="window.print()">작업표 인쇄</button></nav><section><header><div><p class="kicker">17주 · 주 2차시 · 1–9주</p><h1>기초 제도와 도면읽기 작업표</h1></div><p class="who">반 ______ &nbsp; 번호 ______ &nbsp; 이름 __________</p></header><div class="materials" id="course-slide-map"><a class="task" href="course-order.html?course=drafting">수업 순서 한눈에 · 장별 유인물과 PC 실습</a></div><details class="cp-box" id="class-plus"><summary>수업 보강 · 종이를 줄였는데 치수 숫자도 줄였나요?</summary><div>
+<article id="visual-lab" aria-labelledby="vl-title">
+<style>
+#visual-lab{font:16px/1.52 "Malgun Gothic",sans-serif;color:#173547;background:#fff;border:1px solid #95bcba;border-radius:12px;padding:16px;margin:10px 0 18px;overflow-wrap:anywhere;word-break:keep-all}
+#visual-lab *{box-sizing:border-box}#visual-lab [hidden]{display:none!important}
+#visual-lab header{display:block;border:0;padding:0;margin:0 0 9px}
+#visual-lab header small{font-weight:bold;color:#07645d;letter-spacing:.03em}
+#visual-lab h2{margin:4px 0;font-size:21px;line-height:1.4;color:#173747;background:transparent;padding:0}
+#visual-lab .vl-tools{display:flex;gap:7px;align-items:center;flex-wrap:wrap;padding:8px 0}
+#visual-lab button,#visual-lab a{font:600 15px/1.45 "Malgun Gothic",sans-serif;display:inline-block;cursor:pointer;border:1px solid #699c9a;background:#f4faf7;color:#09554f;padding:8px 12px;border-radius:7px;text-decoration:none}
+#visual-lab button.vl-go{background:#075e5b;color:white;border-color:#075e5b}
+#visual-lab button:disabled{opacity:.66;cursor:default}
+#visual-lab :focus-visible{outline:3px solid #bf6208;outline-offset:2px}
+#visual-lab figure{padding:0;margin:9px 0;border-radius:11px;overflow:hidden;background:#f5f8fa;border:1px solid #ccdcde}
+#visual-lab .vl-art,#visual-paper .vl-art{display:block;width:100%;height:auto;max-height:390px;margin:auto}
+#visual-lab figcaption{display:block;font-size:.9em;border-top:1px solid #d5e1e5;padding:7px 13px;background:#fff}
+#visual-lab .vl-demo{display:block;padding:12px 14px;border-left:5px solid #006558;background:#eaf6f1}
+#visual-lab .vl-sm{font-size:14px;color:#44616c;display:block;margin:6px 0}
+#visual-lab fieldset{min-width:0;border:1px solid #b5cbcc;padding:13px;border-radius:9px;margin:12px 0}
+#visual-lab legend{font-size:16px;font-weight:700;color:#175a54;padding:0 7px}
+#visual-lab .vl-q{display:block;font-weight:700;font-size:17px}
+#visual-lab label{display:block;margin:8px 0;cursor:pointer}
+#visual-lab .vl-pick{display:inline-flex;align-items:baseline;gap:6px;border:1px solid #b2c9cf;padding:7px 12px;margin:7px 5px 3px 0;border-radius:7px}
+#visual-lab .vl-pick:has(:checked){background:#e2f4ef;border-color:#006453}
+#visual-lab textarea{display:block;width:100%;border:1px solid #87a7ab;border-radius:6px;padding:7px;font:inherit;resize:vertical}
+#visual-lab output{display:block;color:#1a4a62;font-weight:600;margin:7px 0}
+#visual-lab .vl-points{display:block;margin:7px 0;padding:9px 11px;background:#fff5df;color:#6a440e;border-radius:5px}
+#visual-lab details{margin:9px 0;border-top:1px solid #c8dcdd}
+#visual-lab details summary{padding:8px 0;cursor:pointer;font-size:15px}
+#visual-lab .vl-plan{display:block;margin:7px 0;font-size:15px}
+#visual-lab dialog{border:1px solid #b9cdd0;border-radius:14px;max-width:98vw;width:1280px;max-height:95dvh;padding:12px;background:white}
+#visual-lab dialog::backdrop{background:#122b3acc}#visual-lab dialog .vl-art{max-height:75vh}
+#visual-lab .vl-big{overflow:auto;padding:0}#visual-lab dialog .vl-art{min-width:615px}
+#visual-lab .vl-photo{width:min(100%,580px);height:auto;display:block;margin:8px auto}
+#visual-paper{display:none}
+@media(max-width:650px){#visual-lab{padding:10px;font-size:15px}#visual-lab h2{font-size:18px}#visual-lab button,#visual-lab a{font-size:14px;padding:7px 9px}#visual-lab fieldset{padding:9px}#class-plus:has(#visual-lab)>div{padding:0 6px}}
+@page visualA4{size:A4 portrait;margin:12mm}
+@media print{body:has(>#visual-paper)>:not(#visual-paper){display:none!important}body>#visual-paper{page:visualA4;display:block!important;padding:0;font:11pt/1.46 "Malgun Gothic",sans-serif;background:#fff;color:#132b36;word-break:keep-all;overflow-wrap:anywhere;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#visual-paper h1{font-size:16pt;line-height:1.35;margin:0 0 3mm}#visual-paper h2{font-size:12.5pt;margin:4mm 0 2mm}#visual-paper .vl-art{max-height:85mm;margin:3mm auto}#visual-paper .vl-line{display:block;border-bottom:1px solid #879ba3;height:11mm;padding-top:2mm}#visual-paper .vl-opts{margin:1mm 0}}
+</style>
+<header><small>응용 · 그림 수업　/　선의 종류 — 굵기와 모양으로 말한다</small><h2 id="vl-title">판을 앞에서 보면 구멍은 없어질까요?</h2></header>
+<figure><svg class="vl-art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 292" role="img" aria-label="가·나·다의 굵기와 끊김에 주목하세요. 실물형 그림은 방향을 살펴보는 예시입니다." font-family="Malgun Gothic, sans-serif"><title>가·나·다의 굵기와 끊김에 주목하세요. 실물형 그림은 방향을 살펴보는 예시입니다.</title><rect x="0" y="0" width="660" height="292" fill="#f6f9fb" stroke="none" rx="0" stroke-width="2"/><text x="178" y="32" font-size="19" fill="#006e66" font-weight="650" text-anchor="middle">위에서 본 모습</text><rect x="42" y="62" width="272" height="136" fill="#e5ecef" stroke="#163448" rx="0" stroke-width="3.5"/><circle cx="178.0" cy="130.0" r="34" fill="#ffffff" stroke="#163448" stroke-width="3"/><path d="M178.0,52 L178.0,208" fill="none" stroke="#1261a0" stroke-width="1.5" stroke-dasharray="21 4 3 4" stroke-linejoin="round"/><path d="M32,130.0 L324,130.0" fill="none" stroke="#1261a0" stroke-width="1.5" stroke-dasharray="21 4 3 4" stroke-linejoin="round"/><text x="486" y="32" font-size="19" fill="#006e66" font-weight="650" text-anchor="middle">앞에서 본 모습</text><rect x="360" y="106" width="264" height="48" fill="#e5ecef" stroke="#163448" rx="0" stroke-width="3.5"/><path d="M459,106 L459,154" fill="none" stroke="#a44318" stroke-width="2" stroke-dasharray="7 5" stroke-linejoin="round"/><path d="M525,106 L525,154" fill="none" stroke="#a44318" stroke-width="2" stroke-dasharray="7 5" stroke-linejoin="round"/><path d="M492,87 L492,176" fill="none" stroke="#1261a0" stroke-width="1.6" stroke-dasharray="19 4 3 4" stroke-linejoin="round"/><circle cx="178" cy="232" r="14" fill="#163448" stroke="#163448" stroke-width="1"/><text x="178" y="238" font-size="17" fill="#ffffff" font-weight="650" text-anchor="middle">가</text><path d="M178,215 L225.25603373527971,200.73402755161368" fill="none" stroke="#163448" stroke-width="2" stroke-dasharray="none" stroke-linejoin="round"/><path d="M231,199 l-11.975627778331914,-1.6075880426418405 l2.890045919356118,9.57327710786714 Z" fill="#163448" stroke="#163448" stroke-width="1" stroke-dasharray="none" stroke-linejoin="round"/><circle cx="408" cy="67" r="14" fill="#a44318" stroke="#a44318" stroke-width="1"/><text x="408" y="73" font-size="17" fill="#ffffff" font-weight="650" text-anchor="middle">나</text><path d="M421,73 L455.02681322116973,111.50402548711313" fill="none" stroke="#a44318" stroke-width="2" stroke-dasharray="none" stroke-linejoin="round"/><path d="M459,116 l-3.5375303337830863,-11.553608922651161 l-7.493290854811462,6.621977964717106 Z" fill="#a44318" stroke="#a44318" stroke-width="1" stroke-dasharray="none" stroke-linejoin="round"/><circle cx="547" cy="199" r="14" fill="#1261a0" stroke="#1261a0" stroke-width="1"/><text x="547" y="205" font-size="17" fill="#ffffff" font-weight="650" text-anchor="middle">다</text><path d="M534,195 L497.8984938370412,169.46478832376084" fill="none" stroke="#1261a0" stroke-width="2" stroke-dasharray="none" stroke-linejoin="round"/><path d="M493,166 l6.0932484314414825,10.434190124429204 l5.774647206268071,-8.164156395068652 Z" fill="#1261a0" stroke="#1261a0" stroke-width="1" stroke-dasharray="none" stroke-linejoin="round"/><text x="330" y="272" font-size="18" fill="#163448" font-weight="650" text-anchor="middle">같은 판  ·  위에서 아래까지 뚫린 원형 구멍 한 개</text></svg><figcaption>가·나·다의 굵기와 끊김에 주목하세요. 실물형 그림은 방향을 살펴보는 예시입니다.</figcaption></figure>
+<div class="vl-tools"><button type="button" id="vl-zoom">그림 크게</button><button type="button" id="vl-real">실물형 예시 · AI 그림</button><img hidden loading="lazy" class="vl-photo" src="plate-study.png" alt="구멍이 하나 있는 금속판의 입체 관찰용 예시"><button type="button" id="vl-demo" class="vl-go">교사 시범 보기</button><a href="https://hongyul67-cpu.github.io/drawing-master-hub/?bp-slide=s-1bqgxtx" target="_blank" rel="noopener noreferrer">기존 장 열기 ↗</a><button id="visual-print" type="button">그림 활동 A4</button><a href="#record-lab">기록 고치기 ↓</a></div>
+<dialog aria-label="그림 확대"><button type="button" id="vl-close">닫기</button><div class="vl-big"></div></dialog>
+<span class="vl-demo" hidden><b>한 번 보여 주세요</b>　위에서 보이는 원의 양 끝을 손가락으로 짚은 뒤, 두 위치가 정면에서 가려질 때 어떤 선이 남는지 따라갑니다.<br><b>같이 복습하자</b>　물체가 가린 경계와 원의 축은 같은 선을 쓸까요?</span>
+<details><summary>수업 진행안 · 막힐 때와 먼저 끝냈을 때</summary>
+<span class="vl-plan"><b>1차시</b>　기존 장을 열고 외곽과 구멍의 차이를 먼저 확인합니다. 첫 질문에 해당하는 곳을 손으로 짚게 합니다. 그림으로 설명한 뒤 시범의 복습 질문에 한 문장으로 답하게 하세요.</span>
+<span class="vl-plan"><b>2차시</b>　교사 시범을 한 번 보이고 접습니다. 첫 학생이 A를 풀고 짝이 그림에서 근거를 대조한 뒤 B에서는 역할을 바꿉니다.</span>
+<span class="vl-plan"><b>막히면</b>　선을 따라가면서 이어지는 부분과 짧게 끊긴 부분을 구분하세요.</span><span class="vl-plan"><b>먼저 끝나면</b>　구멍을 왼쪽으로 옮겨 숨은선 두 개와 중심선이 옮겨질 자리를 그려 보세요.</span>
+<span class="vl-plan"><b>마무리</b>　선택과 근거가 모두 맞으면 짝에게 설명합니다. 근거가 다르면 그림을 다시 짚고 틀렸던 문장 하나를 고칩니다. 형성평가는 단원 끝에 진행합니다.</span></details>
+<span class="vl-sm">그림을 보고 먼저 스스로 고르세요. 선택은 한 번만 확인합니다. 근거 문장은 짝이 대조합니다.</span>
+<fieldset><legend>A 기록 · B 확인</legend><span class="vl-q">앞에서 안 보이는 구멍의 양쪽 벽을 나타내는 선은?</span><label class="vl-pick"><input type="radio" name="vl-0" value="1">가</label><label class="vl-pick"><input type="radio" name="vl-0" value="2">나</label><label class="vl-pick"><input type="radio" name="vl-0" value="3">다</label><label>그림에서 찾은 근거<textarea rows="2"></textarea></label><button type="button" class="vl-help">도움</button><span class="vl-points" hidden>선을 따라가면서 이어지는 부분과 짧게 끊긴 부분을 구분하세요.</span> <button type="button" class="vl-go">한 번 확인</button><output aria-live="polite"></output><label class="vl-proof" hidden>짝의 근거 또는 수정<textarea rows="2"></textarea></label><button type="button" class="vl-review" hidden>짝 확인</button></fieldset><fieldset hidden><legend>B 기록 · A 확인</legend><span class="vl-q">구멍 지름만 키워도 같은 위치에 남는 구멍의 축 표시는?</span><label class="vl-pick"><input type="radio" name="vl-1" value="1">나</label><label class="vl-pick"><input type="radio" name="vl-1" value="2">가</label><label class="vl-pick"><input type="radio" name="vl-1" value="3">다</label><label>그림에서 찾은 근거<textarea rows="2"></textarea></label><button type="button" class="vl-help">도움</button><span class="vl-points" hidden>선을 따라가면서 이어지는 부분과 짧게 끊긴 부분을 구분하세요.</span> <button type="button" class="vl-go">한 번 확인</button><output aria-live="polite"></output><label class="vl-proof" hidden>짝의 근거 또는 수정<textarea rows="2"></textarea></label><button type="button" class="vl-review" hidden>짝 확인</button></fieldset>
+<output id="vl-end"></output>
+<script>
+(function(){
+const box=document.currentScript.closest('article'),q=s=>box.querySelector(s),all=Array.from(box.querySelectorAll('fieldset')),dlg=q('dialog'),ans=[[2,"나는 가는 파선입니다. 가려진 두 벽을 나타냅니다. 가는 외곽의 굵은 실선입니다."],[3,"다는 중심을 나타내는 가는 1점 쇄선입니다. 지름이 커지면 두 숨은선의 간격만 넓어집니다."]];
+const zoom=(node)=>{const art=node.cloneNode(true);art.hidden=false;q('.vl-big').replaceChildren(art);dlg.showModal()};
+q('#vl-close').onclick=()=>dlg.close();q('#vl-zoom').onclick=()=>zoom(q('figure .vl-art'));
+if(q('#vl-real'))q('#vl-real').onclick=()=>zoom(q('.vl-photo'));
+q('#vl-demo').onclick=function(){const demo=q('.vl-demo');demo.hidden=!demo.hidden;this.textContent=demo.hidden?'교사 시범 보기':'시범 접기'};
+all.forEach((f,i)=>{
+ const why=f.querySelector('textarea'),out=f.querySelector('output'),save=f.querySelector('.vl-go');
+ f.querySelector('.vl-help').onclick=()=>{f.querySelector('.vl-points').hidden=false};
+ save.onclick=()=>{
+  if(save.disabled)return;
+  const pick=f.querySelector('input:checked');
+  if(!pick||!why.value.trim()){out.textContent='선택하고 그 근거까지 적으세요.';return}
+  f.querySelectorAll('input').forEach(x=>x.disabled=true);save.disabled=true;why.readOnly=true;
+  const ok=Number(pick.value)===ans[i][0];
+  out.textContent=(ok?'선택이 맞습니다. ':'다시 살펴보세요. ')+ans[i][1];
+  const b=f.querySelector('.vl-review');b.hidden=false;b.focus();
+ };
+ f.querySelector('.vl-review').onclick=function(){
+   const proof=f.querySelector('.vl-proof');
+   if(proof.hidden){proof.hidden=false;proof.querySelector('textarea').focus();this.textContent=i?'검토 마치기':'확인하고 역할 교대';return}
+   if(!proof.querySelector('textarea').value.trim()){out.textContent='짝이 확인한 근거나 고친 문장을 남겨 주세요. '+ans[i][1];return}
+   proof.querySelector('textarea').readOnly=true;this.disabled=true;
+   if(i===0){all[1].hidden=false;all[1].querySelector('input').focus()}else q('#vl-end').textContent='두 사람 모두 확인했습니다. '+"선 모양을 바꿔야 하는 기준은 무엇인가요?";
+ }
+});
+const clear=()=>document.getElementById('visual-paper')?.remove();
+q('#visual-print').onclick=()=>{
+ clear();const page=document.createElement('div');page.id='visual-paper';
+ function add(tag,text,css=''){const e=document.createElement(tag);e.className=css;e.textContent=text;page.appendChild(e)}
+ add('h1',"기초 제도와 도면읽기"+' · 그림으로 설명하기');add('div','반 ______　기록 A ______________　기록 B ______________');
+ add('h2',q('#vl-title').textContent);page.appendChild(q('figure .vl-art').cloneNode(true));add('div',q('figcaption').textContent);
+ all.forEach(f=>{add('h2',f.querySelector('legend').textContent+'　'+f.querySelector('.vl-q').textContent);
+ add('div',Array.from(f.querySelectorAll('.vl-pick')).map(e=>'□ '+e.textContent.trim()).join('　　 '),'vl-opts');
+ add('span','그림에서 찾은 근거','vl-line');add('span','짝의 확인 또는 수정','vl-line')});
+ add('h2',"선 모양을 바꿔야 하는 기준은 무엇인가요?");add('span','','vl-line');document.body.appendChild(page);window.print()
+};
+window.addEventListener('afterprint',clear)
+})();
+</script>
+</article>
+<p><b>관찰과 시범</b>　80 × 40 mm 판을 1 대 2로 그린다. 표시된 치수와 종이에서 잰 값을 두 줄로 나눈다.</p><p><b>직접 해보기</b>　짝에게 자를 건네기 전에 실제 치수 두 곳을 짚도록 한다.</p><p><b>짝 확인</b>　근거가 된 원자료를 서로 짚고, 조건 하나를 바꾼 뒤 역할을 바꿉니다.</p><p class="cp-links"><b>D01 종이에 그린 길이와 실물 구분</b> <a href="practice/index.html#D01" target="_blank" rel="noopener noreferrer">학생 PC ↗</a> <a href="practice/index.html#D01-print" target="_blank" rel="noopener noreferrer">A4 ↗</a></p><p class="cp-links"><a href="https://hongyul67-cpu.github.io/drawing-master-hub/?bp-slide=s-1vk5tgb" target="_blank" rel="noopener noreferrer">기존 장 · 척도 — 실물과 그림의 비율 ↗</a> <a href="https://ocw.mit.edu/courses/2-007-design-and-manufacturing-i-spring-2009/pages/related-resources/drawing_and_sketching/" target="_blank" rel="noopener noreferrer">MIT 공개강의 · 투상과 치수 ↗</a></p>
 <div id="record-lab" aria-labelledby="rl-title">
 <style>
 #record-lab{margin:15px 0 4px;border-top:2px solid #89bab4;background:#fff;border-radius:8px;padding:14px;color:#12394a;font:15px/1.6 "Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
