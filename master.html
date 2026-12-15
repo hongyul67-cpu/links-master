@@ -186,45 +186,118 @@
   .lesson-entry h4{font-size:13px;margin:0 0 4px}.lesson-links a{font-size:13px}
   .card-lessons a:hover,#fileGrades a:hover{border-color:var(--accent)}
   .only-lessons{display:inline-flex;align-items:center;gap:5px;font-size:13px;cursor:pointer}.only-lessons input{accent-color:var(--accent)}
-  </style>
+    /* 도구 찾기 · 화면 크기에 맞춰 분야와 작업을 분리 */
+  .wrap{max-width:1060px}
+  .hubTop,.hubLine,.shortcuts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .hubTop{justify-content:space-between;margin:0 0 14px}
+  .hubTop h1{font-size:22px;letter-spacing:-.6px;margin:0}
+  .hubTop a,.shortcuts button,.favstar,#goShare,.hubLine button{padding:8px 12px;min-height:38px;display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:13px;text-decoration:none;font-weight:650;cursor:pointer;color:#d9e5fe;background:var(--card2);border:1px solid #394964;border-radius:9px}
+  .hubTop a{background:#153934;border-color:#23564b;color:#83edd0}
+  .hubTop nav{display:flex;gap:7px}
+  .hubTop small{color:var(--dim);font-size:13px;font-weight:500;letter-spacing:0}
+  .hubTop a:hover,.shortcuts button:hover,.favstar:hover,.hubLine button:hover,.tilesHub button:hover{border-color:#adc9ff}
+  .finder{padding:20px}
+  .finder .search input#q{border-radius:10px;padding:13px 35px 13px 39px;font-size:16px}
+  .finder .search .ico{width:14px;height:14px;border:2px solid #adbfda;left:14px;border-radius:50%;pointer-events:none}
+  .finder .search .ico:after{content:"";display:block;background:#adbfda;width:7px;height:2px;transform:rotate(45deg);position:absolute;left:9px;top:11px}
+  .finder .search input#q::placeholder{color:#adbfda;opacity:1}
+  @media(max-width:450px){.finder .search input#q::placeholder{font-size:13px}}
+  .finder .search{margin:0 0 15px}
+  .tilesHub{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+  .tilesHub button{text-align:left;padding:14px 15px;display:grid;gap:6px;background:#212d43;color:#f5f8ff;border:1px solid #344361;border-radius:12px;cursor:pointer;font:inherit;min-width:0}
+  .tilesHub b{display:flex;justify-content:space-between;align-items:center;gap:4px;letter-spacing:-.3px;font-size:16px}
+  .tilesHub i{font-size:12px;font-variant-numeric:tabular-nums;font-style:normal;color:var(--hue);border-radius:8px;background:#121e32;padding:3px 8px}
+  .tilesHub small{color:#b7c6e0;font-size:13px;line-height:1.45;word-break:keep-all}
+  .tilesHub button[aria-pressed=true],.shortcuts button[aria-pressed=true]{border-color:var(--hue,#82b1ff);background:#293f60;box-shadow:inset 0 -2px var(--hue,#82b1ff)}
+  .hubLine{justify-content:space-between;border-top:1px solid var(--line);margin-top:13px;padding-top:12px;color:#b8c8e5;font-size:13px}
+  .hubLine strong{font-size:15px;color:var(--tx)}
+  .hubLine button{background:transparent;padding:6px 10px}
+  .hubLine #goShare{background:var(--ok);color:#092e29;font-weight:800}
+  .shortcuts .only-lessons{font-size:13px;cursor:pointer;margin:0 2px;min-height:38px}
+  #moreTools{margin-left:auto}
+  #moreTools[aria-expanded=true]{color:#b6d5ff;border-color:var(--accent)}
+  #extraPanel{padding:12px 0 0;border-top:1px solid var(--line);margin-top:12px}
+  #extraPanel .row{margin-bottom:0}
+  #list .areahd{font-size:15px}
+  #list .acount,#list .ccount{white-space:nowrap;font-size:12px}
+  #list .shcat>summary{color:#bad5ff}
+  .hubFold{margin:10px auto;max-width:1060px;border-radius:12px;background:var(--card);border:1px solid var(--line);padding:0 16px}
+  .hubFold>summary{padding:14px 0;font-size:15px;color:#d9e5fe;cursor:pointer;font-weight:750}
+  .hubFold>summary span{margin-left:9px;font-weight:400;font-size:13px;color:#b6c5de}
+  .hubFold .panel{padding:10px 0;border:0}
+  .hubFold .warnbox{margin:0 0 10px}
+  .favstar[aria-pressed=true]{color:#ffdb72;border-color:#ffdb72}
+  .finder .favstar{min-height:32px}
+  .hubLine [hidden],.finder [hidden]{display:none!important}
+  .finder :is(button,a,summary):focus-visible,.hubFold summary:focus-visible{outline:3px solid #90ddff;outline-offset:2px}
+  .finder .nohit{padding:20px 5px;color:#c0cee5}
+  .finder #list:empty{display:none}
+  .finder .grouptag{display:none}
+  @media(max-width:720px){
+    body{padding:14px 10px 40px}.finder{padding:12px}
+    .tilesHub{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+    .tilesHub button{padding:11px 9px}.tilesHub b{font-size:14px}.tilesHub small{font-size:12px}
+    .tilesHub i{padding:2px 5px}.shortcuts{gap:6px}.shortcuts button{padding:7px 9px}
+    #moreTools{margin-left:0}.hubTop h1{font-size:19px}
+    #list .areabody{margin-left:0;padding-left:4px}
+    #list .cardgrid{grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))}
+    .hubFold{padding:0 12px}.hubFold summary span{display:block;margin-left:0}
+    .hubTop small{display:none}.hubTop nav a{padding:6px 9px}
+    .finder .only-lessons{min-height:32px}
+  }
+</style>
 </head>
 <body>
 <div class="wrap">
-  <h1>🗝️ 링크모음 마스터</h1>
-  <p class="sub">전체 도구 목록이 담긴 <b>나만 보는 파일</b>이에요. 여기서 필요한 것만 골라 <b>공유용 파일</b>을 만들어 보냅니다.</p>
-  <div class="warnbox">⚠️ 이 파일은 <b>GitHub에 올리지 마세요.</b> 내보낸 공유용 파일에는 <b>고른 도구만</b> 들어가서 전체 목록이 새지 않아요.</div>
-
-  <div id="fileWork" hidden><strong>교사 채점</strong><nav id="fileGrades" aria-label="교사 파일 채점"></nav></div>
-  <div class="panel">
-    <h2><span class="step">1</span>보낼 도구 고르기</h2>
-    <div class="search">
-      <span class="ico">🔎</span>
-      <input id="q" type="text" placeholder="과목·도구·수업 자료 검색" aria-label="도구 검색">
-      <button class="clr" id="qclr" title="지우기">✕</button>
-    </div>
-    <div class="dfilter" id="dfilter">
-      <button data-d="전체" class="on">전체</button>
-      <button data-d="공개">공개</button>
-      <button data-d="수업">수업</button>
-      <button data-d="개인">개인</button>
-      <label class="only-lessons"><input type="checkbox" id="onlyLessons">수업 자료 있는 카드만</label>
-      <span class="hint" id="dinfo" style="margin:0;align-self:center"></span>
-    </div>
-    <div class="row">
-      <button id="selAll">전체 선택</button>
-      <button id="selNone">전체 해제</button>
-      <button id="selRc">결과수집 되는 것만</button>
-      <button id="selCm">🎓수업모드 되는 것만</button>
-      <button id="expAll">분야 모두 펼치기</button>
-      <button id="colAll">모두 접기</button>
-    </div>
-    <p class="hint" style="margin:2px 0 8px">🃏 <b>카드 빈 곳 클릭</b> = 공유 목록에 담기(체크) · <b>이름 클릭 ↗</b> = 프로그램 바로 열기</p>
-    <div id="list"></div>
-    <div class="nohit" id="nohit">검색 결과가 없어요.</div>
+  <div class="hubTop">
+    <h1>링크 허브 <small id="hubCount"></small></h1>
+    <nav aria-label="수업 길잡이"><a href="semester/course-order.html" target="_blank" rel="noopener">과목별 수업 순서 ↗</a></nav>
   </div>
-
+  <div class="panel finder">
+    <div class="search">
+      <span class="ico" aria-hidden="true"></span>
+      <input id="q" type="text" placeholder="과목, 도구, 수업 자료 전체 검색" aria-label="전체 도구 검색">
+      <button class="clr" id="qclr" aria-label="검색어 지우기" title="지우기">✕</button>
+    </div>
+    <nav id="tilesHub" class="tilesHub" aria-label="분야별 찾기"></nav>
+    <div class="shortcuts">
+      <button data-kind="fav" title="이 브라우저에서 저장한 도구">★ 즐겨찾기 <span id="favN">0</span></button>
+      <button data-kind="picked">담은 도구 <span id="pickN">0</span></button>
+      <button data-kind="all">전체 분야</button>
+      <button data-kind="extra">기타 · 관리</button>
+      <label class="only-lessons"><input type="checkbox" id="onlyLessons">수업 자료만</label>
+      <button id="moreTools" aria-expanded="false" aria-controls="extraPanel">필터 · 일괄 선택</button>
+    </div>
+    <div id="extraPanel" hidden>
+      <div class="dfilter" id="dfilter">
+        <button data-d="전체" class="on">전체</button>
+        <button data-d="공개">공개</button>
+        <button data-d="수업">수업</button>
+        <button data-d="개인">개인</button>
+        <span class="hint" id="dinfo" style="margin:0;align-self:center"></span>
+      </div>
+      <div class="row">
+        <button id="selAll">목록 담기</button>
+        <button id="selNone">목록 해제</button>
+        <button id="selRc">결과수집만</button>
+        <button id="selCm">수업모드만</button>
+        <button id="expAll">모두 펼치기</button>
+        <button id="colAll">모두 접기</button>
+      </div>
+      <p class="hint">현재 목록 안에서만 선택이 바뀝니다. 다른 분야에서 담은 도구는 유지됩니다.</p>
+    </div>
+    <div class="hubLine">
+      <strong id="resultTitle" aria-live="polite"></strong>
+      <div><button id="resetFind" hidden>처음으로</button> <button id="goShare" hidden>공유 설정 ↓</button></div>
+    </div>
+    <div id="list"></div>
+    <div class="nohit" role="status" id="nohit"></div>
+    <p class="hint" style="margin:10px 0 0">이름을 누르면 새 탭에서 열립니다. 체크하면 공유할 목록에 담깁니다.</p>
+  </div>
+  <details class="hubFold" id="shareFold"><summary>선택한 도구 공유 <span id="shareN"></span></summary>
+  <div class="warnbox">마스터 파일은 개인 보관용입니다. 공유할 도구와 배포 범위를 확인한 뒤 링크나 파일을 보내세요.</div>
   <div class="panel">
-    <h2><span class="step">2</span>공유용 설정</h2>
+    <h2><span class="step">1</span>공유용 설정</h2>
     <label class="fld" for="title">제목 <span style="font-weight:400;color:var(--dim)">— 받는 사람이 볼 페이지 제목</span></label>
     <input id="title" type="text" value="학습 도구 모음">
 
@@ -249,7 +322,7 @@
   </div>
 
   <div class="panel">
-    <h2><span class="step">3</span>전달하기</h2>
+    <h2><span class="step">2</span>전달하기</h2>
     <div class="count" id="count">선택한 도구: <b>0</b>개</div>
 
     <div class="way">
@@ -288,8 +361,10 @@
       <div class="out" id="out"></div>
     </div>
   </div>
+  </details>
 </div>
-
+<details class="hubFold" id="teacherFold"><summary>교사 도구 <span>파일 채점 · 코드 관리</span></summary>
+  <div id="fileWork" hidden><strong>교사 채점</strong><nav id="fileGrades" aria-label="교사 파일 채점"></nav></div>
 <!-- 주간 학생 코드 (배포용) — 잠금이 풀린 뒤 아래쪽에서 언제든 다시 본다 -->
 <div class="wkbox" id="wkbox">
   <div class="wkhead">
@@ -315,6 +390,7 @@
   </div>
 </div>
 
+</details>
 <!-- 버전 · 점검 정보 -->
 <div class="verbox">
   <span class="vtag" id="vtag">–</span>
@@ -534,6 +610,7 @@ function itemHTML(o){
         ${t.desc?`<span class="cdesc">${escDesc(t.desc)}</span>`:""}
         <span class="cmeta">${dist}${cr}${pv}${tag}${rc}${cm}</span>
         <span class="cacts">
+          <button class="favstar" type="button"></button>
           <button type="button" data-copy="${esc(toolUrl(t))}" title="이 도구 주소만 복사">📋 복사</button>
           <button type="button" data-qr="${o.i}" title="이 도구 QR (수업 중 화면 띄우기)">📱 QR</button>
         </span>
@@ -601,19 +678,24 @@ function refreshCounts(){
     const sel   = vis.filter(it => it.querySelector("input").checked).length;
     const cc = det.querySelector(".ccount, .acount");
     const base = cc.classList.contains("acount") ? "acount" : "ccount";
-    cc.textContent = `${sel} / ${vis.length}`;
+    cc.textContent = sel ? `${sel} / ${vis.length}` : vis.length+"개";
     cc.className = base + (sel ? " has" : "");
   });
   listEl.querySelectorAll("details.area:not(.solo)").forEach(a => {
     const items = [...a.querySelectorAll(".item")].filter(it => it.style.display !== "none");
     const sel = items.filter(it => it.querySelector("input").checked).length;
     const ac = a.querySelector(".acount");
-    ac.textContent = `${sel} / ${items.length}`;
+    ac.textContent = sel ? `${sel} / ${items.length}` : items.length+"개";
     ac.className = "acount" + (sel ? " has" : "");
   });
 }
 function refresh(){
   const n = picked().length;
+  byId('pickN').textContent=n;
+  byId('shareN').textContent=n?n+'개 담음 · 링크, QR, 파일':'링크, QR, 파일';
+  byId('goShare').hidden=!n;
+  byId('goShare').textContent=n+'개 공유 ↓';
+  if(kind==='picked'&&!qEl.value.trim())applySearch();
   countEl.innerHTML = `선택한 도구: <b>${n}</b>개`;
   exportBtn.disabled = previewBtn.disabled = (n===0);
   const lb = document.getElementById("linkBtn");
@@ -648,71 +730,154 @@ document.getElementById("selCm").onclick   = ()=>{ visibleBoxes().forEach(b=>b.c
 document.getElementById("expAll").onclick  = ()=>{ listEl.querySelectorAll("details.area,details.shcat").forEach(d=>d.open=true); };
 document.getElementById("colAll").onclick  = ()=>{ listEl.querySelectorAll("details").forEach(d=>d.open=false); };
 
-/* 검색 — DOM을 다시 그리지 않고 숨김 처리 (체크 상태 유지) */
-const qEl = document.getElementById("q");
-const qClr = document.getElementById("qclr");
-const noHit = document.getElementById("nohit");
-let curDist = "전체";   // 배포범위 필터 (전체/공개/수업/개인)
-const onlyLessons=document.getElementById("onlyLessons");
+/* 도구 찾기. 원본 카드·공유 분류는 한 번만 만들고 여기서 보이는 범위만 바꾼다. */
+const byId=id=>document.getElementById(id);
+const qEl=byId('q'), qClr=byId('qclr'), noHit=byId('nohit'), onlyLessons=byId('onlyLessons');
+const hubGroups=[
+  ['도면 · 가공','설계, 제작, 재료, 3D','#8ecbff'],
+  ['자동화 · 전기','제어, 스마트공장, 회로','#89e0ca'],
+  ['설비 · 운송','공조, 가스, 항공, 철도','#ffcb8b'],
+  ['정보 · 기초','컴퓨터, 기초 학습, 공업 일반','#c3b5ff'],
+  ['진로 · 취업','직업생활, AI, 취업 준비','#ffaab9'],
+  ['교사 · 학급','수업 지원, 행정, 학급 운영','#87dce9']
+];
+const menus=[...document.querySelectorAll('.shortcuts [data-kind]')];
+const pressed=(el,v)=>el.setAttribute('aria-pressed',String(v));
+function hubKind(t){
+  const cat=t.cat||'기타', a=CAT_AREA[cat]||'';
+  if(a.includes('📐')||a.includes('🔩'))return '0';
+  if(a.includes('⚙')){
+    if(/공조|가스|냉동/.test(cat))return '2';
+    if(/가공|용접|기계요소|프린터|조립/.test(cat))return '0';
+    return '1';
+  }
+  if(a.includes('⚡'))return '1';
+  if(/🚁|🚄/.test(a))return '2';
+  if(/💻|📚|🏭/.test(a))return '3';
+  if(/🧭|🌏/.test(a))return '4';
+  if(/🧑|🏫/.test(a))return '5';
+  return 'extra';
+}
+const simple=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/[\s·._·/()\-]+/g,'');
+const favKey='hub-faves-v1';
+let fav=new Set(), memoryOnly=false;
+try{
+  const data=JSON.parse(localStorage.getItem(favKey)||'[]');
+  if(Array.isArray(data))fav=new Set(data);
+}catch(e){memoryOnly=true;}
+// 이 기기에는 도구 주소나 이름 대신 구분용 숫자만 저장한다.
+function favId(t){
+  let a=0x811c9dc5,b=5381;
+  for(const ch of toolUrl(t)+'|'+t.name){
+    a=Math.imul(a^ch.codePointAt(0),16777619);
+    b=Math.imul(b,33)^ch.codePointAt(0);
+  }
+  return (a>>>0).toString(36)+'-'+(b>>>0).toString(36);
+}
+const rows=boxes.map(box=>{
+  const t=TOOLS[+box.dataset.i], item=box.closest('.item'),kind=hubKind(t);
+  const star=item.querySelector('.favstar');
+  const lessons=(t.fileAssignments?.links||[]).map(([name,,period])=>name+' '+(period||t.fileAssignments.lesson||'')).join(' ');
+  const aliases=(t.cat||'').replace('컴퓨터활용능력','컴활').replace('스마트공장','스마트팩토리');
+  const text=[t.name,t.desc,t.cat,CAT_AREA[t.cat],t.type,aliases,lessons,(t.semesterPlans||[]).map(([name])=>name).join(' ')].join(' ');
+  return {t,box,item,kind,id:favId(t),star,text:simple(text),lesson:!!item.querySelector('.card-lessons,.semester-links')||!!(t.fileAssignments||t.semesterPlans?.length)};
+});
+const grid=byId('tilesHub');
+hubGroups.forEach(([title,desc,hue],i)=>{
+  const n=rows.filter(o=>o.kind===String(i)).length;
+  if(!n)return;
+  const btn=document.createElement('button');
+  btn.type='button';btn.dataset.kind=String(i);btn.style.setProperty('--hue',hue);
+  btn.innerHTML='<b>'+esc(title)+'<i>'+n+'</i></b><small>'+esc(desc)+'</small>';
+  grid.append(btn);menus.push(btn);
+});
+let kind='home', curDist='전체';
+const groupName=k=>hubGroups[k]?.[0]||({home:'분야를 골라 주세요',extra:'기타 · 관리',all:'전체 분야',fav:'즐겨찾기',picked:'담은 도구'})[k];
+function updateFav(){
+  rows.forEach(o=>{
+    const yes=fav.has(o.id);
+    o.star.textContent=yes?'★ 저장됨':'☆ 즐겨찾기';
+    pressed(o.star,yes);
+    o.star.setAttribute('aria-label',o.t.name+' 즐겨찾기 '+(yes?'해제':'추가'));
+    o.star.title=memoryOnly?'현재 창에서만 유지합니다':'이 브라우저에 저장합니다';
+  });
+  byId('favN').textContent=rows.filter(o=>fav.has(o.id)).length;
+}
 function applySearch(){
-  const q = qEl.value.trim().toLowerCase();
-  qClr.style.display = q ? "block" : "none";
-  // 검색 중엔 선택 버튼이 '보이는 것'에만 적용되므로 라벨로 분명히 알림
-  document.getElementById("selAll").textContent  = q ? "검색결과 선택"   : "전체 선택";
-  document.getElementById("selNone").textContent = q ? "검색결과 해제"   : "전체 해제";
-  document.getElementById("selRc").textContent   = q ? "결과수집만(검색결과)" : "결과수집 되는 것만";
-  document.getElementById("selCm").textContent   = q ? "🎓수업모드만(검색결과)" : "🎓수업모드 되는 것만";
-  let total = 0;
-  sections.forEach(det => {
-    let vis = 0;
-    det.querySelectorAll(".item").forEach(it => {
-      const t = TOOLS[+it.querySelector("input").dataset.i];
-      const lessonNames=(t.fileAssignments?.links||[]).map(([name,,period])=>name+" "+(period||t.fileAssignments.lesson||"")).join(" ");
-      const hay = ((t.name||"") + " " + (t.desc||"") + " " + (t.cat||"")+" "+lessonNames+" "+(t.semesterPlans||[]).map(([label])=>label).join(" ")).toLowerCase();
-      const show = (!q || hay.indexOf(q) > -1) && (curDist==="전체" || t.dist===curDist) && (!onlyLessons.checked || !!t.fileAssignments || !!t.semesterPlans);
-      it.style.display = show ? "" : "none";
-      if(show) vis++;
-    });
-    det.style.display = vis ? "" : "none";
-    if((q || onlyLessons.checked) && vis) det.open = true;
-    total += vis;
+  const q=qEl.value.trim(), tokens=q.split(/\s+/).map(simple).filter(Boolean);
+  const filtered=curDist!=='전체'||onlyLessons.checked;
+  const k=q?'search':(kind==='home'&&filtered?'all':kind);
+  const hit=o=>k==='all'||k==='search'||(k==='fav'?fav.has(o.id):k==='picked'?o.box.checked:k===o.kind);
+  const expand=k==='search'||k==='fav'||k==='picked';
+  const home=k==='home';
+  grid.hidden=!!q;
+  qClr.style.display=q?'block':'none';
+  menus.forEach(btn=>pressed(btn,btn.dataset.kind===k));
+  let total=0;
+  const dist={공개:0,수업:0,개인:0};
+  rows.forEach(o=>{
+    const show=hit(o)&&(!onlyLessons.checked||o.lesson)&&(curDist==='전체'||o.t.dist===curDist)&&tokens.every(word=>o.text.includes(word));
+    o.item.style.display=show?'':'none';
+    if(show){total++;if(o.t.dist in dist)dist[o.t.dist]++;}
   });
-  // 영역(대분류) — 안에 보이는 과목이 하나도 없으면 통째로 숨김
-  // (solo 는 그 자체가 카드를 담는 단위라 위 sections 루프에서 이미 처리됨)
-  listEl.querySelectorAll("details.area:not(.solo)").forEach(a => {
-    const anyVis = [...a.querySelectorAll("details.shcat")].some(d => d.style.display !== "none");
-    a.style.display = anyVis ? "" : "none";
-    if((q || onlyLessons.checked) && anyVis) a.open = true;
+  for(const det of sections){
+    const visible=[...det.querySelectorAll('.item')].some(it=>it.style.display!=='none');
+    det.style.display=visible?'':'none';
+    det.open=visible&&(expand||k!=='all'&&det.classList.contains('solo'));
+  }
+  listEl.querySelectorAll('details.area:not(.solo)').forEach(a=>{
+    const visible=[...a.querySelectorAll('details.shcat')].filter(d=>d.style.display!=='none');
+    a.style.display=visible.length?'':'none';
+    a.open=!!visible.length&&(expand||k!=='all');
+    if(a.open&&visible.length===1)visible[0].open=true;
   });
-  noHit.style.display = total ? "none" : "block";
-  // 배포범위 집계 (보이는 것 기준)
-  const by = {공개:0, 수업:0, 개인:0};
-  boxes.forEach(b => {
-    if(b.closest(".item").style.display === "none") return;
-    const d = TOOLS[+b.dataset.i].dist; if(d in by) by[d]++;
-  });
-  document.getElementById("dinfo").textContent =
-    `보이는 도구 ${total}개 · 공개 ${by.공개} · 수업 ${by.수업} · 개인 ${by.개인}`;
+  listEl.hidden=home;
+  noHit.style.display=total||home?'none':'block';
+  noHit.textContent=filtered?'조건에 맞는 도구가 없습니다. 처음으로 돌아가 필터를 지워 보세요.':k==='fav'?'자주 쓰는 도구에서 ☆ 즐겨찾기를 누르면 여기에 모입니다.':k==='picked'?'공유할 도구의 체크 상자를 눌러 담아 주세요.':'검색 결과가 없습니다. 과목이나 도구 이름의 일부로 찾아 보세요.';
+  byId('resultTitle').textContent=home?'분야를 고르거나 전체에서 검색하세요':(q?'전체 검색':groupName(k))+' · '+total+'개'+(curDist!=='전체'?' · '+curDist:'')+(onlyLessons.checked?' · 수업 자료':'');
+  byId('dinfo').textContent=home?'':('공개 '+dist.공개+' · 수업 '+dist.수업+' · 개인 '+dist.개인);
+  byId('selAll').textContent='목록 '+total+'개 담기';
+  byId('resetFind').hidden=home;
+  for(const id of ['selAll','selNone','selRc','selCm','expAll','colAll'])byId(id).disabled=!total;
   refreshCounts();
 }
-qEl.addEventListener("input", applySearch);
-/* 검색을 지우면(그리고 필터도 '전체'면) 다시 접어서 목록을 깔끔하게 */
-function collapseIfIdle(){
-  if(!qEl.value.trim() && curDist==="전체" && !onlyLessons.checked) listEl.querySelectorAll("details").forEach(d => d.open = false);
-}
-onlyLessons.addEventListener("change",()=>{ applySearch(); collapseIfIdle(); });
-qClr.onclick = ()=>{ qEl.value=""; applySearch(); collapseIfIdle(); qEl.focus(); };
-
-/* 배포범위 필터 (공개/수업/개인) */
-document.getElementById("dfilter").addEventListener("click", function(e){
-  const b = e.target.closest("button"); if(!b) return;
-  curDist = b.dataset.d;
-  this.querySelectorAll("button").forEach(x => x.classList.toggle("on", x===b));
-  // 필터 켜면 밴드(area)까지 전부 펼쳐서 결과가 바로 보이게 · '전체'로 돌아오면 다시 접기
-  if(curDist!=="전체") listEl.querySelectorAll("details.area,details.shcat").forEach(d => d.open = true);
+function goKind(next){
+  qEl.value='';kind=next;
+  if(['home','fav','picked'].includes(next)){curDist='전체';onlyLessons.checked=false;}
+  byId('dfilter').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.d===curDist));
   applySearch();
-  collapseIfIdle();
+}
+menus.forEach(btn=>btn.onclick=()=>goKind(btn.dataset.kind));
+byId('resetFind').onclick=()=>{goKind('home');qEl.focus();};
+byId('moreTools').onclick=()=>{
+  const panel=byId('extraPanel');panel.hidden=!panel.hidden;
+  byId('moreTools').setAttribute('aria-expanded',String(!panel.hidden));
+};
+byId('goShare').onclick=()=>{
+  const panel=byId('shareFold');panel.open=true;
+  panel.querySelector('summary').focus();panel.scrollIntoView({block:'start'});
+};
+listEl.addEventListener('click',e=>{
+  const star=e.target.closest('.favstar');if(!star)return;
+  const o=rows.find(row=>row.star===star);if(!o)return;
+  if(fav.has(o.id))fav.delete(o.id);else fav.add(o.id);
+  try{localStorage.setItem(favKey,JSON.stringify([...fav]));}catch(err){memoryOnly=true;}
+  updateFav();
+  if(kind==='fav'&&!qEl.value.trim())applySearch();
 });
+qEl.addEventListener('input',applySearch);
+qEl.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.isComposing)qClr.click();});
+onlyLessons.addEventListener('change',applySearch);
+qClr.onclick=()=>{qEl.value='';applySearch();qEl.focus();};
+byId('dfilter').addEventListener('click',function(e){
+  const b=e.target.closest('button[data-d]');if(!b)return;
+  curDist=b.dataset.d;
+  this.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+  applySearch();
+});
+updateFav();
+applySearch();
+byId('hubCount').textContent='도구 '+rows.length+'개';
 
 /* 개별 도구: 링크 복사 · QR (수업 중 화면에 띄우기) */
 function copyText(text, done){
