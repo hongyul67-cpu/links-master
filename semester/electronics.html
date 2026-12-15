@@ -1,4 +1,99 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>전자 회로 · 학생 작업표</title><link rel="stylesheet" href="semester.css"><main><nav><button type="button" onclick="window.print()">작업표 인쇄</button></nav><section><header><div><p class="kicker">17주 · 주 2차시 · 1–9주</p><h1>전자 회로 작업표</h1></div><p class="who">반 ______ &nbsp; 번호 ______ &nbsp; 이름 __________</p></header><div class="materials" id="course-slide-map"><a class="task" href="course-order.html?course=electronics">수업 순서 한눈에 · 장별 유인물과 PC 실습</a></div><details class="cp-box" id="class-plus"><summary>수업 보강 · 펄스가 높게 유지되는 시간과 주기는 어떻게 다를까요?</summary><div><p><b>관찰과 시범</b>　파형의 상승점 두 곳을 골라 같은 지점 사이를 한 주기로 표시한다. 그 안에서 높은 구간을 다른 색으로 칠한다.</p><p><b>직접 해보기</b>　높은 시간 ÷ 한 주기 × 100으로 듀티비를 계산하고, 같은 듀티비가 나오는 더 긴 주기를 그리자.</p><style>
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>전자 회로 · 학생 작업표</title><link rel="stylesheet" href="semester.css"><main><nav><button type="button" onclick="window.print()">작업표 인쇄</button></nav><section><header><div><p class="kicker">17주 · 주 2차시 · 1–9주</p><h1>전자 회로 작업표</h1></div><p class="who">반 ______ &nbsp; 번호 ______ &nbsp; 이름 __________</p></header><div class="materials" id="course-slide-map"><a class="task" href="course-order.html?course=electronics">수업 순서 한눈에 · 장별 유인물과 PC 실습</a></div><details class="cp-box" id="class-plus"><summary>수업 보강 · 펄스가 높게 유지되는 시간과 주기는 어떻게 다를까요?</summary><div>
+<article id="visual-lab" aria-labelledby="vl-title">
+<style>
+#visual-lab{font:16px/1.52 "Malgun Gothic",sans-serif;color:#173547;background:#fff;border:1px solid #95bcba;border-radius:12px;padding:16px;margin:10px 0 18px;overflow-wrap:anywhere;word-break:keep-all}
+#visual-lab *{box-sizing:border-box}#visual-lab [hidden]{display:none!important}
+#visual-lab header{display:block;border:0;padding:0;margin:0 0 9px}
+#visual-lab header small{font-weight:bold;color:#07645d;letter-spacing:.03em}
+#visual-lab h2{margin:4px 0;font-size:21px;line-height:1.4;color:#173747;background:transparent;padding:0}
+#visual-lab .vl-tools{display:flex;gap:7px;align-items:center;flex-wrap:wrap;padding:8px 0}
+#visual-lab button,#visual-lab a{font:600 15px/1.45 "Malgun Gothic",sans-serif;display:inline-block;cursor:pointer;border:1px solid #699c9a;background:#f4faf7;color:#09554f;padding:8px 12px;border-radius:7px;text-decoration:none}
+#visual-lab button.vl-go{background:#075e5b;color:white;border-color:#075e5b}
+#visual-lab button:disabled{opacity:.66;cursor:default}
+#visual-lab :focus-visible{outline:3px solid #bf6208;outline-offset:2px}
+#visual-lab figure{padding:0;margin:9px 0;border-radius:11px;overflow:hidden;background:#f5f8fa;border:1px solid #ccdcde}
+#visual-lab .vl-art,#visual-paper .vl-art{display:block;width:100%;height:auto;max-height:390px;margin:auto}
+#visual-lab figcaption{display:block;font-size:.9em;border-top:1px solid #d5e1e5;padding:7px 13px;background:#fff}
+#visual-lab .vl-demo{display:block;padding:12px 14px;border-left:5px solid #006558;background:#eaf6f1}
+#visual-lab .vl-sm{font-size:14px;color:#44616c;display:block;margin:6px 0}
+#visual-lab fieldset{min-width:0;border:1px solid #b5cbcc;padding:13px;border-radius:9px;margin:12px 0}
+#visual-lab legend{font-size:16px;font-weight:700;color:#175a54;padding:0 7px}
+#visual-lab .vl-q{display:block;font-weight:700;font-size:17px}
+#visual-lab label{display:block;margin:8px 0;cursor:pointer}
+#visual-lab .vl-pick{display:inline-flex;align-items:baseline;gap:6px;border:1px solid #b2c9cf;padding:7px 12px;margin:7px 5px 3px 0;border-radius:7px}
+#visual-lab .vl-pick:has(:checked){background:#e2f4ef;border-color:#006453}
+#visual-lab textarea{display:block;width:100%;border:1px solid #87a7ab;border-radius:6px;padding:7px;font:inherit;resize:vertical}
+#visual-lab output{display:block;color:#1a4a62;font-weight:600;margin:7px 0}
+#visual-lab .vl-points{display:block;margin:7px 0;padding:9px 11px;background:#fff5df;color:#6a440e;border-radius:5px}
+#visual-lab details{margin:9px 0;border-top:1px solid #c8dcdd}
+#visual-lab details summary{padding:8px 0;cursor:pointer;font-size:15px}
+#visual-lab .vl-plan{display:block;margin:7px 0;font-size:15px}
+#visual-lab dialog{border:1px solid #b9cdd0;border-radius:14px;max-width:98vw;width:1280px;max-height:95dvh;padding:12px;background:white}
+#visual-lab dialog::backdrop{background:#122b3acc}#visual-lab dialog .vl-art{max-height:75vh}
+#visual-lab .vl-big{overflow:auto;padding:0}#visual-lab dialog .vl-art{min-width:615px}
+#visual-lab .vl-photo{width:min(100%,580px);height:auto;display:block;margin:8px auto}
+#visual-paper{display:none}
+@media(max-width:650px){#visual-lab{padding:10px;font-size:15px}#visual-lab h2{font-size:18px}#visual-lab button,#visual-lab a{font-size:14px;padding:7px 9px}#visual-lab fieldset{padding:9px}#class-plus:has(#visual-lab)>div{padding:0 6px}}
+@page visualA4{size:A4 portrait;margin:12mm}
+@media print{body:has(>#visual-paper)>:not(#visual-paper){display:none!important}body>#visual-paper{page:visualA4;display:block!important;padding:0;font:11pt/1.46 "Malgun Gothic",sans-serif;background:#fff;color:#132b36;word-break:keep-all;overflow-wrap:anywhere;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#visual-paper h1{font-size:16pt;line-height:1.35;margin:0 0 3mm}#visual-paper h2{font-size:12.5pt;margin:4mm 0 2mm}#visual-paper .vl-art{max-height:85mm;margin:3mm auto}#visual-paper .vl-line{display:block;border-bottom:1px solid #879ba3;height:11mm;padding-top:2mm}#visual-paper .vl-opts{margin:1mm 0}}
+</style>
+<header><small>응용 · 그림 수업　/　반파 정류 출력 파형</small><h2 id="vl-title">교류의 아래쪽 반주기는 출력에서 어디로 갔나요?</h2></header>
+<figure><svg class="vl-art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 292" role="img" aria-label="양의 반주기를 통과시키는 이상적인 반파 정류 회로입니다. 평활용 부품은 없습니다." font-family="Malgun Gothic, sans-serif"><title>양의 반주기를 통과시키는 이상적인 반파 정류 회로입니다. 평활용 부품은 없습니다.</title><rect x="0" y="0" width="660" height="292" fill="#f6f9fb" stroke="none" rx="0" stroke-width="2"/><circle cx="166" cy="30" r="14" fill="#006e66" stroke="#006e66" stroke-width="1"/><text x="166" y="36" font-size="17" fill="#ffffff" font-weight="650" text-anchor="middle">가</text><path d="M100,51 L100,253" fill="none" stroke="#adc4d0" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round"/><circle cx="298" cy="30" r="14" fill="#a44318" stroke="#a44318" stroke-width="1"/><text x="298" y="36" font-size="17" fill="#ffffff" font-weight="650" text-anchor="middle">나</text><path d="M232,51 L232,253" fill="none" stroke="#adc4d0" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round"/><circle cx="430" cy="30" r="14" fill="#006e66" stroke="#006e66" stroke-width="1"/><text x="430" y="36" font-size="17" fill="#ffffff" font-weight="650" text-anchor="middle">다</text><path d="M364,51 L364,253" fill="none" stroke="#adc4d0" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round"/><circle cx="562" cy="30" r="14" fill="#a44318" stroke="#a44318" stroke-width="1"/><text x="562" y="36" font-size="17" fill="#ffffff" font-weight="650" text-anchor="middle">라</text><path d="M496,51 L496,253" fill="none" stroke="#adc4d0" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round"/><text x="53" y="113" font-size="18" fill="#163448" font-weight="650" text-anchor="middle">입력</text><path d="M90,106 L636.0,106.0" fill="none" stroke="#667f91" stroke-width="1.5" stroke-dasharray="none" stroke-linejoin="round"/><path d="M642,106 l-11.0,-5.0 l-0.0,10.0 Z" fill="#667f91" stroke="#667f91" stroke-width="1" stroke-dasharray="none" stroke-linejoin="round"/><text x="82" y="125" font-size="15" fill="#667f91" font-weight="650" text-anchor="middle">0</text><path d="M100 106 L103.3 102.4 L106.6 98.8 L109.9 95.3 L113.2 91.8 L116.5 88.4 L119.8 85.1 L123.1 82.0 L126.4 79.0 L129.7 76.1 L133.0 73.5 L136.3 71.0 L139.6 68.8 L142.9 66.8 L146.2 65.0 L149.5 63.5 L152.8 62.3 L156.1 61.3 L159.4 60.6 L162.7 60.1 L166.0 60.0 L169.3 60.1 L172.6 60.6 L175.9 61.3 L179.2 62.3 L182.5 63.5 L185.8 65.0 L189.1 66.8 L192.4 68.8 L195.7 71.0 L199.0 73.5 L202.3 76.1 L205.6 79.0 L208.9 82.0 L212.2 85.1 L215.5 88.4 L218.8 91.8 L222.1 95.3 L225.4 98.8 L228.7 102.4 L232.0 106.0 L235.3 109.6 L238.6 113.2 L241.9 116.7 L245.2 120.2 L248.5 123.6 L251.8 126.9 L255.1 130.0 L258.4 133.0 L261.7 135.9 L265.0 138.5 L268.3 141.0 L271.6 143.2 L274.9 145.2 L278.2 147.0 L281.5 148.5 L284.8 149.7 L288.1 150.7 L291.4 151.4 L294.7 151.9 L298.0 152.0 L301.3 151.9 L304.6 151.4 L307.9 150.7 L311.2 149.7 L314.5 148.5 L317.8 147.0 L321.1 145.2 L324.4 143.2 L327.7 141.0 L331.0 138.5 L334.3 135.9 L337.6 133.0 L340.9 130.0 L344.2 126.9 L347.5 123.6 L350.8 120.2 L354.1 116.7 L357.4 113.2 L360.7 109.6 L364.0 106.0 L367.3 102.4 L370.6 98.8 L373.9 95.3 L377.2 91.8 L380.5 88.4 L383.8 85.1 L387.1 82.0 L390.4 79.0 L393.7 76.1 L397.0 73.5 L400.3 71.0 L403.6 68.8 L406.9 66.8 L410.2 65.0 L413.5 63.5 L416.8 62.3 L420.1 61.3 L423.4 60.6 L426.7 60.1 L430.0 60.0 L433.3 60.1 L436.6 60.6 L439.9 61.3 L443.2 62.3 L446.5 63.5 L449.8 65.0 L453.1 66.8 L456.4 68.8 L459.7 71.0 L463.0 73.5 L466.3 76.1 L469.6 79.0 L472.9 82.0 L476.2 85.1 L479.5 88.4 L482.8 91.8 L486.1 95.3 L489.4 98.8 L492.7 102.4 L496.0 106.0 L499.3 109.6 L502.6 113.2 L505.9 116.7 L509.2 120.2 L512.5 123.6 L515.8 126.9 L519.1 130.0 L522.4 133.0 L525.7 135.9 L529.0 138.5 L532.3 141.0 L535.6 143.2 L538.9 145.2 L542.2 147.0 L545.5 148.5 L548.8 149.7 L552.1 150.7 L555.4 151.4 L558.7 151.9 L562.0 152.0 L565.3 151.9 L568.6 151.4 L571.9 150.7 L575.2 149.7 L578.5 148.5 L581.8 147.0 L585.1 145.2 L588.4 143.2 L591.7 141.0 L595.0 138.5 L598.3 135.9 L601.6 133.0 L604.9 130.0 L608.2 126.9 L611.5 123.6 L614.8 120.2 L618.1 116.7 L621.4 113.2 L624.7 109.6 L628.0 106.0" fill="none" stroke="#1261a0" stroke-width="3.7" stroke-dasharray="none" stroke-linejoin="round"/><text x="53" y="230" font-size="18" fill="#163448" font-weight="650" text-anchor="middle">출력</text><path d="M90,223 L636.0,223.0" fill="none" stroke="#667f91" stroke-width="1.5" stroke-dasharray="none" stroke-linejoin="round"/><path d="M642,223 l-11.0,-5.0 l-0.0,10.0 Z" fill="#667f91" stroke="#667f91" stroke-width="1" stroke-dasharray="none" stroke-linejoin="round"/><text x="82" y="242" font-size="15" fill="#667f91" font-weight="650" text-anchor="middle">0</text><path d="M100 223 L103.3 219.4 L106.6 215.8 L109.9 212.3 L113.2 208.8 L116.5 205.4 L119.8 202.1 L123.1 199.0 L126.4 196.0 L129.7 193.1 L133.0 190.5 L136.3 188.0 L139.6 185.8 L142.9 183.8 L146.2 182.0 L149.5 180.5 L152.8 179.3 L156.1 178.3 L159.4 177.6 L162.7 177.1 L166.0 177.0 L169.3 177.1 L172.6 177.6 L175.9 178.3 L179.2 179.3 L182.5 180.5 L185.8 182.0 L189.1 183.8 L192.4 185.8 L195.7 188.0 L199.0 190.5 L202.3 193.1 L205.6 196.0 L208.9 199.0 L212.2 202.1 L215.5 205.4 L218.8 208.8 L222.1 212.3 L225.4 215.8 L228.7 219.4 L232.0 223.0 L235.3 223.0 L238.6 223.0 L241.9 223.0 L245.2 223.0 L248.5 223.0 L251.8 223.0 L255.1 223.0 L258.4 223.0 L261.7 223.0 L265.0 223.0 L268.3 223.0 L271.6 223.0 L274.9 223.0 L278.2 223.0 L281.5 223.0 L284.8 223.0 L288.1 223.0 L291.4 223.0 L294.7 223.0 L298.0 223.0 L301.3 223.0 L304.6 223.0 L307.9 223.0 L311.2 223.0 L314.5 223.0 L317.8 223.0 L321.1 223.0 L324.4 223.0 L327.7 223.0 L331.0 223.0 L334.3 223.0 L337.6 223.0 L340.9 223.0 L344.2 223.0 L347.5 223.0 L350.8 223.0 L354.1 223.0 L357.4 223.0 L360.7 223.0 L364.0 223.0 L367.3 219.4 L370.6 215.8 L373.9 212.3 L377.2 208.8 L380.5 205.4 L383.8 202.1 L387.1 199.0 L390.4 196.0 L393.7 193.1 L397.0 190.5 L400.3 188.0 L403.6 185.8 L406.9 183.8 L410.2 182.0 L413.5 180.5 L416.8 179.3 L420.1 178.3 L423.4 177.6 L426.7 177.1 L430.0 177.0 L433.3 177.1 L436.6 177.6 L439.9 178.3 L443.2 179.3 L446.5 180.5 L449.8 182.0 L453.1 183.8 L456.4 185.8 L459.7 188.0 L463.0 190.5 L466.3 193.1 L469.6 196.0 L472.9 199.0 L476.2 202.1 L479.5 205.4 L482.8 208.8 L486.1 212.3 L489.4 215.8 L492.7 219.4 L496.0 223.0 L499.3 223.0 L502.6 223.0 L505.9 223.0 L509.2 223.0 L512.5 223.0 L515.8 223.0 L519.1 223.0 L522.4 223.0 L525.7 223.0 L529.0 223.0 L532.3 223.0 L535.6 223.0 L538.9 223.0 L542.2 223.0 L545.5 223.0 L548.8 223.0 L552.1 223.0 L555.4 223.0 L558.7 223.0 L562.0 223.0 L565.3 223.0 L568.6 223.0 L571.9 223.0 L575.2 223.0 L578.5 223.0 L581.8 223.0 L585.1 223.0 L588.4 223.0 L591.7 223.0 L595.0 223.0 L598.3 223.0 L601.6 223.0 L604.9 223.0 L608.2 223.0 L611.5 223.0 L614.8 223.0 L618.1 223.0 L621.4 223.0 L624.7 223.0 L628.0 223.0" fill="none" stroke="#006e66" stroke-width="3.7" stroke-dasharray="none" stroke-linejoin="round"/><text x="330" y="278" font-size="17" fill="#163448" font-weight="650" text-anchor="middle">시간 →   같은 시각의 입력과 출력을 위아래로 짝지으세요.</text></svg><figcaption>양의 반주기를 통과시키는 이상적인 반파 정류 회로입니다. 평활용 부품은 없습니다.</figcaption></figure>
+<div class="vl-tools"><button type="button" id="vl-zoom">그림 크게</button><button type="button" id="vl-demo" class="vl-go">교사 시범 보기</button><a href="https://hongyul67-cpu.github.io/electronic-circuit-master/index.html?bp-slide=s-1ckilj9" target="_blank" rel="noopener noreferrer">기존 장 열기 ↗</a><button id="visual-print" type="button">그림 활동 A4</button><a href="#record-lab">기록 고치기 ↓</a></div>
+<dialog aria-label="그림 확대"><button type="button" id="vl-close">닫기</button><div class="vl-big"></div></dialog>
+<span class="vl-demo" hidden><b>한 번 보여 주세요</b>　가의 꼭대기에서 아래로 내려 출력 높이를 짚고, 나의 가장 낮은 점에서 같은 방법을 반복합니다.<br><b>같이 복습하자</b>　나 구간을 위로 뒤집어 그리면 어떤 부분이 달라질까요?</span>
+<details><summary>수업 진행안 · 막힐 때와 먼저 끝냈을 때</summary>
+<span class="vl-plan"><b>1차시</b>　기존 장을 열고 0선보다 위인지 아래인지 손으로 표시합니다. 첫 질문에 해당하는 곳을 손으로 짚게 합니다. 그림으로 설명한 뒤 시범의 복습 질문에 한 문장으로 답하게 하세요.</span>
+<span class="vl-plan"><b>2차시</b>　교사 시범을 한 번 보이고 접습니다. 첫 학생이 A를 풀고 짝이 그림에서 근거를 대조한 뒤 B에서는 역할을 바꿉니다.</span>
+<span class="vl-plan"><b>막히면</b>　입력이 음수일 때 같은 시각의 출력 선이 어느 높이에 있는지 살피세요.</span><span class="vl-plan"><b>먼저 끝나면</b>　통과하는 극성을 반대로 바꾼 모의 파형을 그려 보세요.</span>
+<span class="vl-plan"><b>마무리</b>　선택과 근거가 모두 맞으면 짝에게 설명합니다. 근거가 다르면 그림을 다시 짚고 틀렸던 문장 하나를 고칩니다. 형성평가는 단원 끝에 진행합니다.</span></details>
+<span class="vl-sm">그림을 보고 먼저 스스로 고르세요. 선택은 한 번만 확인합니다. 근거 문장은 짝이 대조합니다.</span>
+<fieldset><legend>A 기록 · B 확인</legend><span class="vl-q">각 구간 내부에서 출력이 0으로 이어지는 구간은?</span><label class="vl-pick"><input type="radio" name="vl-0" value="1">가와 다</label><label class="vl-pick"><input type="radio" name="vl-0" value="2">나와 라</label><label class="vl-pick"><input type="radio" name="vl-0" value="3">다와 라</label><label>그림에서 찾은 근거<textarea rows="2"></textarea></label><button type="button" class="vl-help">도움</button><span class="vl-points" hidden>입력이 음수일 때 같은 시각의 출력 선이 어느 높이에 있는지 살피세요.</span> <button type="button" class="vl-go">한 번 확인</button><output aria-live="polite"></output><label class="vl-proof" hidden>짝의 근거 또는 수정<textarea rows="2"></textarea></label><button type="button" class="vl-review" hidden>짝 확인</button></fieldset><fieldset hidden><legend>B 기록 · A 확인</legend><span class="vl-q">그림 전체를 이상적인 전파 정류로 바꾸면 위쪽 봉우리는 몇 개인가요?</span><label class="vl-pick"><input type="radio" name="vl-1" value="1">두 개</label><label class="vl-pick"><input type="radio" name="vl-1" value="2">세 개</label><label class="vl-pick"><input type="radio" name="vl-1" value="3">네 개</label><label>그림에서 찾은 근거<textarea rows="2"></textarea></label><button type="button" class="vl-help">도움</button><span class="vl-points" hidden>입력이 음수일 때 같은 시각의 출력 선이 어느 높이에 있는지 살피세요.</span> <button type="button" class="vl-go">한 번 확인</button><output aria-live="polite"></output><label class="vl-proof" hidden>짝의 근거 또는 수정<textarea rows="2"></textarea></label><button type="button" class="vl-review" hidden>짝 확인</button></fieldset>
+<output id="vl-end"></output>
+<script>
+(function(){
+const box=document.currentScript.closest('article'),q=s=>box.querySelector(s),all=Array.from(box.querySelectorAll('fieldset')),dlg=q('dialog'),ans=[[2,"나와 라는 입력의 음의 반주기입니다. 이 방향의 이상적인 다이오드는 이 구간에서 전류를 통과시키지 않습니다."],[3,"나와 라도 위쪽 봉우리로 나타납니다. 두 주기에서 네 개입니다."]];
+const zoom=(node)=>{const art=node.cloneNode(true);art.hidden=false;q('.vl-big').replaceChildren(art);dlg.showModal()};
+q('#vl-close').onclick=()=>dlg.close();q('#vl-zoom').onclick=()=>zoom(q('figure .vl-art'));
+if(q('#vl-real'))q('#vl-real').onclick=()=>zoom(q('.vl-photo'));
+q('#vl-demo').onclick=function(){const demo=q('.vl-demo');demo.hidden=!demo.hidden;this.textContent=demo.hidden?'교사 시범 보기':'시범 접기'};
+all.forEach((f,i)=>{
+ const why=f.querySelector('textarea'),out=f.querySelector('output'),save=f.querySelector('.vl-go');
+ f.querySelector('.vl-help').onclick=()=>{f.querySelector('.vl-points').hidden=false};
+ save.onclick=()=>{
+  if(save.disabled)return;
+  const pick=f.querySelector('input:checked');
+  if(!pick||!why.value.trim()){out.textContent='선택하고 그 근거까지 적으세요.';return}
+  f.querySelectorAll('input').forEach(x=>x.disabled=true);save.disabled=true;why.readOnly=true;
+  const ok=Number(pick.value)===ans[i][0];
+  out.textContent=(ok?'선택이 맞습니다. ':'다시 살펴보세요. ')+ans[i][1];
+  const b=f.querySelector('.vl-review');b.hidden=false;b.focus();
+ };
+ f.querySelector('.vl-review').onclick=function(){
+   const proof=f.querySelector('.vl-proof');
+   if(proof.hidden){proof.hidden=false;proof.querySelector('textarea').focus();this.textContent=i?'검토 마치기':'확인하고 역할 교대';return}
+   if(!proof.querySelector('textarea').value.trim()){out.textContent='짝이 확인한 근거나 고친 문장을 남겨 주세요. '+ans[i][1];return}
+   proof.querySelector('textarea').readOnly=true;this.disabled=true;
+   if(i===0){all[1].hidden=false;all[1].querySelector('input').focus()}else q('#vl-end').textContent='두 사람 모두 확인했습니다. '+"한 주기 중 실제로 출력이 나타나는 부분은 어디인가요?";
+ }
+});
+const clear=()=>document.getElementById('visual-paper')?.remove();
+q('#visual-print').onclick=()=>{
+ clear();const page=document.createElement('div');page.id='visual-paper';
+ function add(tag,text,css=''){const e=document.createElement(tag);e.className=css;e.textContent=text;page.appendChild(e)}
+ add('h1',"전자 회로"+' · 그림으로 설명하기');add('div','반 ______　기록 A ______________　기록 B ______________');
+ add('h2',q('#vl-title').textContent);page.appendChild(q('figure .vl-art').cloneNode(true));add('div',q('figcaption').textContent);
+ all.forEach(f=>{add('h2',f.querySelector('legend').textContent+'　'+f.querySelector('.vl-q').textContent);
+ add('div',Array.from(f.querySelectorAll('.vl-pick')).map(e=>'□ '+e.textContent.trim()).join('　　 '),'vl-opts');
+ add('span','그림에서 찾은 근거','vl-line');add('span','짝의 확인 또는 수정','vl-line')});
+ add('h2',"한 주기 중 실제로 출력이 나타나는 부분은 어디인가요?");add('span','','vl-line');document.body.appendChild(page);window.print()
+};
+window.addEventListener('afterprint',clear)
+})();
+</script>
+</article>
+<p><b>관찰과 시범</b>　파형의 상승점 두 곳을 골라 같은 지점 사이를 한 주기로 표시한다. 그 안에서 높은 구간을 다른 색으로 칠한다.</p><p><b>직접 해보기</b>　높은 시간 ÷ 한 주기 × 100으로 듀티비를 계산하고, 같은 듀티비가 나오는 더 긴 주기를 그리자.</p><style>
 #class-plus .cp-demo{background:#fff;padding:12px;border:1px solid #bad2d0;border-radius:8px;margin:9px 0}
 #class-plus .cp-demo input,#class-plus .cp-demo textarea{max-width:100%;box-sizing:border-box;font:inherit;border:1px solid #7d999f;border-radius:6px;padding:6px 8px}
 #class-plus .cp-demo textarea{display:block;width:100%;min-height:62px}
