@@ -13,14 +13,19 @@ body.cp-paper #cp-printer p{margin:3.4mm 0}body.cp-paper #cp-printer .writing{he
 <label>내 판단　<input type="number" step="any" required aria-label="내 판단" style="width:125px"> 분</label>
 <label>수치 또는 원자료에서 찾은 근거<textarea maxlength="250" rows="2"></textarea></label>
 <button type="button" data-grade>한 번 확인</button><button type="button" data-print>이 활동만 인쇄</button>
-<p role="status"></p><p><b>역할 교대</b>　도착만 3분 늦을 때 정차 시간과 앞 구간 소요 시간을 구별하세요.</p></div>
+<p role="status"></p><p class="cp-pair-question"><b>역할 교대</b>　도착만 3분 늦을 때 정차 시간과 앞 구간 소요 시간을 구별하세요.</p><div class="cp-switch" hidden><label>두 번째 학생의 판단과 근거<textarea rows="2" maxlength="250" placeholder="바뀐 조건과 판단이 달라진 이유를 적으세요."></textarea></label><button type="button" data-pair>짝과 대조하기</button><p aria-live="polite" data-compare></p></div></div>
 <script>(function(){
 const root=document.currentScript.previousElementSibling,box=root.closest('details');
 const ip=root.querySelector('input'),why=root.querySelector('textarea'),status=root.querySelector('[role=status]');
+const swap=root.querySelector('.cp-switch'),second=swap.querySelector('textarea'),both=swap.querySelector('[data-compare]');
+swap.querySelector('[data-pair]').onclick=function(){
+ if(!second.value.trim()){both.textContent='두 번째 학생의 판단과 근거를 먼저 적어 주세요.';return;}
+ both.textContent='첫 판단 '+ip.value+' 분 · '+why.value.trim()+' / 교대 후 · '+second.value.trim()+' — 바꾼 조건과 근거가 맞는지 서로 짚어 주세요.';
+};
 root.querySelector('[data-grade]').addEventListener('click',function(){
  if(this.disabled)return;
  if(ip.value===''||!Number.isFinite(ip.valueAsNumber)||!why.value.trim()){status.textContent='판단과 근거를 모두 입력해 주세요.';return;}
- this.disabled=true;ip.readOnly=true;
+ this.disabled=true;ip.readOnly=true;why.readOnly=true;swap.hidden=false;
  status.textContent=(Math.abs(ip.valueAsNumber-(6.0))<0.000001?'수치가 맞습니다. ':'기준을 다시 확인하세요. ')+"10시까지 2분과 이후 4분을 합합니다. 앞 역 출발 시각은 쓰지 않습니다."+' 근거 문장은 짝과 확인하세요.';
 });
 root.querySelector('[data-print]').onclick=function(){
@@ -32,7 +37,7 @@ root.querySelector('[data-print]').onclick=function(){
  add('p',box.querySelector('summary').textContent);
  add('p',root.querySelector('p').textContent);add('p','내 판단 __________________　단위 분');
  add('p','근거로 삼은 수치와 이유');add('div','').className='writing';
- add('p',root.lastElementChild.textContent);add('div','').className='writing';
+ add('p',root.querySelector('.cp-pair-question').textContent);add('div','').className='writing';
  add('p','두 사람의 판단이 달라진 이유');add('div','').className='writing';
  document.body.appendChild(page);document.body.classList.add('cp-paper');window.print();
 };

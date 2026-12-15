@@ -70,7 +70,7 @@ a{color:#154f61}a:focus-visible,button:focus-visible,select:focus-visible{outlin
      const src=doc.getElementById('class-plus'),dlg=$('plan-dialog'),who=$('plan-owner'),area=$('plan-text'),field=$('plan-url'),notice=$('plan-notice'),jump=$('plan-file');
      const body=Array.from(src.querySelectorAll('p')).filter(x=>!x.closest('.cp-demo')&&!x.classList.contains('cp-links')).map(x=>x.textContent.trim());
      const initial=['1차시 · 관찰과 선택 → 설명 → 같이 복습하자',src.querySelector('summary').textContent.replace('수업 보강 · ',''),
-       '2차시 · 교사 시범 한 번 → 학생 PC 실습 → 짝의 근거 확인 → 역할 교대',...body,src.querySelector('.cp-demo p')?.textContent||'',src.querySelector('.cp-demo p:last-child')?.textContent||'',
+       '2차시 · 교사 시범 한 번 → 학생 PC 실습 → 짝의 근거 확인 → 역할 교대',...body,src.querySelector('.cp-demo p')?.textContent||'',src.querySelector('.cp-demo > p:last-of-type')?.textContent||'',
        '수업 자료',...Array.from(src.querySelectorAll('a[href]')).map(a=>a.textContent+' '+new URL(a.getAttribute('href'),new URL(semester,location.href)).href)].filter(Boolean).join('\n\n');
      let active='',dirty=false;
      const planKey=()=> 'class-teacher-v1/'+slug+'/'+encodeURIComponent(active);
