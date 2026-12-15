@@ -1,4 +1,101 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>신재생에너지 발전설비 · 학생 작업표</title><link rel="stylesheet" href="semester.css"><main><nav><button type="button" onclick="window.print()">작업표 인쇄</button></nav><section><header><div><p class="kicker">17주 · 주 2차시 · 1–9주</p><h1>신재생에너지 발전설비 작업표</h1></div><p class="who">반 ______ &nbsp; 번호 ______ &nbsp; 이름 __________</p></header><div class="materials" id="course-slide-map"><a class="task" href="course-order.html?course=renewable-energy">수업 순서 한눈에 · 장별 유인물과 PC 실습</a></div><details class="cp-box" id="class-plus"><summary>수업 보강 · 두 태양전지의 출력 차이를 곧바로 성능 차이라고 할 수 있을까요?</summary><div><p><b>관찰과 시범</b>　같은 조건에서 얻었다고 가정한 전압과 전류를 곱해 전력을 구한다. 다른 날의 기록은 별도 칸에 둔다.</p><p><b>직접 해보기</b>　조사 조건과 온도 기록을 대조하고 한 시점 출력과 누적 발전량을 구분하자.</p><style>
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>신재생에너지 발전설비 · 학생 작업표</title><link rel="stylesheet" href="semester.css"><main><nav><button type="button" onclick="window.print()">작업표 인쇄</button></nav><section><header><div><p class="kicker">17주 · 주 2차시 · 1–9주</p><h1>신재생에너지 발전설비 작업표</h1></div><p class="who">반 ______ &nbsp; 번호 ______ &nbsp; 이름 __________</p></header><div class="materials" id="course-slide-map"><a class="task" href="course-order.html?course=renewable-energy">수업 순서 한눈에 · 장별 유인물과 PC 실습</a></div><details class="cp-box" id="class-plus"><summary>수업 보강 · 두 태양전지의 출력 차이를 곧바로 성능 차이라고 할 수 있을까요?</summary><div>
+<section id="level-lab" aria-label="조건 바꿔 실습">
+<style>
+#level-lab{display:block;margin:12px 0;padding:0;background:white;color:#142f41;font:16px/1.55 "Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;border:1px solid #8bb6be;border-radius:11px;box-shadow:none;min-height:0;height:auto;width:auto}
+#level-lab *{box-sizing:border-box}#level-lab [hidden]{display:none!important}
+#level-lab button{cursor:pointer;border-radius:8px;border:1px solid #9cb3bc;color:#13495b;background:white;padding:9px 13px;font:600 15px/1.5 "Malgun Gothic",sans-serif}
+#level-lab #level-open{display:flex;align-items:center;gap:9px;flex-wrap:wrap;background:#e5f3f5;border:0;text-align:left;width:100%;font-size:16px}
+#level-lab #level-open::before{content:"＋";font-size:19px}#level-lab #level-open[aria-expanded=true]::before{content:"−"}
+#level-lab .lv-path{font-size:14px;font-weight:500}
+#level-panel{padding:12px}#level-lab .lv-tools{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+#level-lab .lv-tools button[aria-pressed=true],#level-lab .lv-action{background:#0a5d65;color:white}
+#level-lab button:disabled{opacity:.63;cursor:default}#level-lab :focus-visible{outline:3px solid #b04814;outline-offset:2px}
+#level-lab h3{background:transparent;margin:10px 0;padding:0;font-size:19px;color:#123c4b}
+#level-lab .lv-draw{overflow:auto;border:1px solid #b9cfd8;border-radius:8px;margin:9px 0}
+#level-lab .lv-draw svg{display:block;width:100%;height:auto;max-height:355px}
+#level-lab .lv-card{display:block;margin:0;padding:0}
+#level-lab .lv-ask{display:block;font-size:18px;color:#113745}
+#level-lab input:not([type=checkbox]),#level-lab textarea{color:#102f44;font:inherit;padding:7px;border:1px solid #78969d;border-radius:6px;display:block;width:100%;background:white}
+#level-lab label{display:block;margin:8px 0;font-size:15px}#level-lab .lv-foot{background:#f5f8fb;padding:10px 12px;border-radius:8px;margin-top:10px}
+#level-lab details summary{cursor:pointer;padding:7px 0;font-weight:bold}
+#level-lab output:not(:empty){display:block;padding:9px 13px;margin:10px 0;background:#fdf2df;color:#663b1e;border-left:4px solid #b7661f}
+#level-lab .lv-mark{font-weight:700;color:#096057}
+#level-lab .lv-overview{display:grid;gap:9px;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr))}
+#level-lab .lv-overview svg{width:100%;height:auto}
+#level-lab .lv-note{color:#365969;font-size:14px;display:block}
+@media(max-width:540px){#level-lab .lv-draw svg{min-width:480px}#level-lab .lv-draw{max-width:100%}#level-lab .lv-note:after{content:" · 그림은 좌우로 밀어 보세요"}}
+#level-paper{display:none}
+@page levelA4{size:A4 portrait;margin:11mm}
+@media print{body:has(>#level-paper)>:not(#level-paper){display:none!important}body>#level-paper{display:block!important;page:levelA4;margin:0;padding:0;color:#1b293d;background:white;font:10.7pt/1.42 "Malgun Gothic",sans-serif;word-break:keep-all;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#level-paper h1{margin:0 0 2mm;font-size:15pt}#level-paper h2{padding:0;background:none;margin:1mm 0;color:#133c50;font-size:11.5pt}
+#level-paper .lv-printrow{break-inside:avoid;border-top:1px solid #8b9dab;padding:2mm 0;margin-top:3mm}
+#level-paper svg{width:100%;height:40mm;display:block;margin:0 auto}
+#level-paper .lv-line{border-bottom:1px solid #8296a8;padding:2mm 0 4mm}}
+</style>
+<button type="button" id="level-open" aria-expanded="false" aria-controls="level-panel">조건 바꿔 실습 · 일사량과 단락 전류<span class="lv-path">시범 → 적용 → 도전</span></button>
+<div id="level-panel" hidden>
+<span class="lv-note">응용 실습 · 먼저 달라진 조건을 짚고 결과를 예상하세요.</span>
+<div class="lv-tools"><button type="button" class="lv-tab">① 기초</button><button type="button" class="lv-tab">② 적용</button><button type="button" class="lv-tab">③ 도전</button></div>
+<div class="lv-card" hidden><h3>기초 · 교사 시범</h3><div class="lv-draw"><svg class="vl-art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 196" role="img" aria-label="일사량과 단락 전류 기초 · 교사 시범" font-family="Malgun Gothic, sans-serif"><title>일사량과 단락 전류 기초 · 교사 시범</title><rect x="0" y="0" width="660" height="196" fill="#f6f9fb" stroke="none" rx="0" stroke-width="2"/><text x="321" y="26" font-size="17" fill="#163448" font-weight="650" text-anchor="middle">온도 일정 · 단락 전류가 일사량에 비례한다고 가정</text><text x="85" y="75" font-size="16" fill="#163448" font-weight="650" text-anchor="middle">기준</text><rect x="131" y="53" width="278" height="34" fill="#ffffff" stroke="#667f91" rx="0" stroke-width="2"/><rect x="131" y="53" width="278.0" height="34" fill="#e2eef9" stroke="#1261a0" rx="0" stroke-width="2"/><text x="270.0" y="76" font-size="16" fill="#163448" font-weight="650" text-anchor="middle">1000 W/m²</text><text x="516" y="76" font-size="19" fill="#006e66" font-weight="650" text-anchor="middle">8 A</text><text x="85" y="149" font-size="16" fill="#163448" font-weight="650" text-anchor="middle">비교</text><rect x="131" y="127" width="278" height="34" fill="#ffffff" stroke="#667f91" rx="0" stroke-width="2"/><rect x="131" y="127" width="278.0" height="34" fill="#e2eef9" stroke="#1261a0" rx="0" stroke-width="2"/><text x="270.0" y="150" font-size="16" fill="#163448" font-weight="650" text-anchor="middle">1000 W/m²</text><text x="516" y="150" font-size="19" fill="#006e66" font-weight="650" text-anchor="middle">? A</text></svg></div><b class="lv-ask">비교 조건의 예상 단락 전류는 몇 A인가요? 숫자만 쓰세요.</b><button type="button" class="lv-action">교사 시범 풀이</button><output aria-live="polite"></output><button type="button" class="lv-next" hidden>A가 적용하기</button></div><div class="lv-card" hidden><h3>적용 · A 기록, B 확인</h3><div class="lv-draw"><svg class="vl-art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 196" role="img" aria-label="일사량과 단락 전류 적용 · A 기록, B 확인" font-family="Malgun Gothic, sans-serif"><title>일사량과 단락 전류 적용 · A 기록, B 확인</title><rect x="0" y="0" width="660" height="196" fill="#f6f9fb" stroke="none" rx="0" stroke-width="2"/><text x="321" y="26" font-size="17" fill="#163448" font-weight="650" text-anchor="middle">온도 일정 · 단락 전류가 일사량에 비례한다고 가정</text><text x="85" y="75" font-size="16" fill="#163448" font-weight="650" text-anchor="middle">기준</text><rect x="131" y="53" width="278" height="34" fill="#ffffff" stroke="#667f91" rx="0" stroke-width="2"/><rect x="131" y="53" width="278.0" height="34" fill="#e2eef9" stroke="#1261a0" rx="0" stroke-width="2"/><text x="270.0" y="76" font-size="16" fill="#163448" font-weight="650" text-anchor="middle">1000 W/m²</text><text x="516" y="76" font-size="19" fill="#006e66" font-weight="650" text-anchor="middle">8 A</text><text x="85" y="149" font-size="16" fill="#163448" font-weight="650" text-anchor="middle">비교</text><rect x="131" y="127" width="278" height="34" fill="#ffffff" stroke="#667f91" rx="0" stroke-width="2"/><rect x="131" y="127" width="208.50000000000003" height="34" fill="#e2eef9" stroke="#1261a0" rx="0" stroke-width="2"/><text x="235.25" y="150" font-size="16" fill="#163448" font-weight="650" text-anchor="middle">750 W/m²</text><text x="516" y="150" font-size="19" fill="#006e66" font-weight="650" text-anchor="middle">? A</text></svg></div><b class="lv-ask">비교 조건의 예상 단락 전류는 몇 A인가요? 숫자만 쓰세요.</b><label>내 답 · 질문에서 요구한 값만 적기<input autocomplete="off" maxlength="42"></label><label>그림에서 찾은 근거<textarea rows="2"></textarea></label><button type="button" class="lv-action">한 번 확인</button><output aria-live="polite"></output><div class="lv-peer" hidden><label>짝이 대조한 근거 또는 바로잡을 부분<textarea rows="2"></textarea></label><button type="button">짝 검토 마치기</button></div><button type="button" class="lv-next" hidden>역할 바꿔 도전</button></div><div class="lv-card" hidden><h3>도전 · B 기록, A 확인</h3><div class="lv-draw"><svg class="vl-art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 196" role="img" aria-label="일사량과 단락 전류 도전 · B 기록, A 확인" font-family="Malgun Gothic, sans-serif"><title>일사량과 단락 전류 도전 · B 기록, A 확인</title><rect x="0" y="0" width="660" height="196" fill="#f6f9fb" stroke="none" rx="0" stroke-width="2"/><text x="321" y="26" font-size="17" fill="#163448" font-weight="650" text-anchor="middle">온도 일정 · 단락 전류가 일사량에 비례한다고 가정</text><text x="85" y="75" font-size="16" fill="#163448" font-weight="650" text-anchor="middle">기준</text><rect x="131" y="53" width="278" height="34" fill="#ffffff" stroke="#667f91" rx="0" stroke-width="2"/><rect x="131" y="53" width="278.0" height="34" fill="#e2eef9" stroke="#1261a0" rx="0" stroke-width="2"/><text x="270.0" y="76" font-size="16" fill="#163448" font-weight="650" text-anchor="middle">1000 W/m²</text><text x="516" y="76" font-size="19" fill="#006e66" font-weight="650" text-anchor="middle">10 A</text><text x="85" y="149" font-size="16" fill="#163448" font-weight="650" text-anchor="middle">비교</text><rect x="131" y="127" width="278" height="34" fill="#ffffff" stroke="#667f91" rx="0" stroke-width="2"/><rect x="131" y="127" width="139.0" height="34" fill="#e2eef9" stroke="#1261a0" rx="0" stroke-width="2"/><text x="200.5" y="150" font-size="16" fill="#163448" font-weight="650" text-anchor="middle">500 W/m²</text><text x="516" y="150" font-size="19" fill="#006e66" font-weight="650" text-anchor="middle">? A</text></svg></div><b class="lv-ask">비교 조건의 예상 단락 전류는 몇 A인가요? 숫자만 쓰세요.</b><label>내 답 · 질문에서 요구한 값만 적기<input autocomplete="off" maxlength="42"></label><label>그림에서 찾은 근거<textarea rows="2"></textarea></label><button type="button" class="lv-action">한 번 확인</button><output aria-live="polite"></output><div class="lv-peer" hidden><label>짝이 대조한 근거 또는 바로잡을 부분<textarea rows="2"></textarea></label><button type="button">짝 검토 마치기</button></div><button type="button" class="lv-next" hidden>역할 바꿔 도전</button></div>
+<div class="lv-tools"><button type="button" id="level-compare" aria-expanded="false">세 조건 나란히 보기</button><button type="button" id="level-print">세 단계 A4</button></div>
+<div hidden class="lv-overview"></div>
+<details class="lv-foot"><summary>교사 관찰 기준과 마무리 질문</summary>
+<span>기초는 한 번만 시범을 보입니다. 적용과 도전에서는 기록자와 검토자가 자리를 바꿉니다. 정답 확인은 한 번입니다. 근거는 짝이 확인합니다.</span>
+<label><input type="checkbox"> 바뀐 조건과 그대로인 조건을 구별했다.</label>
+<label><input type="checkbox"> 온도를 고정하고 같은 기준에서 일사량 비율을 적용했다.</label>
+<label><input type="checkbox"> 짝의 설명을 듣고 그림에서 검산하거나 바로잡았다.</label>
+<b>온도까지 바뀌면 지금 가정만으로 비교하기 어려운 이유는 무엇일까요?</b><br>막히면 기초 그림에 돌아가 첫 단서를 찾게 하세요. 모두 설명했다면 세 조건 이외의 예를 만들어 보세요.
+</details>
+<output class="lv-mark" aria-live="polite"></output>
+</div>
+<script>
+(function(){
+ const root=document.currentScript.closest('#level-lab'),q=s=>root.querySelector(s),all=s=>Array.from(root.querySelectorAll(s)),cards=all('.lv-card'),tabs=all('.lv-tab'),answers=[["8","기준 8 A에 일사량 비율 1000/1000을 곱하면 8 A입니다."],["6","기준 8 A에 일사량 비율 750/1000을 곱하면 6 A입니다."],["5","기준 10 A에 일사량 비율 500/1000을 곱하면 5 A입니다."]];
+ const toggle=(btn,node)=>{node.hidden=!node.hidden;btn.setAttribute('aria-expanded',String(!node.hidden))};
+ const select=i=>{cards.forEach((c,j)=>{c.hidden=i!==j;tabs[j].setAttribute('aria-pressed',String(i===j))})};
+ const show=()=>{let top=q('#level-open');if(q('#level-panel').hidden)top.click();root.scrollIntoView({block:'start'})};
+ q('#level-open').onclick=function(){toggle(this,q('#level-panel'))};
+ tabs.forEach((t,i)=>t.onclick=()=>select(i));
+ select(0);
+ const flags=[false,false,false];
+ cards.forEach((c,i)=>{
+  const btn=c.querySelector('.lv-action'),out=c.querySelector('output'),why=c.querySelector('textarea'),input=c.querySelector('input'),peer=c.querySelector('.lv-peer'),[key,info]=answers[i];
+  btn.onclick=()=>{
+   if(btn.disabled)return;
+   if(i&&(!input.value.trim()||!why.value.trim())){out.textContent='답과 그림에서 읽은 근거를 둘 다 적으세요.';return}
+   const val=i?input.value.trim().normalize('NFKC').toUpperCase():'';
+   const valid=val===key.toUpperCase()||(/^-?\d+(?:\.\d+)?$/.test(val)&&/^-?\d+(?:\.\d+)?$/.test(key)&&!/^0\d/.test(key)&&Number(val)===Number(key));
+   btn.disabled=true;
+   if(i){why.readOnly=input.readOnly=true;peer.hidden=false}
+   out.textContent=(!i?'시범 풀이　':valid?'답이 맞아요. 근거를 대조하세요. ':'그림을 다시 짚어 보세요. ') +info;
+   if(!i){c.querySelector('.lv-next').hidden=false;flags[i]=true}
+  };
+  c.querySelector('.lv-next').onclick=()=>{select(i+1);tabs[i+1].focus()};
+  if(i)peer.querySelector('button').onclick=function(){
+   const field=peer.querySelector('textarea');
+   if(!field.value.trim()){field.focus();return}
+   field.readOnly=this.disabled=true;flags[i]=true;
+   if(i===1)c.querySelector('.lv-next').hidden=false;
+   if(flags[1]&&flags[2])q('.lv-mark').textContent='적용과 도전에서 서로 확인했습니다. 세 그림을 비교해 달라진 까닭을 말하세요.'
+  }
+ });
+ q('#level-compare').onclick=function(){const grid=q('.lv-overview');if(!grid.childElementCount)cards.forEach(c=>{const d=document.createElement('div');d.append(c.querySelector('h3').cloneNode(true),c.querySelector('svg').cloneNode(true));grid.append(d)});toggle(this,grid);this.textContent=grid.hidden?'세 조건 나란히 보기':'비교 접기'};
+ const clear=()=>document.querySelector('body>#level-paper')?.remove();
+ q('#level-print').onclick=()=>{
+  clear();const p=document.createElement('div');p.id='level-paper';
+  function add(parent,tag,txt,cls=''){const t=document.createElement(tag);t.className=cls;t.textContent=txt;parent.append(t);return t}
+  add(p,'h1',"신재생에너지 발전설비"+' · '+"일사량과 단락 전류");
+  add(p,'div','반 ______　A ____________　B ____________　/　적용 후 기록자와 확인자를 바꿉니다.');
+  cards.forEach(c=>{const r=add(p,'div','','lv-printrow');add(r,'h2',c.querySelector('h3').textContent+'　'+c.querySelector('.lv-ask').textContent);r.append(c.querySelector('svg').cloneNode(true));add(r,'div','답 __________　그림에서 찾은 근거와 짝의 확인','lv-line')});
+  add(p,'b',"온도까지 바뀌면 지금 가정만으로 비교하기 어려운 이유는 무엇일까요?");add(p,'div','','lv-line');document.body.appendChild(p);window.print()
+ };
+ window.addEventListener('afterprint',clear);
+ function deep(){if(location.hash==='#level-lab'){root.closest('details').open=true;show()}}
+ deep();window.addEventListener('hashchange',deep);
+})();
+</script>
+</section>
+<p><b>관찰과 시범</b>　같은 조건에서 얻었다고 가정한 전압과 전류를 곱해 전력을 구한다. 다른 날의 기록은 별도 칸에 둔다.</p><p><b>직접 해보기</b>　조사 조건과 온도 기록을 대조하고 한 시점 출력과 누적 발전량을 구분하자.</p><style>
 #class-plus .cp-demo{background:#fff;padding:12px;border:1px solid #bad2d0;border-radius:8px;margin:9px 0}
 #class-plus .cp-demo input,#class-plus .cp-demo textarea{max-width:100%;box-sizing:border-box;font:inherit;border:1px solid #7d999f;border-radius:6px;padding:6px 8px}
 #class-plus .cp-demo textarea{display:block;width:100%;min-height:62px}
