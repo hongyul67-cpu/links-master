@@ -331,7 +331,7 @@
     </div>
     <div id="list"></div>
     <details id="planShelf" class="hubFold" hidden>
-     <summary>학기 편성 참고 <span id="planSize"></span></summary>
+     <summary>교사용 · 학기 편성 참고 <span id="planSize"></span></summary>
      <p>주차는 편성 예시입니다. 과목 카드에서 수업을 열고 ‘내 진행안’에서 교사별로 질문과 시범을 바꿀 수 있습니다.</p>
      <div id="planItems"></div>
     </details>
@@ -640,6 +640,14 @@ const TYPE_CLASS = { "게임":"t-game", "개념":"t-concept", "문제풀이":"t-
 function rankT(t){ return (t.type && t.type in TYPE_ORDER) ? TYPE_ORDER[t.type] : 99; }
 /* ord: 손으로 정한 표시 순서(제도처럼 ①②③ 시리즈가 있는 과목용). 없으면 유형 순서를 그대로 씀 */
 function ordT(t){ return (typeof t.ord === "number") ? t.ord : 9999; }
+// 교과 대표 화면에만 수업 입구를 둔다. 시험·게임·개별 파일은 해당 활동으로 바로 연다.
+const courseEntry={"drafting":"/drawing-master-hub/","projection":"/section-view-explorer/","drawing-symbols":"/mechanical-drawing-symbols/","cad":"/cad-3d-master/","assembly":"/manual-assembly-master/","machine-elements":"/machine-element-master/","welding":"/welding-master/","cnc":"/cnc-master/","machining":"/machining-master/","3d-printing":"/3dprinter-master/","heat-treatment":"/heat-treatment-master/","materials":"/metal-materials-master/","sequence":"/sequence-master/","automation":"/sequence-plc-master/","smart-factory":"/smart-factory-master/","fluid-power":"/pneumatic-master/","electronics":"/electronic-circuit-master/","digital-logic":"/digital-logic-master/","electromechanics":"/jeonja-gigye-master/","gas":"/gas-craftsman-master/","industry":"/gongeop-ilban-master/","railway":"/cheolgyoan-master/teach.html","railway-transfer":"/cheolgyoan-master/teach.html","drones":"/drone-master/","airframe":"/aircraft-airframe-master/","itq-hangul":"/itq-hangul/","itq-excel":"/itq-excel/","itq-presentation":"/itq-powerpoint/","work-life":"/job-life-master/","career-ncs":"/ncs-master/","interview":"/interview-master/","social-life":"/social-life-tools/","geometry":"/math-dohyeong-master/","ai-steps":"/ai-step-master/","ai-literacy":"/ai-literacy-master/","capstone":"/capstone-master/"};
+function cardCourses(t){
+  const path=new URL(toolUrl(t),location.href).pathname.replace(/\/index\.html$/,'/');
+  if(path==='/drone-master/'&&!/수업 슬라이드/.test(t.name))return [];
+  return (t.semesterPlans||[]).filter(pair=>courseEntry[pair[1]]===path);
+}
+function cardHasFiles(t){return !!t.fileAssignments && cardCourses(t).length>0;}
 function openClass(plans){
   if(!Array.isArray(plans))return '';
   return plans.map(([name,key])=>{
@@ -668,8 +676,8 @@ function itemHTML(o){
           <button type="button" data-copy="${esc(toolUrl(t))}" title="이 도구 주소만 복사">📋 복사</button>
           <button type="button" data-qr="${o.i}" title="이 도구 QR (수업 중 화면 띄우기)">📱 QR</button>
         </span>
-        ${cardLessons(t)}
-        ${openClass(t.semesterPlans)}
+        ${cardHasFiles(t)?cardLessons(t):""}
+        ${openClass(cardCourses(t))}
       </div></div>`;
 }
 function cardsFor(cat){
@@ -834,7 +842,7 @@ const rows=boxes.map(box=>{
   const lessons=(t.fileAssignments?.links||[]).map(([name,,period])=>name+' '+(period||t.fileAssignments.lesson||'')).join(' ');
   const aliases=(t.cat||'').replace('컴퓨터활용능력','컴활').replace('스마트공장','스마트팩토리');
   const text=[t.name,t.desc,t.cat,CAT_AREA[t.cat],t.type,aliases,lessons,(t.semesterPlans||[]).map(([name])=>name).join(' ')].join(' ');
-  return {t,box,item,kind,id:favId(t),star,text:simple(text),lesson:!!item.querySelector('.card-lessons,.semester-links')||!!(t.fileAssignments||t.semesterPlans?.length)};
+  return {t,box,item,kind,id:favId(t),star,text:simple(text),lesson:!!item.querySelector('.card-lessons,.go-course')};
 });
 const grid=byId('tilesHub');
 hubGroups.forEach(([title,desc,hue],i)=>{
@@ -999,16 +1007,17 @@ function applySearch(){
   });
   listEl.hidden=home;
   const plans=new Map();
+  const wholeList=home || rows.every(o=>o.item.style.display!=='none');
   for(const row of rows){
     if(!home && row.item.style.display==='none')continue;
-    for(const pair of row.t.semesterPlans||[])plans.set(pair[1],pair);
+    for(const pair of (wholeList ? row.t.semesterPlans||[] : cardCourses(row.t)))plans.set(pair[1],pair);
   }
   const shelf=byId('planShelf');
   shelf.open=false;
-  shelf.hidden=!plans.size||k==='lab';
+  shelf.hidden=HubLock.role()!=='teacher'||!plans.size||k==='lab';
   const extra=plans.has('railway-transfer'),regular=plans.size-Number(extra);
-  byId('planSize').textContent=[regular?'17주 작업표 '+regular+'과목':'',extra?'선택 실습 3차시':''].filter(Boolean).join(' · ');
-  byId('planItems').innerHTML=Array.from(plans.values()).sort((a,b)=>a[0].localeCompare(b[0],'ko')).map(pair=>'<div>'+semesterHTML([pair],HubLock.role()==='teacher')+'</div>').join('');
+  byId('planSize').textContent=[regular?regular+'과목':'',extra?'선택 실습 3차시':''].filter(Boolean).join(' · ');
+  byId('planItems').innerHTML=Array.from(plans.values()).sort((a,b)=>a[0].localeCompare(b[0],'ko')).map(pair=>'<div>'+openClass([pair])+' '+semesterHTML([pair],true)+'</div>').join('');
   noHit.style.display=total||home||route.links.length?'none':'block';
   noHit.textContent=filtered?'조건에 맞는 도구가 없습니다. 처음으로 돌아가 필터를 지워 보세요.':k==='fav'?'자주 쓰는 도구에서 ☆ 즐겨찾기를 누르면 여기에 모입니다.':k==='picked'?'공유할 도구의 체크 상자를 눌러 담아 주세요.':'검색 결과가 없습니다. 과목이나 도구 이름의 일부로 찾아 보세요.';
   byId('resultTitle').textContent=home?'분야를 고르거나 전체에서 검색하세요':(q?'전체 검색':groupName(k))+' · '+total+'개'+(curDist!=='전체'?' · '+curDist:'')+(onlyLessons.checked?' · 수업 자료':'');
@@ -1114,7 +1123,7 @@ refresh();
 
 /* ── 공유용 HTML 생성 (고른 도구만 담긴 독립 파일) ── */
 function sharedLessons(t){
-  if(!t.fileAssignments) return undefined;
+  if(!cardHasFiles(t)) return undefined;
   return t.fileAssignments.links.map(([name,assignment,period=t.fileAssignments.lesson,resources])=>{
     const row=[name,assignment];
     if(period || resources) row.push(period || "");
@@ -1162,7 +1171,7 @@ function sharedLessonHTML(t){
   return (entries?'<details class="shared-lessons"><summary>차시별 수업 자료</summary>'+entries+'</details>':"")+plans;
 }
 async function buildHTML(sel, title, rc, allowRc, fix){
-  const row = t => ({ emoji:t.emoji, name:t.name, desc:t.desc, repo:t.repo, url:t.url, cat:t.cat, type:t.type, ord:t.ord, lessons:sharedLessons(t), semesterPlans:t.semesterPlans });
+  const row = t => ({ emoji:t.emoji, name:t.name, desc:t.desc, repo:t.repo, url:t.url, cat:t.cat, type:t.type, ord:t.ord, lessons:sharedLessons(t) });
   /* 자작·공개 도구는 파일 안에 그대로 넣어 코드 없이 열리게 하고,
      교과서·기출(cr)이 든 것만 암호화해서 넣는다. 받은 사람이 코드·암호를 넣으면 더해진다. */
   const freeData = sel.filter(t => !needsCode(t)).map(row);
@@ -1423,8 +1432,7 @@ function needsCode(t){ return !!t.cr; }
 function shareRow(t){
   const row=[t.emoji||"🔗", t.name, t.repo||"", t.url||"", (t.sub?(t.cat+" · "+t.sub):(t.cat||"기타")), t.type||""];
   const lessons=sharedLessons(t);
-  if(lessons || t.semesterPlans) row.push(lessons || null);
-  if(t.semesterPlans) row.push(t.semesterPlans);
+  if(lessons) row.push(lessons);
   return row;
 }
 
@@ -1437,7 +1445,7 @@ async function buildShareUrl(){
   const free = sel.filter(t => !needsCode(t));
   const lock = sel.filter(needsCode);
   const base = {
-    v: sel.some(t=>t.fileAssignments || t.semesterPlans)?3:SHARE_FMT,
+    v: sel.some(t=>cardHasFiles(t))?3:SHARE_FMT,
     t: title,
     g: gid || undefined,               // exec 배포ID만 담아 주소 단축 (뷰어가 앞뒤 붙여 복원)
     r: (!gid && rc) ? rc : undefined,   // 형식이 exec 아니면 전체주소로 보존(호환)
