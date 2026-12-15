@@ -9,7 +9,7 @@ a{color:#154f61}a:focus-visible,button:focus-visible,select:focus-visible{outlin
 @media(max-width:680px){.top{align-items:flex-start;gap:4px;padding:7px 9px}.top nav{gap:6px}.top a{font-size:.75rem}.workspace{display:flex;flex-direction:column}.workspace aside{padding:5px 8px;border:0;overflow:visible}#source-list{display:none}#mobile-source{display:block;width:100%;border:1px solid var(--line);border-radius:4px;padding:5px;background:white;font-size:.9rem}.pane{flex:1}#directory{padding:15px}.course-grid{columns:2 170px}}
 #setup-submit{border:1px solid var(--line);background:#fff;color:var(--green);font:inherit;font-size:.82rem;padding:4px 7px;border-radius:4px;cursor:pointer}
 #submission-settings{width:min(460px,94vw);color:var(--ink);border:1px solid var(--green);border-radius:8px;padding:18px}#submission-settings::backdrop{background:#15343e70}
-#submission-form{display:grid;gap:8px}#submission-form input{width:100%;padding:7px;font:inherit}#submission-form button{padding:6px;cursor:pointer}#submission-status{font-size:.88rem}
+#submission-form{display:grid;gap:8px}#submission-form input{width:100%;padding:7px;font:inherit}#submission-form button{padding:6px;cursor:pointer}#submission-status,.submission-help{font-size:.88rem}
 </style></head><body>
 <main id="directory"><header><h1>과목별 수업 순서</h1><p>과목을 고른 뒤 교사용 자료에서 설명할 장이나 학생이 작업할 장을 여세요.</p></header><div class="course-grid"><section class="subject-group"><h2>자동화와 전기</h2><ul><li><a href="?course=smart-factory" data-slug="smart-factory">스마트공장</a></li><li><a href="?course=automation" data-slug="automation">자동화설비</a></li><li><a href="?course=sequence" data-slug="sequence">시퀀스 제어</a></li><li><a href="?course=electromechanics" data-slug="electromechanics">전자 기계 이론</a></li><li><a href="?course=digital-logic" data-slug="digital-logic">디지털 논리 회로</a></li><li><a href="?course=electronics" data-slug="electronics">전자 회로</a></li><li><a href="?course=electrical" data-slug="electrical">전기기능사 필기</a></li></ul></section>
 <section class="subject-group"><h2>설비와 공정</h2><ul><li><a href="?course=semiconductor" data-slug="semiconductor">반도체설비보전</a></li><li><a href="?course=hvac" data-slug="hvac">공조냉동과 자동제어</a></li><li><a href="?course=renewable-energy" data-slug="renewable-energy">신재생에너지 발전설비</a></li><li><a href="?course=gas" data-slug="gas">가스기능사</a></li></ul></section>
@@ -25,6 +25,7 @@ a{color:#154f61}a:focus-visible,button:focus-visible,select:focus-visible{outlin
 <dialog id="submission-settings" aria-labelledby="submission-title"><form id="submission-form">
 <h2 id="submission-title">제출용 수업 링크</h2><label for="submission-exec">선생님의 결과 수집 Apps Script 웹 앱 주소 (/exec)</label>
 <input type="url" id="submission-exec" required autocomplete="off">
+<p class="submission-help">주소가 없으면 <a href="https://hongyul67-cpu.github.io/links/guide.html" target="_blank" rel="noopener">결과수집 설정 가이드 (5분)</a> · 반·번호 칸까지 정하려면 <a id="submission-builder" href="https://hongyul67-cpu.github.io/links/link-builder.html" target="_blank" rel="noopener">결과수집 링크 생성기</a></p>
 <button type="submit">수업 링크 만들기</button>
 <label for="submission-link" hidden>학생에게 나눠 줄 수업 주소</label><input type="text" id="submission-link" readonly hidden>
 <button type="button" id="submission-copy" hidden>주소 복사</button><p id="submission-status" role="status"></p>
@@ -89,6 +90,7 @@ a{color:#154f61}a:focus-visible,button:focus-visible,select:focus-visible{outlin
      endpoint.value=current||(window.WorksheetSubmit?.isReceiver(saved)?saved:'');
      showLink(current?location.href:'');status.textContent='';settings.showModal();
    };
+   $('submission-builder').href='https://hongyul67-cpu.github.io/links/link-builder.html?course='+encodeURIComponent(slug);
    $('submission-close').onclick=()=>settings.close();
    $('submission-form').onsubmit=event=>{
      event.preventDefault();
