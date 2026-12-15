@@ -332,7 +332,7 @@
     <div id="list"></div>
     <details id="planShelf" class="hubFold" hidden>
      <summary>학기 편성 참고 <span id="planSize"></span></summary>
-     <p>17주 편성은 예시입니다. 수업은 위 카드에서 시작하세요. 과목별 작업표를 열어 진도와 순서를 조정할 수 있습니다.</p>
+     <p>주차는 편성 예시입니다. 과목 카드에서 수업을 열고 ‘내 진행안’에서 교사별로 질문과 시범을 바꿀 수 있습니다.</p>
      <div id="planItems"></div>
     </details>
     <div class="nohit" role="status" id="nohit"></div>
@@ -1006,7 +1006,8 @@ function applySearch(){
   const shelf=byId('planShelf');
   shelf.open=false;
   shelf.hidden=!plans.size||k==='lab';
-  byId('planSize').textContent='17주 작업표 · '+plans.size+'과목';
+  const extra=plans.has('railway-transfer'),regular=plans.size-Number(extra);
+  byId('planSize').textContent=[regular?'17주 작업표 '+regular+'과목':'',extra?'선택 실습 3차시':''].filter(Boolean).join(' · ');
   byId('planItems').innerHTML=Array.from(plans.values()).sort((a,b)=>a[0].localeCompare(b[0],'ko')).map(pair=>'<div>'+semesterHTML([pair],HubLock.role()==='teacher')+'</div>').join('');
   noHit.style.display=total||home||route.links.length?'none':'block';
   noHit.textContent=filtered?'조건에 맞는 도구가 없습니다. 처음으로 돌아가 필터를 지워 보세요.':k==='fav'?'자주 쓰는 도구에서 ☆ 즐겨찾기를 누르면 여기에 모입니다.':k==='picked'?'공유할 도구의 체크 상자를 눌러 담아 주세요.':'검색 결과가 없습니다. 과목이나 도구 이름의 일부로 찾아 보세요.';
