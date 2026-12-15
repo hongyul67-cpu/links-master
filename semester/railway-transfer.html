@@ -1,4 +1,99 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>철도 환승 설계실(선택 실습) · 학생 작업표</title><link rel="stylesheet" href="semester.css"><main><nav><button type="button" onclick="window.print()">작업표 인쇄</button></nav><section><header><div><p class="kicker">선택 실습 · 3차시</p><h1>철도 환승 설계실(선택 실습) 작업표</h1></div><p class="who">반 ______ &nbsp; 번호 ______ &nbsp; 이름 __________</p></header><div class="materials" id="course-slide-map"><a class="task" href="course-order.html?course=railway-transfer">수업 순서 한눈에 · 장별 유인물과 PC 실습</a></div><details class="cp-box" id="class-plus"><summary>수업 보강 · 도착해서 바로 갈아탈 수 없다면 얼마가 남을까요?</summary><div><p><b>관찰과 시범</b>　가상 시간선에 도착, 이동 완료, 출발 세 점을 찍고 이동에 쓰인 구간을 가린다.</p><p><b>직접 해보기</b>　환승 화면에서 경로 두 개를 선택하고 이동 후 남는 시간을 각각 기록하자.</p><style>
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>철도 환승 설계실(선택 실습) · 학생 작업표</title><link rel="stylesheet" href="semester.css"><main><nav><button type="button" onclick="window.print()">작업표 인쇄</button></nav><section><header><div><p class="kicker">선택 실습 · 3차시</p><h1>철도 환승 설계실(선택 실습) 작업표</h1></div><p class="who">반 ______ &nbsp; 번호 ______ &nbsp; 이름 __________</p></header><div class="materials" id="course-slide-map"><a class="task" href="course-order.html?course=railway-transfer">수업 순서 한눈에 · 장별 유인물과 PC 실습</a></div><details class="cp-box" id="class-plus"><summary>수업 보강 · 도착해서 바로 갈아탈 수 없다면 얼마가 남을까요?</summary><div>
+<article id="visual-lab" aria-labelledby="vl-title">
+<style>
+#visual-lab{font:16px/1.52 "Malgun Gothic",sans-serif;color:#173547;background:#fff;border:1px solid #95bcba;border-radius:12px;padding:16px;margin:10px 0 18px;overflow-wrap:anywhere;word-break:keep-all}
+#visual-lab *{box-sizing:border-box}#visual-lab [hidden]{display:none!important}
+#visual-lab header{display:block;border:0;padding:0;margin:0 0 9px}
+#visual-lab header small{font-weight:bold;color:#07645d;letter-spacing:.03em}
+#visual-lab h2{margin:4px 0;font-size:21px;line-height:1.4;color:#173747;background:transparent;padding:0}
+#visual-lab .vl-tools{display:flex;gap:7px;align-items:center;flex-wrap:wrap;padding:8px 0}
+#visual-lab button,#visual-lab a{font:600 15px/1.45 "Malgun Gothic",sans-serif;display:inline-block;cursor:pointer;border:1px solid #699c9a;background:#f4faf7;color:#09554f;padding:8px 12px;border-radius:7px;text-decoration:none}
+#visual-lab button.vl-go{background:#075e5b;color:white;border-color:#075e5b}
+#visual-lab button:disabled{opacity:.66;cursor:default}
+#visual-lab :focus-visible{outline:3px solid #bf6208;outline-offset:2px}
+#visual-lab figure{padding:0;margin:9px 0;border-radius:11px;overflow:hidden;background:#f5f8fa;border:1px solid #ccdcde}
+#visual-lab .vl-art,#visual-paper .vl-art{display:block;width:100%;height:auto;max-height:390px;margin:auto}
+#visual-lab figcaption{display:block;font-size:.9em;border-top:1px solid #d5e1e5;padding:7px 13px;background:#fff}
+#visual-lab .vl-demo{display:block;padding:12px 14px;border-left:5px solid #006558;background:#eaf6f1}
+#visual-lab .vl-sm{font-size:14px;color:#44616c;display:block;margin:6px 0}
+#visual-lab fieldset{min-width:0;border:1px solid #b5cbcc;padding:13px;border-radius:9px;margin:12px 0}
+#visual-lab legend{font-size:16px;font-weight:700;color:#175a54;padding:0 7px}
+#visual-lab .vl-q{display:block;font-weight:700;font-size:17px}
+#visual-lab label{display:block;margin:8px 0;cursor:pointer}
+#visual-lab .vl-pick{display:inline-flex;align-items:baseline;gap:6px;border:1px solid #b2c9cf;padding:7px 12px;margin:7px 5px 3px 0;border-radius:7px}
+#visual-lab .vl-pick:has(:checked){background:#e2f4ef;border-color:#006453}
+#visual-lab textarea{display:block;width:100%;border:1px solid #87a7ab;border-radius:6px;padding:7px;font:inherit;resize:vertical}
+#visual-lab output{display:block;color:#1a4a62;font-weight:600;margin:7px 0}
+#visual-lab .vl-points{display:block;margin:7px 0;padding:9px 11px;background:#fff5df;color:#6a440e;border-radius:5px}
+#visual-lab details{margin:9px 0;border-top:1px solid #c8dcdd}
+#visual-lab details summary{padding:8px 0;cursor:pointer;font-size:15px}
+#visual-lab .vl-plan{display:block;margin:7px 0;font-size:15px}
+#visual-lab dialog{border:1px solid #b9cdd0;border-radius:14px;max-width:98vw;width:1280px;max-height:95dvh;padding:12px;background:white}
+#visual-lab dialog::backdrop{background:#122b3acc}#visual-lab dialog .vl-art{max-height:75vh}
+#visual-lab .vl-big{overflow:auto;padding:0}#visual-lab dialog .vl-art{min-width:615px}
+#visual-lab .vl-photo{width:min(100%,580px);height:auto;display:block;margin:8px auto}
+#visual-paper{display:none}
+@media(max-width:650px){#visual-lab{padding:10px;font-size:15px}#visual-lab h2{font-size:18px}#visual-lab button,#visual-lab a{font-size:14px;padding:7px 9px}#visual-lab fieldset{padding:9px}#class-plus:has(#visual-lab)>div{padding:0 6px}}
+@page visualA4{size:A4 portrait;margin:12mm}
+@media print{body:has(>#visual-paper)>:not(#visual-paper){display:none!important}body>#visual-paper{page:visualA4;display:block!important;padding:0;font:11pt/1.46 "Malgun Gothic",sans-serif;background:#fff;color:#132b36;word-break:keep-all;overflow-wrap:anywhere;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#visual-paper h1{font-size:16pt;line-height:1.35;margin:0 0 3mm}#visual-paper h2{font-size:12.5pt;margin:4mm 0 2mm}#visual-paper .vl-art{max-height:85mm;margin:3mm auto}#visual-paper .vl-line{display:block;border-bottom:1px solid #879ba3;height:11mm;padding-top:2mm}#visual-paper .vl-opts{margin:1mm 0}}
+</style>
+<header><small>응용 · 그림 수업　/　2차시 환승 경계 찾기 · 모래역에서 언제까지 도착해야 할까요?</small><h2 id="vl-title">이동을 마치자마자 출발한다면 몇 시 도착이 마지막 기회일까요?</h2></header>
+<figure><svg class="vl-art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 292" role="img" aria-label="실제 운행표와 구별한 모의 상황입니다. 점은 도착, 화살표 끝은 이동 완료, 세로 실선은 출발입니다." font-family="Malgun Gothic, sans-serif"><title>실제 운행표와 구별한 모의 상황입니다. 점은 도착, 화살표 끝은 이동 완료, 세로 실선은 출발입니다.</title><rect x="0" y="0" width="660" height="292" fill="#f6f9fb" stroke="none" rx="0" stroke-width="2"/><text x="330" y="32" font-size="19" fill="#006e66" font-weight="650" text-anchor="middle">가상 모래역 · 출발 08시 10분 / 최소 이동 4분</text><path d="M81,64 L81,230" fill="none" stroke="#adc4d0" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round"/><text x="81" y="253" font-size="16" fill="#163448" font-weight="650" text-anchor="middle">00</text><path d="M130,64 L130,230" fill="none" stroke="#adc4d0" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round"/><text x="130" y="253" font-size="16" fill="#163448" font-weight="650" text-anchor="middle">01</text><path d="M179,64 L179,230" fill="none" stroke="#adc4d0" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round"/><text x="179" y="253" font-size="16" fill="#163448" font-weight="650" text-anchor="middle">02</text><path d="M228,64 L228,230" fill="none" stroke="#adc4d0" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round"/><text x="228" y="253" font-size="16" fill="#163448" font-weight="650" text-anchor="middle">03</text><path d="M277,64 L277,230" fill="none" stroke="#adc4d0" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round"/><text x="277" y="253" font-size="16" fill="#163448" font-weight="650" text-anchor="middle">04</text><path d="M326,64 L326,230" fill="none" stroke="#adc4d0" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round"/><text x="326" y="253" font-size="16" fill="#163448" font-weight="650" text-anchor="middle">05</text><path d="M375,64 L375,230" fill="none" stroke="#adc4d0" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round"/><text x="375" y="253" font-size="16" fill="#163448" font-weight="650" text-anchor="middle">06</text><path d="M424,64 L424,230" fill="none" stroke="#adc4d0" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round"/><text x="424" y="253" font-size="16" fill="#163448" font-weight="650" text-anchor="middle">07</text><path d="M473,64 L473,230" fill="none" stroke="#adc4d0" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round"/><text x="473" y="253" font-size="16" fill="#163448" font-weight="650" text-anchor="middle">08</text><path d="M522,64 L522,230" fill="none" stroke="#adc4d0" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round"/><text x="522" y="253" font-size="16" fill="#163448" font-weight="650" text-anchor="middle">09</text><path d="M571,64 L571,230" fill="none" stroke="#adc4d0" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round"/><text x="571" y="253" font-size="16" fill="#163448" font-weight="650" text-anchor="middle">10</text><path d="M620,64 L620,230" fill="none" stroke="#adc4d0" stroke-width="1" stroke-dasharray="4 3" stroke-linejoin="round"/><text x="620" y="253" font-size="16" fill="#163448" font-weight="650" text-anchor="middle">11</text><text x="48" y="253" font-size="16" fill="#163448" font-weight="650" text-anchor="middle">08시</text><path d="M571,50 L571,226" fill="none" stroke="#a44318" stroke-width="3" stroke-dasharray="none" stroke-linejoin="round"/><text x="553" y="57" font-size="16" fill="#a44318" font-weight="650" text-anchor="middle">출발</text><circle cx="50" cy="90" r="14" fill="#006e66" stroke="#006e66" stroke-width="1"/><text x="50" y="96" font-size="17" fill="#ffffff" font-weight="650" text-anchor="middle">가</text><text x="137" y="95" font-size="16" fill="#163448" font-weight="650" text-anchor="middle">08:05 도착</text><circle cx="326" cy="90" r="5" fill="#163448" stroke="#163448" stroke-width="2"/><path d="M326,90 L516.0,90.0" fill="none" stroke="#1261a0" stroke-width="3" stroke-dasharray="none" stroke-linejoin="round"/><path d="M522,90 l-11.0,-5.0 l-0.0,10.0 Z" fill="#1261a0" stroke="#1261a0" stroke-width="1" stroke-dasharray="none" stroke-linejoin="round"/><text x="418" y="80" font-size="15" fill="#1261a0" font-weight="650" text-anchor="middle">이동</text><circle cx="50" cy="147" r="14" fill="#006e66" stroke="#006e66" stroke-width="1"/><text x="50" y="153" font-size="17" fill="#ffffff" font-weight="650" text-anchor="middle">나</text><text x="137" y="152" font-size="16" fill="#163448" font-weight="650" text-anchor="middle">08:06 도착</text><circle cx="375" cy="147" r="5" fill="#163448" stroke="#163448" stroke-width="2"/><path d="M375,147 L565.0,147.0" fill="none" stroke="#1261a0" stroke-width="3" stroke-dasharray="none" stroke-linejoin="round"/><path d="M571,147 l-11.0,-5.0 l-0.0,10.0 Z" fill="#1261a0" stroke="#1261a0" stroke-width="1" stroke-dasharray="none" stroke-linejoin="round"/><text x="467" y="137" font-size="15" fill="#1261a0" font-weight="650" text-anchor="middle">이동</text><circle cx="50" cy="204" r="14" fill="#006e66" stroke="#006e66" stroke-width="1"/><text x="50" y="210" font-size="17" fill="#ffffff" font-weight="650" text-anchor="middle">다</text><text x="137" y="209" font-size="16" fill="#163448" font-weight="650" text-anchor="middle">08:07 도착</text><circle cx="424" cy="204" r="5" fill="#163448" stroke="#163448" stroke-width="2"/><path d="M424,204 L614.0,204.0" fill="none" stroke="#1261a0" stroke-width="3" stroke-dasharray="none" stroke-linejoin="round"/><path d="M620,204 l-11.0,-5.0 l-0.0,10.0 Z" fill="#1261a0" stroke="#1261a0" stroke-width="1" stroke-dasharray="none" stroke-linejoin="round"/><text x="516" y="194" font-size="15" fill="#1261a0" font-weight="650" text-anchor="middle">이동</text><text x="330" y="282" font-size="16" fill="#163448" font-weight="650" text-anchor="middle">이동 완료가 출발 시각과 같아도 가능하다고 약속합니다.</text></svg><figcaption>실제 운행표와 구별한 모의 상황입니다. 점은 도착, 화살표 끝은 이동 완료, 세로 실선은 출발입니다.</figcaption></figure>
+<div class="vl-tools"><button type="button" id="vl-zoom">그림 크게</button><button type="button" id="vl-demo" class="vl-go">교사 시범 보기</button><a href="https://hongyul67-cpu.github.io/cheolgyoan-master/transfer-slides.html?lesson=2&amp;module-order=1" target="_blank" rel="noopener noreferrer">기존 장 열기 ↗</a><button id="visual-print" type="button">그림 활동 A4</button><a href="#record-lab">기록 고치기 ↓</a></div>
+<dialog aria-label="그림 확대"><button type="button" id="vl-close">닫기</button><div class="vl-big"></div></dialog>
+<span class="vl-demo" hidden><b>한 번 보여 주세요</b>　출발 세로선에 손가락을 놓고 왼쪽으로 네 칸 거꾸로 셉니다. 가·나·다의 끝점이 어느 쪽인지 따라갑니다.<br><b>같이 복습하자</b>　남는 시간이 0분과 음수인 경우 판단이 어떻게 다른가요?</span>
+<details><summary>수업 진행안 · 막힐 때와 먼저 끝냈을 때</summary>
+<span class="vl-plan"><b>1차시</b>　기존 장을 열고 시각과 소요 시간을 구분합니다. 첫 질문에 해당하는 곳을 손으로 짚게 합니다. 그림으로 설명한 뒤 시범의 복습 질문에 한 문장으로 답하게 하세요.</span>
+<span class="vl-plan"><b>2차시</b>　교사 시범을 한 번 보이고 접습니다. 첫 학생이 A를 풀고 짝이 그림에서 근거를 대조한 뒤 B에서는 역할을 바꿉니다.</span>
+<span class="vl-plan"><b>막히면</b>　각 줄의 도착 시각에 네 칸을 더한 다음 출발선과 비교하세요.</span><span class="vl-plan"><b>먼저 끝나면</b>　출발을 1분 늦추면 어느 줄의 판단이 달라질까요?</span>
+<span class="vl-plan"><b>마무리</b>　선택과 근거가 모두 맞으면 짝에게 설명합니다. 근거가 다르면 그림을 다시 짚고 틀렸던 문장 하나를 고칩니다. 형성평가는 단원 끝에 진행합니다.</span></details>
+<span class="vl-sm">그림을 보고 먼저 스스로 고르세요. 선택은 한 번만 확인합니다. 근거 문장은 짝이 대조합니다.</span>
+<fieldset><legend>A 기록 · B 확인</legend><span class="vl-q">경계 시각에 도착해 여유가 정확히 0분인 줄은?</span><label class="vl-pick"><input type="radio" name="vl-0" value="1">나</label><label class="vl-pick"><input type="radio" name="vl-0" value="2">가</label><label class="vl-pick"><input type="radio" name="vl-0" value="3">다</label><label>그림에서 찾은 근거<textarea rows="2"></textarea></label><button type="button" class="vl-help">도움</button><span class="vl-points" hidden>각 줄의 도착 시각에 네 칸을 더한 다음 출발선과 비교하세요.</span> <button type="button" class="vl-go">한 번 확인</button><output aria-live="polite"></output><label class="vl-proof" hidden>짝의 근거 또는 수정<textarea rows="2"></textarea></label><button type="button" class="vl-review" hidden>짝 확인</button></fieldset><fieldset hidden><legend>B 기록 · A 확인</legend><span class="vl-q">이동을 마친 뒤 최소 1분 여유까지 필요하면 가능한 줄은?</span><label class="vl-pick"><input type="radio" name="vl-1" value="1">가와 나</label><label class="vl-pick"><input type="radio" name="vl-1" value="2">가만</label><label class="vl-pick"><input type="radio" name="vl-1" value="3">나만</label><label>그림에서 찾은 근거<textarea rows="2"></textarea></label><button type="button" class="vl-help">도움</button><span class="vl-points" hidden>각 줄의 도착 시각에 네 칸을 더한 다음 출발선과 비교하세요.</span> <button type="button" class="vl-go">한 번 확인</button><output aria-live="polite"></output><label class="vl-proof" hidden>짝의 근거 또는 수정<textarea rows="2"></textarea></label><button type="button" class="vl-review" hidden>짝 확인</button></fieldset>
+<output id="vl-end"></output>
+<script>
+(function(){
+const box=document.currentScript.closest('article'),q=s=>box.querySelector(s),all=Array.from(box.querySelectorAll('fieldset')),dlg=q('dialog'),ans=[[1,"08시 06분에 도착한 나의 경우 4분 이동 후 정확히 10분에 마칩니다. 이 문제의 약속에서는 가능합니다."],[2,"가는 09분에 이동을 마쳐 1분이 남고 나의 여유는 0분입니다. 다는 11분에 끝납니다."]];
+const zoom=(node)=>{const art=node.cloneNode(true);art.hidden=false;q('.vl-big').replaceChildren(art);dlg.showModal()};
+q('#vl-close').onclick=()=>dlg.close();q('#vl-zoom').onclick=()=>zoom(q('figure .vl-art'));
+if(q('#vl-real'))q('#vl-real').onclick=()=>zoom(q('.vl-photo'));
+q('#vl-demo').onclick=function(){const demo=q('.vl-demo');demo.hidden=!demo.hidden;this.textContent=demo.hidden?'교사 시범 보기':'시범 접기'};
+all.forEach((f,i)=>{
+ const why=f.querySelector('textarea'),out=f.querySelector('output'),save=f.querySelector('.vl-go');
+ f.querySelector('.vl-help').onclick=()=>{f.querySelector('.vl-points').hidden=false};
+ save.onclick=()=>{
+  if(save.disabled)return;
+  const pick=f.querySelector('input:checked');
+  if(!pick||!why.value.trim()){out.textContent='선택하고 그 근거까지 적으세요.';return}
+  f.querySelectorAll('input').forEach(x=>x.disabled=true);save.disabled=true;why.readOnly=true;
+  const ok=Number(pick.value)===ans[i][0];
+  out.textContent=(ok?'선택이 맞습니다. ':'다시 살펴보세요. ')+ans[i][1];
+  const b=f.querySelector('.vl-review');b.hidden=false;b.focus();
+ };
+ f.querySelector('.vl-review').onclick=function(){
+   const proof=f.querySelector('.vl-proof');
+   if(proof.hidden){proof.hidden=false;proof.querySelector('textarea').focus();this.textContent=i?'검토 마치기':'확인하고 역할 교대';return}
+   if(!proof.querySelector('textarea').value.trim()){out.textContent='짝이 확인한 근거나 고친 문장을 남겨 주세요. '+ans[i][1];return}
+   proof.querySelector('textarea').readOnly=true;this.disabled=true;
+   if(i===0){all[1].hidden=false;all[1].querySelector('input').focus()}else q('#vl-end').textContent='두 사람 모두 확인했습니다. '+"실제 수업 밖에서 이동 여유를 따로 확인해야 하는 이유를 말하세요.";
+ }
+});
+const clear=()=>document.getElementById('visual-paper')?.remove();
+q('#visual-print').onclick=()=>{
+ clear();const page=document.createElement('div');page.id='visual-paper';
+ function add(tag,text,css=''){const e=document.createElement(tag);e.className=css;e.textContent=text;page.appendChild(e)}
+ add('h1',"철도 환승 설계실(선택 실습)"+' · 그림으로 설명하기');add('div','반 ______　기록 A ______________　기록 B ______________');
+ add('h2',q('#vl-title').textContent);page.appendChild(q('figure .vl-art').cloneNode(true));add('div',q('figcaption').textContent);
+ all.forEach(f=>{add('h2',f.querySelector('legend').textContent+'　'+f.querySelector('.vl-q').textContent);
+ add('div',Array.from(f.querySelectorAll('.vl-pick')).map(e=>'□ '+e.textContent.trim()).join('　　 '),'vl-opts');
+ add('span','그림에서 찾은 근거','vl-line');add('span','짝의 확인 또는 수정','vl-line')});
+ add('h2',"실제 수업 밖에서 이동 여유를 따로 확인해야 하는 이유를 말하세요.");add('span','','vl-line');document.body.appendChild(page);window.print()
+};
+window.addEventListener('afterprint',clear)
+})();
+</script>
+</article>
+<p><b>관찰과 시범</b>　가상 시간선에 도착, 이동 완료, 출발 세 점을 찍고 이동에 쓰인 구간을 가린다.</p><p><b>직접 해보기</b>　환승 화면에서 경로 두 개를 선택하고 이동 후 남는 시간을 각각 기록하자.</p><style>
 #class-plus .cp-demo{background:#fff;padding:12px;border:1px solid #bad2d0;border-radius:8px;margin:9px 0}
 #class-plus .cp-demo input,#class-plus .cp-demo textarea{max-width:100%;box-sizing:border-box;font:inherit;border:1px solid #7d999f;border-radius:6px;padding:6px 8px}
 #class-plus .cp-demo textarea{display:block;width:100%;min-height:62px}
