@@ -61,15 +61,17 @@ a{color:#154f61}a:focus-visible,button:focus-visible,select:focus-visible{outlin
    const response=await fetch(url,{cache:'no-cache'});
    if(!response.ok)throw Error('course');
    const doc=new DOMParser().parseFromString(await response.text(),'text/html');
-   if(doc.getElementById('class-plus')){ $('course-plus').href=semester+'#class-plus';$('course-plus').hidden=false; }
+   if(doc.getElementById('class-plus')){ $('course-plus').href=semester+'#class-plus';$('course-plus').hidden=false; if(doc.getElementById('visual-lab'))$('course-plus').textContent='그림·수업 보강 ↗'; }
    const source=doc.getElementById('actual-course-sources');
    if(!source)throw Error('source');
    const course=JSON.parse(source.textContent);
    if(course.slug!==slug||!Array.isArray(course.sources)||!course.sources.length)throw Error('source');
    if(doc.getElementById('class-plus')){
      const src=doc.getElementById('class-plus'),dlg=$('plan-dialog'),who=$('plan-owner'),area=$('plan-text'),field=$('plan-url'),notice=$('plan-notice'),jump=$('plan-file');
-     const body=Array.from(src.querySelectorAll('p')).filter(x=>!x.closest('.cp-demo')&&!x.classList.contains('cp-links')).map(x=>x.textContent.trim());
-     const initial=['1차시 · 관찰과 선택 → 설명 → 같이 복습하자',src.querySelector('summary').textContent.replace('수업 보강 · ',''),
+     const body=Array.from(src.querySelectorAll('p')).filter(x=>!x.closest('#visual-lab')&&!x.closest('.cp-demo')&&!x.classList.contains('cp-links')).map(x=>x.textContent.trim());
+     const visual=src.querySelector('#visual-lab'), lesson=visual?.querySelector('#vl-title')?.textContent;
+     const guide=lesson?['그림 수업 · 응용',lesson,visual.querySelector('figcaption,.vl-given')?.textContent||'',...Array.from(visual.querySelectorAll('.vl-plan,.vl-demo b:first-child')).map(x=>x.matches('.vl-plan')?x.textContent:x.parentElement.innerText||x.parentElement.textContent),'기존 실습과 기록 바로잡기']:[];
+     const initial=[...guide,'1차시 · 관찰과 선택 → 설명 → 같이 복습하자',src.querySelector('summary').textContent.replace('수업 보강 · ',''),
        '2차시 · 교사 시범 한 번 → 학생 PC 실습 → 짝의 근거 확인 → 역할 교대',...body,src.querySelector('.cp-demo p')?.textContent||'',src.querySelector('.cp-demo > p:last-of-type')?.textContent||'',
        '수업 자료',...Array.from(src.querySelectorAll('a[href]')).map(a=>a.textContent+' '+new URL(a.getAttribute('href'),new URL(semester,location.href)).href)].filter(Boolean).join('\n\n');
      let active='',dirty=false;
