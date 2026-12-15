@@ -178,6 +178,11 @@
   #fileWork strong{font-size:14px}#fileGrades,.lesson-links{display:flex;gap:6px;flex-wrap:wrap}
   .teacher-plan{display:inline-block;padding:6px 4px;font-size:14px;font-weight:600;color:inherit;text-decoration:underline;text-underline-offset:3px}
   #fileGrades a,.card-lessons a{display:inline-flex;align-items:center;min-height:36px;padding:4px 9px;border:1px solid var(--line);border-radius:8px;color:var(--accent);text-decoration:none}
+.go-course{display:inline-block;text-decoration:none;border-radius:8px;margin:7px 4px 0 0;padding:7px 10px;background:#096458;color:white;font-size:14px;font-weight:700}
+.go-course:hover{background:#064b45;color:white}
+#planShelf{margin:20px 0 10px}#planShelf p{color:var(--dim);line-height:1.6;font-size:14px}
+#planItems{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:8px}#planItems>div{border-top:1px solid var(--line);padding:5px 0}
+#planItems .semester-link{border:0;padding:4px 2px}#planItems .teacher-plan{display:block;width:fit-content}
 .semester-link{display:inline-block;margin:5px 8px 4px 0;padding:5px 8px;border:1px solid #9aabb3;border-radius:6px;font-size:14px;font-weight:600;color:inherit}
   .card-lessons{margin-top:7px;cursor:default;border-top:1px solid var(--line);padding-top:4px}
   .card-lessons summary{cursor:pointer;font-weight:700;color:var(--tx);padding:7px 0;font-size:14px}
@@ -325,6 +330,11 @@
       <div><button id="resetFind" hidden>처음으로</button> <button id="goShare" hidden>공유 설정 ↓</button></div>
     </div>
     <div id="list"></div>
+    <details id="planShelf" class="hubFold" hidden>
+     <summary>학기 편성 참고 <span id="planSize"></span></summary>
+     <p>17주 편성은 예시입니다. 수업은 위 카드에서 시작하세요. 과목별 작업표를 열어 진도와 순서를 조정할 수 있습니다.</p>
+     <div id="planItems"></div>
+    </details>
     <div class="nohit" role="status" id="nohit"></div>
     <p class="hint" style="margin:10px 0 0">이름을 누르면 새 탭에서 열립니다. 체크하면 공유할 목록에 담깁니다.</p>
   </div>
@@ -630,6 +640,15 @@ const TYPE_CLASS = { "게임":"t-game", "개념":"t-concept", "문제풀이":"t-
 function rankT(t){ return (t.type && t.type in TYPE_ORDER) ? TYPE_ORDER[t.type] : 99; }
 /* ord: 손으로 정한 표시 순서(제도처럼 ①②③ 시리즈가 있는 과목용). 없으면 유형 순서를 그대로 씀 */
 function ordT(t){ return (typeof t.ord === "number") ? t.ord : 9999; }
+function openClass(plans){
+  if(!Array.isArray(plans))return '';
+  return plans.map(([name,key])=>{
+    if(!/^[a-z0-9-]+$/.test(key))return '';
+    const href=passRc(new URL("https://"+GH_USER+".github.io/links-master/semester/course-order.html?course="+key)).href;
+    const subject=plans.length>1?name.split(" · ")[0]+" ":"";
+    return '<a class="go-course" href="'+esc(href)+'" target="_blank" rel="noopener noreferrer">'+esc(subject)+'수업 열기 ↗</a>';
+  }).join(' ');
+}
 function itemHTML(o){
   const t = o.t;
   const tag = t.type ? `<span class="tag ${TYPE_CLASS[t.type]||""}">${esc(t.type)}</span>` : "";
@@ -649,8 +668,8 @@ function itemHTML(o){
           <button type="button" data-copy="${esc(toolUrl(t))}" title="이 도구 주소만 복사">📋 복사</button>
           <button type="button" data-qr="${o.i}" title="이 도구 QR (수업 중 화면 띄우기)">📱 QR</button>
         </span>
-        ${semesterHTML(t.semesterPlans, HubLock.role()==="teacher")}
         ${cardLessons(t)}
+        ${openClass(t.semesterPlans)}
       </div></div>`;
 }
 function cardsFor(cat){
@@ -979,6 +998,16 @@ function applySearch(){
     if(a.open&&visible.length===1)visible[0].open=true;
   });
   listEl.hidden=home;
+  const plans=new Map();
+  for(const row of rows){
+    if(!home && row.item.style.display==='none')continue;
+    for(const pair of row.t.semesterPlans||[])plans.set(pair[1],pair);
+  }
+  const shelf=byId('planShelf');
+  shelf.open=false;
+  shelf.hidden=!plans.size||k==='lab';
+  byId('planSize').textContent='17주 작업표 · '+plans.size+'과목';
+  byId('planItems').innerHTML=Array.from(plans.values()).sort((a,b)=>a[0].localeCompare(b[0],'ko')).map(pair=>'<div>'+semesterHTML([pair],HubLock.role()==='teacher')+'</div>').join('');
   noHit.style.display=total||home||route.links.length?'none':'block';
   noHit.textContent=filtered?'조건에 맞는 도구가 없습니다. 처음으로 돌아가 필터를 지워 보세요.':k==='fav'?'자주 쓰는 도구에서 ☆ 즐겨찾기를 누르면 여기에 모입니다.':k==='picked'?'공유할 도구의 체크 상자를 눌러 담아 주세요.':'검색 결과가 없습니다. 과목이나 도구 이름의 일부로 찾아 보세요.';
   byId('resultTitle').textContent=home?'분야를 고르거나 전체에서 검색하세요':(q?'전체 검색':groupName(k))+' · '+total+'개'+(curDist!=='전체'?' · '+curDist:'')+(onlyLessons.checked?' · 수업 자료':'');
@@ -1129,7 +1158,7 @@ function sharedLessonHTML(t){
     const materials=pairs.map(pair=>Array.isArray(pair)?link(pair[0],pair[1]):"").join("");
     return '<section><h4>'+esc((period?period+" · ":"")+name)+'</h4>'+materials+task+'</section>';
   }).join("");
-  return plans+(entries?'<details class="shared-lessons"><summary>차시별 수업 자료</summary>'+entries+'</details>':"");
+  return (entries?'<details class="shared-lessons"><summary>차시별 수업 자료</summary>'+entries+'</details>':"")+plans;
 }
 async function buildHTML(sel, title, rc, allowRc, fix){
   const row = t => ({ emoji:t.emoji, name:t.name, desc:t.desc, repo:t.repo, url:t.url, cat:t.cat, type:t.type, ord:t.ord, lessons:sharedLessons(t), semesterPlans:t.semesterPlans });
