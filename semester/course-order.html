@@ -19,7 +19,7 @@ a{color:#154f61}a:focus-visible,button:focus-visible,select:focus-visible{outlin
 <section class="subject-group"><h2>사무와 정보</h2><ul><li><a href="?course=computer-skills-1" data-slug="computer-skills-1">컴퓨터활용능력 1급</a></li><li><a href="?course=computer-skills-2" data-slug="computer-skills-2">컴퓨터활용능력 2급</a></li><li><a href="?course=itq-hangul" data-slug="itq-hangul">ITQ 한글</a></li><li><a href="?course=itq-excel" data-slug="itq-excel">ITQ 엑셀</a></li><li><a href="?course=itq-presentation" data-slug="itq-presentation">ITQ 파워포인트</a></li></ul></section>
 <section class="subject-group"><h2>진로와 기초학습</h2><ul><li><a href="?course=work-life" data-slug="work-life">성공적인 직업생활</a></li><li><a href="?course=career-ncs" data-slug="career-ncs">취업과 NCS 직업기초능력</a></li><li><a href="?course=interview" data-slug="interview">취업 면접</a></li><li><a href="?course=basic-skills" data-slug="basic-skills">국어·영어·수학 기초학력 보충</a></li><li><a href="?course=social-life" data-slug="social-life">사회생활 준비</a></li><li><a href="?course=geometry" data-slug="geometry">수학 도형의 방정식</a></li></ul></section>
 <section class="subject-group"><h2>인공지능과 프로젝트</h2><ul><li><a href="?course=ai-steps" data-slug="ai-steps">단계별 인공지능 활용</a></li><li><a href="?course=ai-literacy" data-slug="ai-literacy">AI 활용 리터러시</a></li><li><a href="?course=capstone" data-slug="capstone">캡스톤디자인</a></li></ul></section></div></main>
-<div id="classroom" hidden><header class="top"><div><a href="course-order.html">← 전 과목</a><h1 id="course-title"></h1></div><nav aria-label="과목 이동"><button type="button" id="setup-submit">제출용 수업 링크</button><a id="semester">학기 편성표</a><a id="separate" target="_blank" rel="noopener">선택한 자료 새 창</a></nav></header>
+<div id="classroom" hidden><header class="top"><div><a href="course-order.html">← 전 과목</a><h1 id="course-title"></h1></div><nav aria-label="과목 이동"><button type="button" id="setup-submit">제출용 수업 링크</button><a id="course-plus" target="_blank" rel="noopener" hidden>수업 보강 ↗</a><a id="semester">학기 편성표</a><a id="separate" target="_blank" rel="noopener">선택한 자료 새 창</a></nav></header>
 <div class="workspace"><aside aria-label="수업 자료 선택"><select id="mobile-source" aria-label="수업 자료 선택"></select><div id="source-list"></div></aside>
 <div class="pane"><p id="message" role="status">교사용 수업 자료를 불러오는 중입니다.</p><iframe id="native" title="선택한 수업의 장별 목차" allow="fullscreen" allowfullscreen hidden></iframe></div></div></div>
 <dialog id="submission-settings" aria-labelledby="submission-title"><form id="submission-form">
@@ -49,6 +49,7 @@ a{color:#154f61}a:focus-visible,button:focus-visible,select:focus-visible{outlin
    const response=await fetch(url,{cache:'no-cache'});
    if(!response.ok)throw Error('course');
    const doc=new DOMParser().parseFromString(await response.text(),'text/html');
+   if(doc.getElementById('class-plus')){ $('course-plus').href=semester+'#class-plus';$('course-plus').hidden=false; }
    const source=doc.getElementById('actual-course-sources');
    if(!source)throw Error('source');
    const course=JSON.parse(source.textContent);

@@ -245,6 +245,31 @@
     .hubTop small{display:none}.hubTop nav a{padding:6px 9px}
     .finder .only-lessons{min-height:32px}
   }
+  .paths{display:flex;gap:5px;background:#101929;border:1px solid #354661;border-radius:11px;padding:4px;margin:0 0 14px}
+  .paths button{flex:1;min-width:0;border:1px solid transparent;border-radius:8px;color:#b2c2de;font:inherit;font-weight:650;font-size:15px;cursor:pointer;background:none;padding:9px 4px}
+  .paths button[aria-pressed=true]{background:#2a4160;border-color:#53749e;color:white}
+  .paths button:hover{background:#213751;color:#fff}
+  .paths small{font-size:12px;font-weight:500;color:#9adae2;margin-left:6px}
+  .labRows{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr));margin:10px 0}
+  .labRows>div,.bridge{padding:13px 14px;background:#192e3b;border:1px solid #335565;border-radius:10px;display:flex;gap:7px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+  .labRows small,.bridge small{font-size:12px;color:#a5bed2}
+  .labRows b{font-size:14px}
+  .labRows a,.bridge a,.finder #labArea summary,.labRows button{font-size:13px;cursor:pointer;color:#88e4cb;text-decoration:none;font-weight:700}
+  .labRows a:hover,.bridge a:hover{text-decoration:underline}
+  .labRows button{border:0;background:none;padding:0}
+  .labRows button[aria-pressed=true]{color:#fbcd65}
+  .labRows nav{display:flex;gap:13px;align-items:center;flex-wrap:wrap}
+  .finder #labArea summary{padding:10px 0}
+  #certList,#labTiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #certList button{padding:11px 12px}#certList b{font-size:14px}#certList small{font-size:12px}
+  .bridge{font-size:14px;margin:10px 0}
+  @media(max-width:720px){.paths button{font-size:14px}.paths small{display:none}#certList,#labTiles{grid-template-columns:repeat(2,minmax(0,1fr))}.labRows{grid-template-columns:1fr}#certList b{font-size:13px}#certList button{padding:10px 8px}.labRows nav a,.labRows button{min-height:34px;display:inline-flex;align-items:center}}
+  #certBand{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+  #certBand button{border:1px solid #39516c;background:transparent;color:#bfd3e8;cursor:pointer;border-radius:22px;font-size:13px;font-weight:650;min-height:36px;padding:7px 12px}
+  #certBand button[aria-pressed=true]{background:#bcebe0;color:#133344}
+  .labRows>div{align-items:flex-start;flex-direction:column}.labRows nav{gap:18px}
+  @media(max-width:530px){#certBand button{padding:5px 8px;font-size:12px}#certList b{word-break:keep-all;line-height:1.42;overflow-wrap:anywhere}#certList b i{align-self:flex-start}}
+  .btnToLab{background:#194f4e;color:#e8ffff;padding:7px 12px;border:1px solid #59a397;border-radius:8px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -256,9 +281,18 @@
   <div class="panel finder">
     <div class="search">
       <span class="ico" aria-hidden="true"></span>
-      <input id="q" type="text" placeholder="과목, 도구, 수업 자료 전체 검색" aria-label="전체 도구 검색">
+      <input id="q" type="text" placeholder="과목 · 자격증 · 실습 번호 검색" aria-label="전체 도구 검색">
       <button class="clr" id="qclr" aria-label="검색어 지우기" title="지우기">✕</button>
     </div>
+    <nav class="paths" aria-label="자료 찾는 방법">
+      <button data-path="subjects" aria-pressed="true">분야별</button>
+      <button data-path="cert" aria-pressed="false">자격증별</button>
+      <button data-path="lab" aria-pressed="false">전용 실습<small id="labCount"></small></button>
+    </nav>
+    <nav id="certBand" aria-label="자격증 분야" hidden></nav>
+    <nav id="certList" class="tilesHub" aria-label="자격증 선택" hidden></nav>
+    <nav id="labTiles" class="tilesHub" aria-label="전용 실습 선택" hidden></nav>
+    <div id="labArea" hidden></div>
     <nav id="tilesHub" class="tilesHub" aria-label="분야별 찾기"></nav>
     <div class="shortcuts">
       <button data-kind="fav" title="이 브라우저에서 저장한 도구">★ 즐겨찾기 <span id="favN">0</span></button>
@@ -415,6 +449,7 @@
   </div>
 </div>
 
+<script src="semester/practice/catalog.js"></script>
 <script src="lock.js?v=060fe8af"></script>
 <!-- 남이 만든 라이브러리는 vendor/ 에 직접 담아 두고 여기서만 부릅니다.
      예전에는 cdn.jsdelivr.net 에서 받아 썼는데, 학교 망이 막으면 QR이 안 만들어졌고
@@ -803,20 +838,132 @@ function updateFav(){
   });
   byId('favN').textContent=rows.filter(o=>fav.has(o.id)).length;
 }
+/* 탐색 경로는 도구 원본과 독립적이다. 과목명은 잠금 해제 후의 도구 목록에서 구한다. */
+const labRows=Array.isArray(window.LAB_INDEX)?window.LAB_INDEX:[];
+const labBase='semester/practice/index.html';
+const labKinds=['도면·가공','철도차량','용접','금형','배관','전자','로봇'];
+const labHelp=['12과목 수업 보강','차량 위치와 관찰 기록','시편·재료·도면 판독','모델링과 조립 검토','도면과 구간 물량','입력·회로·검증','분류와 이력'];
+let pathMode='subjects',labPick=-1,certPick=-1;
+const certCards=[];
+const certPanel=byId('certList'),labPanel=byId('labTiles'),labArea=byId('labArea');
+byId('labCount').textContent=labRows.length?labRows.length+'건':'';
+const originalCat=t=>t.cat||'';
+for(const label of new Set(rows.map(o=>originalCat(o.t)))){
+  if(!/(기능사|산업기사|기술사|능력 \d급|^ITQ|안전관리자)/.test(label))continue;
+  const match=t=>originalCat(t)===label;
+  certCards.push({label,match,ids:[],desc:'기존 자격 수업'});
+}
+const noMatch=()=>false;
+for(const label of new Set(labRows.map(r=>r.cert).filter(Boolean))){
+  certCards.push({label,match:noMatch,ids:labRows.filter(r=>r.cert===label).map(r=>r.id),desc:'과정평가형 연계 실습'});
+}
+for(const [label,ids] of [['전산응용기계제도기능사',['D01','D02','D03','D04']],['기계설계산업기사',['D04','D05','D06']],['컴퓨터응용선반기능사',['D08','D09']],['컴퓨터응용밀링기능사',['D08','D09']]]){
+ const match=t=>label.includes('제도')?/CAD|모델링/.test(originalCat(t)):label.includes('기계설계')?/기계요소/.test(t.name):/컴퓨터응용가공|절삭가공/.test(t.name);
+ certCards.push({label,match,ids,desc:'도면·가공 기초 연습'});
+}
+for(const c of certCards){
+ if(c.label.startsWith('3D'))c.ids=['D10'];
+ if(c.label.includes('열처리'))c.ids=['D11'];
+ if(c.label.includes('금속재료'))c.ids=['D12'];
+ c.items=rows.filter(o=>c.match(o.t));
+ c.labs=labRows.filter(d=>c.ids.includes(d.id));
+}
+for(const [label,pattern,ids] of [
+  ['공유압기능사',/공유압/,[]],
+  ['가스텅스텐아크용접기능사',/용접기호/,['D07','K062','K063','K064','K065','K066','K067']],
+  ['컴퓨터응용가공산업기사',/컴퓨터응용가공|절삭가공/,['D08','D09']]
+]){
+ const match=t=>pattern.test(t.name);
+ if(!certCards.some(c=>c.label===label))certCards.push({label,match,ids,desc:'기초 · 관련 수업',items:rows.filter(o=>match(o.t)),labs:labRows.filter(d=>ids.includes(d.id))});
+}
+certCards.sort((a,b)=>a.label.localeCompare(b.label,'ko'));
+const bandOf=c=>/철도|컴퓨터활용|ITQ/.test(c.label)?2:/가공|선반|밀링|설계|제도|용접|열처리|금속|프린터/.test(c.label)?0:1;
+let currentBand=0;
+const certBand=byId('certBand');
+['도면·가공','설비·전기','철도·사무'].forEach((name,i)=>{
+ const b=document.createElement('button');b.type='button';b.textContent=name;
+ b.onclick=()=>{currentBand=i;certPick=-1;curDist='전체';onlyLessons.checked=false;goKind('home',true)};
+ certBand.append(b);
+});
+function routeTile(panel,label,desc,n,press){
+ const t=document.createElement('button');t.type='button';
+ t.innerHTML='<b>'+esc(label)+'<i>'+n+'</i></b><small>'+esc(desc)+'</small>';
+ t.onclick=press;panel.append(t);
+}
+certCards.forEach((c,i)=>routeTile(certPanel,c.label,[c.items.length?'수업 '+c.items.length:'',c.labs.length?'실습 '+c.labs.length:''].filter(Boolean).join(' · '),c.items.length+c.labs.length,()=>{certPick=i;applySearch();revealRoute()}));
+labKinds.forEach((s,i)=>routeTile(labPanel,s,labHelp[i],labRows.filter(d=>d.group===i).length,()=>{labPick=i;applySearch();revealRoute()}));
+function revealRoute(){
+ const r=labArea.hidden?byId('resultTitle'):labArea;
+ if(r.getBoundingClientRect().top>innerHeight*.78)r.scrollIntoView({block:'start'});
+}
+const lessonRef=(label,hash)=>'<a href="'+labBase+'#'+esc(hash)+'" target="_blank" rel="noopener">'+esc(label)+' ↗</a>';
+function renderLabs(list){
+ return '<div class="labRows">'+list.map(d=>'<div><span><small>'+esc(d.id)+' · '+esc(d.unit)+'</small><br><b>'+esc(d.title)+'</b></span><nav>'+lessonRef('학생 PC',d.id)+lessonRef('A4',d.id+'-print')+'<button data-addr="'+d.id+'">주소 복사</button></nav></div>').join('')+'</div>';
+}
+labArea.onclick=e=>{
+ const b=e.target.closest('[data-addr]');if(!b)return;
+ const u=new URL(labBase+'#'+b.dataset.addr,location.href).href;
+ copyText(u,()=>{b.textContent='복사 완료';setTimeout(()=>b.textContent='주소 복사',1400)});
+};
+const routeButtons=[...document.querySelectorAll('.paths [data-path]')];
+function switchPath(mode,idx=-1){
+ pathMode=mode;labPick=mode==='lab'?idx:-1;certPick=-1;
+ byId('extraPanel').hidden=true;byId('moreTools').setAttribute('aria-expanded','false');
+ goKind('home',true);
+}
+for(const b of routeButtons)b.onclick=()=>switchPath(b.dataset.path);
+function paintPath(q,k,tokens){
+ const searching=!!q;
+ const active=searching?'subjects':pathMode;
+ const focus=active!=='subjects';
+ const cert=active==='cert'?certCards[certPick]:null;
+ const labs=active==='lab';
+ grid.hidden=searching||focus;
+ certBand.hidden=certPanel.hidden=active!=='cert';
+ [...certBand.children].forEach((b,i)=>pressed(b,i===currentBand));
+ [...certPanel.children].forEach((b,i)=>b.hidden=bandOf(certCards[i])!==currentBand);labPanel.hidden=!labs;
+ routeButtons.forEach(b=>pressed(b,!searching&&active===b.dataset.path));
+ [...certPanel.children].forEach((b,i)=>pressed(b,i===certPick));
+ [...labPanel.children].forEach((b,i)=>pressed(b,i===labPick));
+ byId('resetFind').hidden=k==='home'&&!focus;
+ const toolRow=document.querySelector('.finder .shortcuts');
+ toolRow.hidden=labs||active==='cert'&&!cert?.items.length;
+ let html='',links=[],caption='';
+ if(searching){
+  const certHits=certCards.filter(c=>tokens.every(word=>simple(c.label).includes(word)));
+  links=labRows.filter(d=>tokens.every(word=>simple([d.id,d.title,d.cert,d.unit,labKinds[d.group]].join(' ')).includes(word))||certHits.some(c=>c.ids.includes(d.id)));
+  if(links.length)html='<details '+(links.length<=6?'open':'')+'><summary>전용 실습 '+links.length+'건 · 학생 PC와 A4</summary>'+renderLabs(links)+'</details>';
+ }else if(labs){
+  links=labRows.filter(d=>d.group===labPick);
+  html='<div class="bridge"><b>'+(labPick<0?'그림 관찰 → PC 기록 → 짝 확인 → 교대':esc(labKinds[labPick])+' · '+links.length+'건')+'</b>'+lessonRef('실습실 전체','home')+(labPick>=0?lessonRef('단원 형성평가','exam-'+labPick):lessonRef('수업 참고 자료','sources'))+'</div>'+renderLabs(links);
+  caption=labPick>=0?'각 실습의 학생 주소를 복사해 전달하세요.':'실습 분야를 골라 주세요';
+ }else if(active==='cert'){
+  links=cert?.labs||[];
+  html='<div class="bridge"><b>'+esc(cert?.label||'자격증을 선택하세요')+'</b><small>'+(cert?'기존 도구 '+cert.items.length+'개 · 연계 실습 '+links.length+'건':'카드 숫자는 관련 수업과 연습의 합계입니다.')+'</small>'+lessonRef('원문과 참고 자료','sources')+'</div>'+renderLabs(links);
+  caption=cert?.items.length?'관련 수업 도구':cert?'연계 실습 · 자격시험 전체 범위는 원문에서 확인하세요.':'선택한 자격증의 자료가 여기에 열립니다.';
+ }else if(k==='0'){
+  html='<div class="bridge"><b>도면·가공 수업 보강 12건</b><button class="btnToLab" type="button" id="toDraw">실습 목록</button>'+lessonRef('P3 받침판 실습','D04')+'</div>';
+ }
+ labArea.innerHTML=html;labArea.hidden=!html;
+ if(byId('toDraw'))byId('toDraw').onclick=()=>switchPath('lab',0);
+ return {cert,focus,caption,links};
+}
+
 function applySearch(){
   const q=qEl.value.trim(), tokens=q.split(/\s+/).map(simple).filter(Boolean);
   const filtered=curDist!=='전체'||onlyLessons.checked;
   const k=q?'search':(kind==='home'&&filtered?'all':kind);
-  const hit=o=>k==='all'||k==='search'||(k==='fav'?fav.has(o.id):k==='picked'?o.box.checked:k===o.kind);
-  const expand=k==='search'||k==='fav'||k==='picked';
-  const home=k==='home';
-  grid.hidden=!!q;
+  const route=paintPath(q,k,tokens);
+  const certHits=q?certCards.filter(c=>tokens.every(x=>simple(c.label).includes(x))):[];
+  const hit=o=>route.focus?!!route.cert?.match(o.t):k==='all'||k==='search'||(k==='fav'?fav.has(o.id):k==='picked'?o.box.checked:k===o.kind);
+  const expand=route.focus||k==='search'||k==='fav'||k==='picked';
+  const home=k==='home'&&!route.cert?.items.length;
   qClr.style.display=q?'block':'none';
   menus.forEach(btn=>pressed(btn,btn.dataset.kind===k));
   let total=0;
   const dist={공개:0,수업:0,개인:0};
   rows.forEach(o=>{
-    const show=hit(o)&&(!onlyLessons.checked||o.lesson)&&(curDist==='전체'||o.t.dist===curDist)&&tokens.every(word=>o.text.includes(word));
+    const show=hit(o)&&(!onlyLessons.checked||o.lesson)&&(curDist==='전체'||o.t.dist===curDist)&&(tokens.every(word=>o.text.includes(word))||certHits.some(c=>c.match(o.t)));
     o.item.style.display=show?'':'none';
     if(show){total++;if(o.t.dist in dist)dist[o.t.dist]++;}
   });
@@ -832,16 +979,18 @@ function applySearch(){
     if(a.open&&visible.length===1)visible[0].open=true;
   });
   listEl.hidden=home;
-  noHit.style.display=total||home?'none':'block';
+  noHit.style.display=total||home||route.links.length?'none':'block';
   noHit.textContent=filtered?'조건에 맞는 도구가 없습니다. 처음으로 돌아가 필터를 지워 보세요.':k==='fav'?'자주 쓰는 도구에서 ☆ 즐겨찾기를 누르면 여기에 모입니다.':k==='picked'?'공유할 도구의 체크 상자를 눌러 담아 주세요.':'검색 결과가 없습니다. 과목이나 도구 이름의 일부로 찾아 보세요.';
   byId('resultTitle').textContent=home?'분야를 고르거나 전체에서 검색하세요':(q?'전체 검색':groupName(k))+' · '+total+'개'+(curDist!=='전체'?' · '+curDist:'')+(onlyLessons.checked?' · 수업 자료':'');
   byId('dinfo').textContent=home?'':('공개 '+dist.공개+' · 수업 '+dist.수업+' · 개인 '+dist.개인);
   byId('selAll').textContent='목록 '+total+'개 담기';
-  byId('resetFind').hidden=home;
+  if(route.caption)byId('resultTitle').textContent=route.caption+(route.cert?.items.length?' · '+total+'개':'');
+  if(q&&route.links.length)byId('resultTitle').textContent='기존 도구 '+total+'개 · 전용 실습 '+route.links.length+'건';
   for(const id of ['selAll','selNone','selRc','selCm','expAll','colAll'])byId(id).disabled=!total;
   refreshCounts();
 }
-function goKind(next){
+function goKind(next,stay=false){
+  if(!stay){pathMode='subjects';labPick=-1;certPick=-1;}
   qEl.value='';kind=next;
   if(['home','fav','picked'].includes(next)){curDist='전체';onlyLessons.checked=false;}
   byId('dfilter').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.d===curDist));
