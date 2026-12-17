@@ -209,6 +209,12 @@
   @media(max-width:450px){.finder .search input#q::placeholder{font-size:13px}}
   .finder .search{margin:0 0 15px}
   .tilesHub{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+  @media(min-width:900px){#tilesHub{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  #tilesHub button{align-content:start;min-width:0;overflow-wrap:anywhere}
+  #tilesHub b{flex-wrap:wrap;line-height:1.45;word-break:keep-all}
+  #tilesHub small{white-space:normal;overflow-wrap:anywhere}
+  #certBand{flex-wrap:wrap}
+  #certBand button{height:auto;min-height:42px;white-space:normal;line-height:1.4;word-break:keep-all}
   .tilesHub button{text-align:left;padding:14px 15px;display:grid;gap:6px;background:#212d43;color:#f5f8ff;border:1px solid #344361;border-radius:12px;cursor:pointer;font:inherit;min-width:0}
   .tilesHub b{display:flex;justify-content:space-between;align-items:center;gap:4px;letter-spacing:-.3px;font-size:16px}
   .tilesHub i{font-size:12px;font-variant-numeric:tabular-nums;font-style:normal;color:var(--hue);border-radius:8px;background:#121e32;padding:3px 8px}
@@ -303,7 +309,7 @@
       <button data-kind="fav" title="이 브라우저에서 저장한 도구">★ 즐겨찾기 <span id="favN">0</span></button>
       <button data-kind="picked">담은 도구 <span id="pickN">0</span></button>
       <button data-kind="all">전체 분야</button>
-      <button data-kind="extra">기타 · 관리</button>
+
       <label class="only-lessons"><input type="checkbox" id="onlyLessons">수업 자료만</label>
       <button id="moreTools" aria-expanded="false" aria-controls="extraPanel">필터 · 일괄 선택</button>
     </div>
@@ -797,23 +803,28 @@ const byId=id=>document.getElementById(id);
 const qEl=byId('q'), qClr=byId('qclr'), noHit=byId('nohit'), onlyLessons=byId('onlyLessons');
 const hubGroups=[
   ['도면 · 가공','설계, 제작, 재료, 3D','#8ecbff'],
-  ['자동화 · 전기','제어, 스마트공장, 회로','#89e0ca'],
-  ['설비 · 운송','공조, 가스, 항공, 철도','#ffcb8b'],
+  ['자동화 · 반도체','스마트공장, 반도체 필기·실기, 공유압','#89e0ca'],
+  ['설비 · 운송','공조, 가스, 드론, 항공, 철도','#ffcb8b'],
   ['정보 · 기초','컴퓨터, 기초 학습, 공업 일반','#c3b5ff'],
-  ['진로 · 취업','직업생활, AI, 취업 준비','#ffaab9'],
-  ['교사 · 학급','수업 지원, 행정, 학급 운영','#87dce9']
+  ['진로 · 취업','직업생활, AI, NCS, 면접','#ffaab9'],
+  ['교사 · 학급','학급, 상담, 시간표, 행정','#87dce9'],
+  ['전기 · 전자','전기, 전자회로, 디지털 논리, 신재생','#f4d07d'],
+  ['기타 · 관리','허브, 관리 도구, 기타 자료','#becbe4']
 ];
 const menus=[...document.querySelectorAll('.shortcuts [data-kind]')];
 const pressed=(el,v)=>el.setAttribute('aria-pressed',String(v));
 function hubKind(t){
   const cat=t.cat||'기타', a=CAT_AREA[cat]||'';
+  if(/시간표.*결보강|마이스터고 신청서|화면 캡처/.test(t.name))return '5';
+  if(/반도체설비보전|자동화설비|스마트공장|공유압|시퀀스 제어/.test(cat))return '1';
+  if(/전기기능사|전자 회로|디지털 논리 회로|전자 기계|신재생에너지/.test(cat))return '6';
   if(a.includes('📐')||a.includes('🔩'))return '0';
   if(a.includes('⚙')){
     if(/공조|가스|냉동/.test(cat))return '2';
     if(/가공|용접|기계요소|프린터|조립/.test(cat))return '0';
     return '1';
   }
-  if(a.includes('⚡'))return '1';
+  if(a.includes('⚡'))return '6';
   if(/🚁|🚄/.test(a))return '2';
   if(/💻|📚|🏭/.test(a))return '3';
   if(/🧭|🌏/.test(a))return '4';
@@ -845,7 +856,9 @@ const rows=boxes.map(box=>{
   return {t,box,item,kind,id:favId(t),star,text:simple(text),lesson:!!item.querySelector('.card-lessons,.go-course')};
 });
 const grid=byId('tilesHub');
-hubGroups.forEach(([title,desc,hue],i)=>{
+// 분야를 모두 한 번씩 보여 주고, 기존 기타·관리 필터 키를 유지한다.
+[0,1,6,2,3,4,5,7].forEach(slot=>{
+  const [title,desc,hue]=hubGroups[slot],i=slot===7?'extra':String(slot);
   const n=rows.filter(o=>o.kind===String(i)).length;
   if(!n)return;
   const btn=document.createElement('button');
@@ -907,7 +920,7 @@ certCards.sort((a,b)=>a.label.localeCompare(b.label,'ko'));
 const bandOf=c=>/철도|컴퓨터활용|ITQ/.test(c.label)?2:/가공|선반|밀링|설계|제도|용접|열처리|금속|프린터/.test(c.label)?0:1;
 let currentBand=0;
 const certBand=byId('certBand');
-['도면·가공','설비·전기','철도·사무'].forEach((name,i)=>{
+['도면·가공','설비·전기·반도체','철도·사무'].forEach((name,i)=>{
  const b=document.createElement('button');b.type='button';b.textContent=name;
  b.onclick=()=>{currentBand=i;certPick=-1;curDist='전체';onlyLessons.checked=false;goKind('home',true)};
  certBand.append(b);
@@ -997,7 +1010,9 @@ function applySearch(){
   for(const det of sections){
     const visible=[...det.querySelectorAll('.item')].some(it=>it.style.display!=='none');
     det.style.display=visible?'':'none';
-    det.open=visible&&(expand||k!=='all'&&det.classList.contains('solo'));
+    const shortGroup=(k==='6'||k==='extra');
+    const primary=k==='1'&&det.classList.contains('shcat')&&det.querySelector(':scope > summary')?.textContent.includes('반도체');
+    det.open=visible&&(expand||shortGroup||primary||k!=='all'&&det.classList.contains('solo'));
   }
   listEl.querySelectorAll('details.area:not(.solo)').forEach(a=>{
     const visible=[...a.querySelectorAll('details.shcat')].filter(d=>d.style.display!=='none');
@@ -1035,7 +1050,13 @@ function goKind(next,stay=false){
   byId('dfilter').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.d===curDist));
   applySearch();
 }
-menus.forEach(btn=>btn.onclick=()=>goKind(btn.dataset.kind));
+menus.forEach(btn=>btn.onclick=()=>{
+  goKind(btn.dataset.kind);
+  if(grid.contains(btn)&&matchMedia('(max-width:760px)').matches){
+    const result=byId('resultTitle').parentElement;
+    result.scrollIntoView({block:'start'});
+  }
+});
 byId('resetFind').onclick=()=>{goKind('home');qEl.focus();};
 byId('moreTools').onclick=()=>{
   const panel=byId('extraPanel');panel.hidden=!panel.hidden;
