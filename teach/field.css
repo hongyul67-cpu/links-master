@@ -1,0 +1,73 @@
+* {box-sizing:border-box}
+body {margin:0;background:#f3f6f8;color:#172f44;font:15px/1.55 "Pretendard","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.025em}
+body:has(dialog[open]) {overflow:hidden}
+[hidden] {display:none!important}
+button,input,a {font:inherit;letter-spacing:inherit}
+a,button {color:inherit;text-decoration:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:10px;font-weight:650;line-height:1.38;padding:9px 12px}
+button {background:none;border:none}
+svg {flex:none;vertical-align:middle}
+a:hover,button:hover {background:#ebf2f5;color:#075964}
+:focus-visible {outline:3px solid #db8817;outline-offset:2px}
+header {background:white;border-bottom:1px solid #dfe6ec}
+.wrap {width:min(1020px,94%);margin:auto}
+.top,.head {display:flex;align-items:center;justify-content:space-between;gap:16px}
+.top {padding:18px 0}
+.brand {display:flex;align-items:center;gap:12px;font-size:21px;font-weight:800;letter-spacing:-.05em}
+.logo {background:#11665e;display:grid;place-items:center;border-radius:13px;width:42px;height:42px;color:white}
+.search {padding:0 14px;background:#f3f6f8;border:1px solid #dbe4e7;border-radius:13px;width:min(350px,42%);display:flex;align-items:center;gap:10px;color:#637482}
+input {background:transparent;min-width:0;width:100%;border:0;min-height:44px;color:#172f44;font-size:16px}
+input::placeholder {color:#667785}
+main {padding:32px 0}
+h1,h2,h3,p {margin:0}
+h1 {font-size:29px;letter-spacing:-.055em;line-height:1.28}
+h1 small {font-size:15px;font-weight:500;color:#546d7e;white-space:nowrap;letter-spacing:-.02em}
+h2 {font-size:21px;line-height:1.36;letter-spacing:-.05em}
+h3 {font-size:15px;margin:24px 0 8px;color:#0d6c62}
+p,footer {font-size:14px;color:#516676}
+.intro {margin:7px 0 22px}
+.line {border:1px solid #cfdae1;background:#fff;font-size:14px}
+.grid {display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
+article {display:flex;flex-direction:column;min-width:0;background:white;border-radius:18px;padding:22px;border:1px solid #dce5e9;box-shadow:0 2px 5px #29374404}
+.cardtop {display:flex;gap:6px;justify-content:space-between;align-items:flex-start;margin-bottom:18px}
+.eyebrow {color:#16776c;font-size:13px;font-weight:650;margin-bottom:5px}
+.cardtop button {color:#526979;font-size:13px;padding:6px;flex:none;gap:2px}
+.major {display:grid;grid-template-columns:1.55fr 1fr;gap:8px}
+.main {background:#153c50;color:white}
+.main:hover {background:#0d5561;color:white}
+.case {margin-top:16px;border-top:1px solid #e7edef;padding-top:14px;display:flex;flex-direction:column;flex:1}
+.case strong {font-weight:650;font-size:15px;margin:3px 0 14px}
+.case span {font-size:13px;color:#577083}
+.tri {margin-top:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.tri a {font-size:14px;padding:8px 5px;gap:5px;color:#0e5f55;background:#eaf5f2}
+.tri a:hover {background:#d2ece5}
+.tri a:first-child {background:#eef3f7;color:#294e67}
+.tri a:first-child:hover {background:#dfe9f0}
+footer {margin:24px 0 15px;font-size:13px}
+#empty {padding:28px;background:white;border-radius:14px}
+dialog {background:white;color:inherit;width:min(595px,94vw);max-height:88vh;max-height:88dvh;border:none;border-radius:20px;padding:0;box-shadow:0 32px 90px #091e3b3b;overscroll-behavior:contain}
+dialog::backdrop {background:#071d2c70}
+dialog .head {position:sticky;top:0;background:white;padding:16px 22px;border-bottom:1px solid #dde6eb;z-index:3}
+dialog .body {padding:20px 24px}
+dialog a {justify-content:flex-start;border-bottom:1px solid #e5ecf0;border-radius:0;padding:12px 5px;font-weight:550}
+dialog a svg {margin-left:auto}
+dialog .soft {background:#ecf5f4;padding:15px;border-radius:12px;color:#144e4c;font-weight:600}
+details {margin:18px 0;border-top:1px solid #dae4e9;padding-top:13px;color:#4e6272}
+summary {cursor:pointer;padding:8px 0}
+@media(max-width:740px){
+  .wrap {width:92%}
+  .top {flex-direction:column;align-items:stretch;gap:13px;padding:14px 0}
+  .brand {font-size:19px}
+  .logo {width:36px;height:36px}
+  .search {width:100%}
+  .grid {grid-template-columns:1fr}
+  main {padding:20px 0}
+  h1 {font-size:23px}
+  h2 {font-size:20px}
+  .intro {font-size:13px;margin-bottom:15px}
+  article {padding:17px}
+  .tri a {font-size:13px}
+  .major a {font-size:14px;gap:6px;padding:8px}
+  .cardtop button {padding:5px}
+  dialog .body {padding:15px}
+}
+@media(max-width:371px){.major a svg,.tri a svg{display:none}article{padding:14px}}

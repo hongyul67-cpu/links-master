@@ -293,12 +293,15 @@
   #gameShelf[hidden]{display:none!important}
 
 </style>
+<link rel="stylesheet" href="teach/share.css?v=1218a">
 </head>
 <body>
 <div class="wrap">
   <div class="hubTop">
     <h1>링크 허브 <small id="hubCount"></small></h1>
-    <nav aria-label="수업 길잡이"><a href="semester/course-order.html" target="_blank" rel="noopener">과목별 수업 순서 ↗</a></nav>
+    <nav aria-label="수업 길잡이"><a href="semester/course-order.html" target="_blank" rel="noopener">과목별 수업 순서 ↗</a>
+<button id="teacherShareBtn" type="button" hidden aria-haspopup="dialog" aria-controls="teacherShare"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></svg>교사에게 공유</button>
+  </nav>
   </div>
   <div class="panel finder">
     <div class="search">
@@ -478,6 +481,32 @@
   </div>
 </div>
 
+<dialog id="teacherShare" aria-labelledby="tsTitle" aria-describedby="tsHelp">
+  <div class="ts-head">
+    <div><h2 id="tsTitle">교사에게 공유</h2>
+      <p id="tsHelp">분야별 수업 자료실 주소를 공유합니다. 잠긴 자료는 기존 수업 코드가 필요합니다.</p>
+    </div>
+    <button type="button" id="tsClose" aria-label="공유 창 닫기" autofocus>✕</button>
+  </div>
+  <div class="ts-layout">
+    <div class="ts-fields">
+      <h3>수업 분야</h3>
+      <button type="button" id="tsPicker" aria-controls="tsFields" aria-expanded="false"></button>
+      <div id="tsFields" role="group" aria-label="공유할 분야"></div>
+    </div>
+    <div class="ts-result">
+      <h3 id="tsField"></h3><p id="tsSubjects"></p>
+      <div class="ts-code"><img id="tsQR" alt="" hidden><p id="tsNoQR" hidden>QR코드를 만들지 못했습니다. 아래 링크를 이용하세요.</p></div>
+      <label class="ts-url"><span>공유 주소</span><textarea readonly id="tsLink" rows="2" spellcheck="false"></textarea></label>
+      <div class="ts-actions">
+        <button type="button" id="tsCopy">링크 복사</button>
+        <button type="button" id="tsSave">QR 저장</button>
+        <button type="button" id="tsNative" hidden>공유</button>
+      </div>
+      <div class="ts-bottom"><span role="status" id="tsStatus"></span><a id="tsOpen" target="_blank" rel="noopener noreferrer">자료실 열기 ↗</a></div>
+    </div>
+  </div>
+</dialog>
 <script src="semester/practice/catalog.js"></script>
 <script src="lock.js?v=060fe8af"></script>
 <!-- 남이 만든 라이브러리는 vendor/ 에 직접 담아 두고 여기서만 부릅니다.
@@ -487,6 +516,7 @@
 <script src="vendor/lz-string-1.5.0.min.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="../links/subject-games.js?v=1217g1"></script>
+<script src="teach/share.js?v=1218a"></script>
 <script src="game-art.js?v=1217c"></script>
 <script src="game-shelf.js?v=1217a"></script>
 <script type="text/plain" id="hubsrc">
@@ -1747,6 +1777,7 @@ if (typeof HubLock === "undefined") {
   var el = document.createElement("script");
   el.textContent = document.getElementById("hubsrc").textContent;
   document.body.appendChild(el);
+  document.getElementById("teacherShareBtn").hidden = HubLock.role() !== "teacher";
   wkFill();                       // 아래쪽 주간 코드 카드 채우기
   verFill();                      // 버전·점검 정보 채우기
 });
