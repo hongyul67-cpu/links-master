@@ -293,7 +293,7 @@
   #gameShelf[hidden]{display:none!important}
 
 </style>
-<link rel="stylesheet" href="teach/share.css?v=1218b">
+<link rel="stylesheet" href="teach/share.css?v=1218c">
 </head>
 <body>
 <div class="wrap">
@@ -491,7 +491,9 @@
   <div class="ts-modes" role="group" aria-label="공유 방식">
     <button id="tsByField" type="button" aria-pressed="true">분야별 공유</button>
     <button id="tsByCourse" type="button" aria-pressed="false">과목 선택<span id="tsBadge" hidden></span></button>
+    <button id="tsByItem" type="button" aria-pressed="false">자료 선택</button>
   </div>
+  <section id="itPicker" hidden aria-label="단원과 자료 선택"></section>
   <section id="tsChooser" hidden aria-label="공유할 과목 선택">
     <div class="ts-searchline">
       <input id="tsQuery" type="search" aria-label="분야 또는 과목 찾기" placeholder="분야 또는 과목 찾기" autocomplete="off">
@@ -536,7 +538,8 @@
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="../links/subject-games.js?v=1217g1"></script>
 <script src="teach/courses.js?v=1218b"></script>
-<script src="teach/share.js?v=1218b"></script>
+<script src="teach/materials.js?v=1218c"></script>
+<script src="teach/share.js?v=1218c"></script>
 <script src="game-art.js?v=1217c"></script>
 <script src="game-shelf.js?v=1217a"></script>
 <script type="text/plain" id="hubsrc">

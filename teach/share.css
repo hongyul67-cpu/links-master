@@ -140,3 +140,46 @@ body:has(#teacherShare[open]) {overflow:hidden}
   #teacherShare .ts-modes button {gap:4px}
   #teacherShare #tsOnly[aria-pressed=true]::before {content:none}
 }
+
+/* 교사 공유 · 과목 안에서 자료 고르기 */
+#teacherShare #itPicker{padding:0 22px 16px;color:#d8e5f6;line-height:1.45}
+#teacherShare .it-filters,#teacherShare .it-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#itPicker select,#itQuery{display:block;width:100%;min-width:0;color-scheme:dark;min-height:44px;font:inherit;font-size:16px;letter-spacing:-.03em;color:#f6f9ff;background:#101a2a;border-radius:10px;border:1px solid #435570;padding:8px 10px;text-overflow:ellipsis}
+#itQuery::placeholder{font-size:14px;color:#a7b9d0}
+#teacherShare .it-tabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:9px 0}
+#teacherShare .it-tabs button{background:transparent;border:1px solid #344761;color:#c7d6ed;padding:7px 1px;min-height:40px}
+#teacherShare .it-tabs button[aria-pressed=true]{background:#25436e;color:#e2efff;border-color:#759cdb}
+#teacherShare #itPicker button:disabled{opacity:.47;cursor:default}
+#teacherShare .it-tip{font-size:13px;color:#b8cce3;margin:8px 0}
+#itList{display:grid;grid-auto-rows:max-content;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:6px;height:clamp(170px,calc(88dvh - 375px),382px);overflow-y:auto;overscroll-behavior:contain;scrollbar-color:#586883 transparent;scrollbar-width:thin;margin:6px -4px;padding:3px 4px 8px}
+#itPicker:has(#itTotal[aria-pressed=true]) #itList{height:clamp(190px,calc(88dvh - 245px),468px)}
+#itList label:has(:disabled){opacity:.7;cursor:default}
+#itList span{min-width:0}
+#itList small,#itList strong{display:block}
+#itList small{font-size:12px;color:#acc1db;margin-bottom:3px}
+#itList strong{font-size:14px;font-weight:600}
+#itList .it-empty{grid-column:1/-1;padding:25px 8px;text-align:center}
+#teacherShare #itTotal{font-variant-numeric:tabular-nums;padding:7px 10px;color:#bdf2e6}
+#teacherShare #itClear{border:none;background:none;padding:6px;color:#c7d3e4;text-decoration:underline;text-underline-offset:3px}
+#teacherShare #itMake{background:#80e3cb;color:#092f2e;border-color:#80e3cb;padding:10px 22px;min-height:45px}
+#teacherShare #tsLink{overflow-y:auto;overflow-wrap:anywhere;word-break:break-all}
+@media(max-width:620px){
+  #teacherShare #itPicker{padding:0 12px 10px}
+  #teacherShare #itPicker button{font-size:13px;padding:7px 4px;min-height:42px}
+  #teacherShare .it-tip{font-size:12px;line-height:1.5}
+  #itList{grid-template-columns:1fr;height:clamp(150px,calc(86dvh - 362px),386px)}
+  #teacherShare #itMake,#teacherShare #itTotal{padding:8px}
+  #itList strong{font-size:13px}
+  #teacherShare .it-tabs{gap:4px}
+  #teacherShare .ts-modes button{padding-inline:2px;gap:3px}
+}
+@media(max-width:450px){
+  #teacherShare #tsBadge{display:none}
+  #teacherShare .it-filters{grid-template-columns:1fr;gap:6px}
+  #itList{height:clamp(148px,calc(89dvh - 430px),390px)}
+  #teacherShare #itPicker .ts-footer{padding-top:7px}
+}
+@media(max-width:360px){
+  #teacherShare .ts-modes button,#teacherShare #itPicker button{font-size:12px}
+  #teacherShare #itMake,#teacherShare #itTotal{padding:7px 4px}
+}

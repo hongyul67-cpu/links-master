@@ -4,7 +4,7 @@
   const fields = window.TeacherSubjects.map(f=>({...f,subjects:f.courses.map(c=>c.name)}));
   const $ = id => document.getElementById(id);
   const dialog = $('teacherShare'), picker = $('tsPicker'), out = $('tsLink');
-  let chosen, image;
+  let chosen, image, materialSet;
   const status = text => { $('tsStatus').textContent = text; };
 
   function showQR(url) {
@@ -27,15 +27,15 @@
   }
   function select(field) {
     chosen = field;
-    if (!field.key) currentField = field;
-    const url = 'https://hongyul67-cpu.github.io/links-master/teach/' + (field.key?'pick/?v1='+field.subjects.length+'-'+field.key:field.slug+'/');
+    if (!field.key && !field.materials) currentField = field;
+    const url = 'https://hongyul67-cpu.github.io/links-master/teach/' + (field.materials?'items/?v1='+field.materials:field.key?'pick/?v1='+field.subjects.length+'-'+field.key:field.slug+'/');
     status('');
     picker.setAttribute('aria-expanded','false');
     picker.textContent = '분야 선택 · ' + field.name;
     $('tsFields').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.slug === field.slug)));
-    $('tsField').textContent = field.name + ' · ' + field.subjects.length + '과목';
+    $('tsField').textContent = field.materials ? field.name : field.name + ' · ' + field.subjects.length + '과목';
     $('tsSubjects').textContent = field.subjects.join(' · ');
-    out.rows = field.key && url.length>76 ? 3 : 2;
+    out.rows = field.materials ? (url.length>120 ? 4 : 3) : field.key && url.length>76 ? 3 : 2;
     out.value = url;
     $('tsOpen').href = url;
     const img = $('tsQR');
@@ -121,9 +121,13 @@
     mode = next;
     const choosing = mode==='choose', field = mode==='field';
     $('tsByField').setAttribute('aria-pressed',String(field));
-    $('tsByCourse').setAttribute('aria-pressed',String(!field));
+    const materials = mode==='items' || mode==='itemResult';
+    $('tsByCourse').setAttribute('aria-pressed',String(!field&&!materials));
+    $('tsByItem').setAttribute('aria-pressed',String(materials));
+    $('itPicker').hidden = mode!=='items';
+    $('tsEdit').textContent = materials ? '자료 다시 선택' : '과목 다시 선택';
     $('tsChooser').hidden = !choosing;
-    $('tsLayout').hidden = choosing;
+    $('tsLayout').hidden = choosing || mode==='items';
     $('tsLayout').classList.toggle('ts-custom',!field);
     $('tsEdit').hidden = field;
     $('tsHelp').textContent = field
@@ -131,6 +135,18 @@
       : choosing ? '다른 분야에서도 과목을 더 고를 수 있습니다. 선택한 과목을 하나의 링크로 보냅니다.'
         : '아래 과목만 담은 수업 자료실입니다. 잠긴 자료는 기존 수업 코드가 필요합니다.';
     if (field) select(currentField);
+    if (mode==='items') {
+      $('tsHelp').textContent='과목을 바꿔 가며 여러 자료를 한 링크에 담을 수 있습니다.';
+      window.LessonItems.choose(result=>{
+        materialSet=result;
+        panel('itemResult');
+        $('tsEdit').focus({preventScroll:true});
+      });
+    }
+    if (mode==='itemResult') {
+      $('tsHelp').textContent='선택한 자료만 목록에 표시됩니다. 잠긴 자료는 기존 수업 코드가 필요합니다.';
+      select(materialSet);
+    }
     if (choosing) {
       $('tsQuery').value = '';
       only = false;
@@ -153,7 +169,12 @@
     panel('result');
     $('tsEdit').focus({preventScroll:true});
   };
-  $('tsEdit').onclick = () => { panel('choose'); $('tsByCourse').focus({preventScroll:true}); };
+  $('tsByItem').onclick = () => panel('items');
+  $('tsEdit').onclick = () => {
+    const items=mode==='itemResult';
+    panel(items?'items':'choose');
+    $(items?'tsByItem':'tsByCourse').focus({preventScroll:true});
+  };
   fields.forEach(field => {
     const b = document.createElement('button');
     b.type = 'button';
@@ -197,7 +218,7 @@
     if (!image) return;
     const a = document.createElement('a');
     a.href = image;
-    a.download = chosen.name + (chosen.key ? '-'+chosen.subjects.length+'과목-'+chosen.key : '') + '-교사용-QR.png';
+    a.download = chosen.name + (chosen.materials ? "-"+chosen.materials.slice(-4) : "") + (chosen.key ? '-'+chosen.subjects.length+'과목-'+chosen.key : '') + '-교사용-QR.png';
     document.body.appendChild(a);
     a.click();
     a.remove();

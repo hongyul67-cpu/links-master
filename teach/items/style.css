@@ -1,0 +1,28 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6fa;color:#152941;font:16px/1.55 "Pretendard","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.02em}
+main{width:min(960px,92%);margin:36px auto}
+header{background:#132c3f;color:#f7fbff;padding:26px 30px;border-radius:20px;border-bottom:4px solid #64d6bf}
+.brand{font-size:14px;font-weight:700;display:flex;align-items:center;gap:9px;color:#8ee6d4}
+.brand span{font-size:20px}
+h1,h2,h3,p{margin:0;line-height:1.4}
+h1{font-size:clamp(23px,4vw,32px);margin:8px 0;letter-spacing:-.05em}
+p{color:#d3e5f6;font-size:15px}
+h2{font-size:20px;margin:26px 0 12px}
+.cards{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+article{min-width:0;padding:20px;background:white;border:1px solid #dbe3ed;border-radius:16px;box-shadow:0 3px 8px #183c5506}
+article:only-child,article:has(details[open]){grid-column:1/-1}
+.meta{display:flex;gap:8px;font-size:13px;align-items:baseline;color:#526783}
+.type{border-radius:6px;padding:3px 8px;font-weight:700;flex:none;background:#dcf4ec;color:#126357}
+.t1{color:#26569b;background:#e4efff}.t2{background:#fff0d6;color:#874700}.t3{background:#efeaff;color:#6046ae}
+h3{font-size:18px;margin:12px 0 16px}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+a,summary,button{color:#10585a;background:#e4f4f2;border:1px solid #c2e2df;border-radius:10px;cursor:pointer;min-height:44px;padding:10px 14px;line-height:1.5;font:inherit;font-size:14px;font-weight:700;text-decoration:none}
+a:first-child{background:#106862;color:white;border-color:#106862}
+a:hover,summary:hover,button:hover{filter:brightness(.93)}
+ol{padding-left:24px;margin-bottom:0}
+li{padding:12px 0;border-bottom:1px solid #e5eaf0;font-size:15px}
+li:last-child{border-bottom:none}li .actions{margin-top:9px}
+footer{font-size:14px;margin:20px 4px;color:#4f647d}
+button{margin-top:16px}
+@media(max-width:660px){main{margin:16px auto}.cards{grid-template-columns:1fr}header{padding:20px}article{padding:16px}h3{font-size:17px}a{padding:10px}}
+@media print{body,header{background:white;color:black}.cards{display:block}article{break-inside:avoid}main{margin:0}}
