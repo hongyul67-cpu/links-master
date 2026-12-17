@@ -76,3 +76,67 @@ body:has(#teacherShare[open]) {overflow:hidden}
   .hubTop nav[aria-label="수업 길잡이"]:has(#teacherShareBtn[hidden]) {display:flex;width:auto}
 }
 @media(max-width:350px){#teacherShare .ts-actions button {font-size:13px;padding:8px 2px}#teacherShareBtn svg{display:none}}
+
+/* 교사 공유 방식 및 과목 선택 */
+#teacherShare .ts-head {padding:16px 22px 10px;border:none}
+#teacherShare .ts-modes {display:flex;gap:5px;margin:4px 22px 14px;padding:4px;border:1px solid #2e3c54;background:#0e1623;border-radius:13px}
+#teacherShare .ts-modes button {flex:1;min-width:0;min-height:40px;padding:8px 5px;border:1px solid transparent;background:none;color:#b0bfd8}
+#teacherShare .ts-modes button[aria-pressed=true] {color:#b4f5e7;background:#1e403f;border-color:#39746b}
+#teacherShare #tsBadge {background:#91e5cf;color:#0d2c2b;min-width:21px;padding:2px 6px;border-radius:10px;font-size:12px}
+#teacherShare .ts-layout {border-top:1px solid #303d54}
+#teacherShare .ts-layout.ts-custom {display:block}
+#teacherShare .ts-custom .ts-fields {display:none}
+#teacherShare .ts-custom .ts-result {max-width:520px;margin:auto;padding-top:14px}
+#teacherShare .ts-custom #tsSubjects {max-height:80px;overflow-y:auto;margin:4px auto;scrollbar-width:thin}
+#teacherShare #tsEdit {min-height:38px;padding:6px 12px;margin:3px auto 12px;background:#203447;color:#c0dcff}
+#teacherShare #tsChooser {padding:0 22px 14px}
+#teacherShare .ts-searchline,#teacherShare .ts-footer,#teacherShare .ts-group-head,#teacherShare .ts-footer>div {display:flex;align-items:center;justify-content:space-between;gap:10px}
+#teacherShare #tsQuery {flex:1;min-width:0;min-height:44px;padding:9px 12px;font:inherit;font-size:16px;color:#fff;background:#0f1826;border:1px solid #445674;border-radius:10px;color-scheme:dark}
+#teacherShare #tsQuery::placeholder {font-size:14px;color:#acbed4}
+#teacherShare #tsOnly {padding:8px 12px;flex:none;font-size:13px}
+#teacherShare #tsOnly[aria-pressed=true] {color:#9df4df;background:#19443f;border-color:#60c9ae}
+#teacherShare #tsOnly[aria-pressed=true]::before {content:"✓"}
+#tsList {height:clamp(205px,46vh,420px);height:clamp(176px,46dvh,420px);overflow-y:auto;overscroll-behavior:contain;scrollbar-color:#566984 transparent;scrollbar-width:thin;margin:10px -5px 4px;padding:0 5px 14px}
+#tsEmpty {font-size:14px;color:#b6cbe1;padding:38px 0;text-align:center}
+#teacherShare .ts-group-head {padding:5px 2px}
+#teacherShare .ts-group-head h3 {font-size:14px;color:#c3d8ef}
+#teacherShare .ts-group-head button,#teacherShare #tsClear {border:0;background:none;font-size:13px;color:#9ee8db;padding:5px;min-height:38px}
+.ts-options {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#teacherShare .ts-option {display:flex;align-items:center;gap:10px;min-height:45px;padding:9px 12px;border:1px solid #33435d;border-radius:9px;background:#202b3e;color:#e5edf8;cursor:pointer;font-size:14px;line-height:1.45}
+#teacherShare .ts-option:hover {border-color:#b1c9ed}
+#teacherShare .ts-option:has(:checked) {color:#c4ffef;background:#183d3d;border-color:#51aa9b}
+#teacherShare .ts-option input {appearance:auto;accent-color:#82ebcd;width:18px;height:18px;flex:none;margin:0;cursor:pointer;color-scheme:dark}
+#teacherShare .ts-footer {border-top:1px solid #37485f;padding-top:12px}
+#teacherShare #tsTotal {font-weight:700;font-variant-numeric:tabular-nums;color:#adeddc;font-size:15px}
+#teacherShare #tsClear {color:#d2dded;text-decoration:underline;text-underline-offset:3px}
+#teacherShare #tsCreate {color:#092f2e;background:#80e3cb;border-color:#80e3cb;min-height:46px;padding:9px 24px}
+#teacherShare #tsChooser button:disabled {opacity:.48;cursor:default}
+#teacherShare #tsLink {height:auto;line-height:1.4;overflow:hidden}
+@media(max-width:680px){
+  #teacherShare .ts-head {padding:13px 14px 7px}
+  #teacherShare .ts-modes {margin:4px 12px 10px}
+  #teacherShare .ts-modes button {font-size:13px}
+  #teacherShare .ts-modes button,#teacherShare .ts-option {min-height:44px}
+  #teacherShare #tsChooser {padding:0 12px 12px}
+  #teacherShare .ts-searchline,#teacherShare .ts-footer,#teacherShare .ts-footer>div {gap:6px}
+  #teacherShare #tsQuery {padding:8px;max-width:100%}
+  #teacherShare #tsOnly {padding:8px;font-size:12px}
+  #teacherShare #tsCreate {font-size:13px;padding:9px 12px}
+  #teacherShare #tsTotal {font-size:13px}
+  #teacherShare #tsClear {font-size:12px}
+  #teacherShare .ts-option {font-size:13px;gap:7px;padding:9px}
+  #teacherShare .ts-result {padding-top:9px}
+  #teacherShare .ts-custom #tsSubjects {max-height:60px}
+}
+@media(max-width:500px){
+  .ts-options {grid-template-columns:1fr}
+  #tsList {height:clamp(145px,calc(85dvh - 257px),410px)}
+  #teacherShare .ts-footer>div {gap:3px}
+  #teacherShare .ts-custom #tsLink {min-height:66px}
+}
+@media(max-width:360px){
+  #teacherShare #tsCreate {padding:10px 8px}
+  #teacherShare #tsBadge {padding:1px 4px;min-width:18px}
+  #teacherShare .ts-modes button {gap:4px}
+  #teacherShare #tsOnly[aria-pressed=true]::before {content:none}
+}

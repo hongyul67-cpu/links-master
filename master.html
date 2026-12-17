@@ -293,7 +293,7 @@
   #gameShelf[hidden]{display:none!important}
 
 </style>
-<link rel="stylesheet" href="teach/share.css?v=1218a">
+<link rel="stylesheet" href="teach/share.css?v=1218b">
 </head>
 <body>
 <div class="wrap">
@@ -488,7 +488,25 @@
     </div>
     <button type="button" id="tsClose" aria-label="공유 창 닫기" autofocus>✕</button>
   </div>
-  <div class="ts-layout">
+  <div class="ts-modes" role="group" aria-label="공유 방식">
+    <button id="tsByField" type="button" aria-pressed="true">분야별 공유</button>
+    <button id="tsByCourse" type="button" aria-pressed="false">과목 선택<span id="tsBadge" hidden></span></button>
+  </div>
+  <section id="tsChooser" hidden aria-label="공유할 과목 선택">
+    <div class="ts-searchline">
+      <input id="tsQuery" type="search" aria-label="분야 또는 과목 찾기" placeholder="분야 또는 과목 찾기" autocomplete="off">
+      <button id="tsOnly" type="button" aria-pressed="false">선택한 과목만</button>
+    </div>
+    <div id="tsList">
+      <p id="tsEmpty" hidden>일치하는 과목이 없습니다.</p>
+    </div>
+    <div class="ts-footer">
+      <div><span id="tsTotal" aria-live="polite">0과목 선택</span>
+      <button type="button" id="tsClear">전체 해제</button></div>
+      <button type="button" id="tsCreate" disabled>링크·QR 만들기</button>
+    </div>
+  </section>
+  <div class="ts-layout" id="tsLayout">
     <div class="ts-fields">
       <h3>수업 분야</h3>
       <button type="button" id="tsPicker" aria-controls="tsFields" aria-expanded="false"></button>
@@ -496,6 +514,7 @@
     </div>
     <div class="ts-result">
       <h3 id="tsField"></h3><p id="tsSubjects"></p>
+      <button type="button" id="tsEdit" hidden>과목 다시 선택</button>
       <div class="ts-code"><img id="tsQR" alt="" hidden><p id="tsNoQR" hidden>QR코드를 만들지 못했습니다. 아래 링크를 이용하세요.</p></div>
       <label class="ts-url"><span>공유 주소</span><textarea readonly id="tsLink" rows="2" spellcheck="false"></textarea></label>
       <div class="ts-actions">
@@ -516,7 +535,8 @@
 <script src="vendor/lz-string-1.5.0.min.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="../links/subject-games.js?v=1217g1"></script>
-<script src="teach/share.js?v=1218a"></script>
+<script src="teach/courses.js?v=1218b"></script>
+<script src="teach/share.js?v=1218b"></script>
 <script src="game-art.js?v=1217c"></script>
 <script src="game-shelf.js?v=1217a"></script>
 <script type="text/plain" id="hubsrc">

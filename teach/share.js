@@ -1,99 +1,7 @@
 /* 학교 자료실의 고정 공개 주소만 공유한다. 개인 허브의 주소·검색·설정은 전달하지 않는다. */
 (() => {
   'use strict';
-  const fields = [
-  {
-    "slug": "automation",
-    "name": "자동화와 전기",
-    "subjects": [
-      "스마트공장",
-      "자동화설비",
-      "시퀀스 제어",
-      "전자 기계 이론",
-      "디지털 논리 회로",
-      "전자 회로",
-      "전기기능사 필기"
-    ]
-  },
-  {
-    "slug": "process",
-    "name": "설비와 공정",
-    "subjects": [
-      "반도체설비보전",
-      "공조냉동과 자동제어",
-      "신재생에너지 발전설비",
-      "가스기능사"
-    ]
-  },
-  {
-    "slug": "drawing",
-    "name": "도면과 설계",
-    "subjects": [
-      "기초 제도와 도면읽기",
-      "작도와 투상",
-      "기계제도 기호",
-      "컴퓨터 지원 설계와 3차원 모델링",
-      "3D프린터 운용"
-    ]
-  },
-  {
-    "slug": "mechanics",
-    "name": "재료와 기계",
-    "subjects": [
-      "금속재료시험",
-      "열처리",
-      "기계수동조립",
-      "기계요소설계",
-      "공유압",
-      "용접",
-      "컴퓨터 수치제어 가공",
-      "기계공작법과 절삭가공"
-    ]
-  },
-  {
-    "slug": "industry",
-    "name": "산업과 교통",
-    "subjects": [
-      "공업 일반",
-      "철도교통안전관리자",
-      "철도 환승 설계실(선택 실습)",
-      "드론 제작",
-      "항공기 기체정비"
-    ]
-  },
-  {
-    "slug": "office",
-    "name": "사무와 정보",
-    "subjects": [
-      "컴퓨터활용능력 1급",
-      "컴퓨터활용능력 2급",
-      "ITQ 한글",
-      "ITQ 엑셀",
-      "ITQ 파워포인트"
-    ]
-  },
-  {
-    "slug": "career",
-    "name": "진로와 기초학습",
-    "subjects": [
-      "성공적인 직업생활",
-      "취업과 NCS 직업기초능력",
-      "취업 면접",
-      "국어·영어·수학 기초학력 보충",
-      "사회생활 준비",
-      "수학 도형의 방정식"
-    ]
-  },
-  {
-    "slug": "ai",
-    "name": "인공지능과 프로젝트",
-    "subjects": [
-      "단계별 인공지능 활용",
-      "AI 활용 리터러시",
-      "캡스톤디자인"
-    ]
-  }
-];
+  const fields = window.TeacherSubjects.map(f=>({...f,subjects:f.courses.map(c=>c.name)}));
   const $ = id => document.getElementById(id);
   const dialog = $('teacherShare'), picker = $('tsPicker'), out = $('tsLink');
   let chosen, image;
@@ -119,13 +27,15 @@
   }
   function select(field) {
     chosen = field;
-    const url = 'https://hongyul67-cpu.github.io/links-master/teach/' + field.slug + '/';
+    if (!field.key) currentField = field;
+    const url = 'https://hongyul67-cpu.github.io/links-master/teach/' + (field.key?'pick/?v1='+field.subjects.length+'-'+field.key:field.slug+'/');
     status('');
     picker.setAttribute('aria-expanded','false');
     picker.textContent = '분야 선택 · ' + field.name;
     $('tsFields').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.slug === field.slug)));
     $('tsField').textContent = field.name + ' · ' + field.subjects.length + '과목';
     $('tsSubjects').textContent = field.subjects.join(' · ');
+    out.rows = field.key && url.length>76 ? 3 : 2;
     out.value = url;
     $('tsOpen').href = url;
     const img = $('tsQR');
@@ -140,6 +50,110 @@
     }
     dialog.scrollTop = 0;
   }
+  const catalog = fields.flatMap(f => f.courses);
+  const picked = new Set();
+  let currentField = fields[0], mode = 'field', only = false;
+  const norm = text => text.toLowerCase().replace(/[\s·\-]/g,'');
+  function element(tag, cls, text) {
+    const node = document.createElement(tag);
+    node.className = cls;
+    if (text) node.textContent = text;
+    return node;
+  }
+  const sections = fields.map(f => {
+    const section = element('section','ts-group');
+    const heading = element('div','ts-group-head');
+    const groupBtn = element('button','ts-group-btn');
+    groupBtn.type = 'button';
+    heading.append(element('h3','',f.name), groupBtn);
+    const items = element('div','ts-options');
+    const rows = f.courses.map(c => {
+      const box = document.createElement('input');
+      box.type = 'checkbox';
+      box.value = c.key;
+      box.dataset.course = c.id;
+      const label = element('label','ts-option');
+      label.append(box, document.createTextNode(c.name));
+      items.append(label);
+      box.onchange = () => {
+        if (box.checked) picked.add(c.key); else picked.delete(c.key);
+        refresh();
+      };
+      return {box,label,key:c.key,alias:norm(f.name+' '+c.name+' '+c.id)};
+    });
+    groupBtn.onclick = () => {
+      const visible = rows.filter(r => !r.label.hidden);
+      const all = visible.every(r => picked.has(r.key));
+      visible.forEach(r => all ? picked.delete(r.key) : picked.add(r.key));
+      refresh();
+    };
+    section.append(heading,items);
+    $('tsList').append(section);
+    return {section,groupBtn,rows,field:f.name};
+  });
+  function refresh() {
+    const q = norm($('tsQuery').value);
+    let visible = 0;
+    for (const {section,groupBtn,rows,field} of sections) {
+      let count = 0, selected = 0;
+      for (const row of rows) {
+        row.box.checked = picked.has(row.key);
+        row.label.hidden = (only && !row.box.checked) || !row.alias.includes(q);
+        if (row.label.hidden) continue;
+        count++;
+        if (row.box.checked) selected++;
+      }
+      section.hidden = count===0;
+      visible += count;
+      groupBtn.hidden = only || count<2;
+      groupBtn.textContent = (q ? '검색 결과 ' : '분야 전체 ') + (selected===count?'해제':'선택');
+      groupBtn.setAttribute('aria-label',field+' '+groupBtn.textContent);
+    }
+    $('tsBadge').hidden = !picked.size;
+    $('tsBadge').textContent = picked.size;
+    $('tsOnly').setAttribute('aria-pressed',String(only));
+    $('tsTotal').textContent = picked.size+'과목 선택';
+    $('tsEmpty').hidden = visible>0;
+    $('tsEmpty').textContent = only&&!picked.size ? '선택한 과목이 없습니다. 선택한 과목만 보기를 해제해 주세요.' : '일치하는 과목이 없습니다.';
+    $('tsCreate').disabled = $('tsClear').disabled = !picked.size;
+  }
+  function panel(next) {
+    mode = next;
+    const choosing = mode==='choose', field = mode==='field';
+    $('tsByField').setAttribute('aria-pressed',String(field));
+    $('tsByCourse').setAttribute('aria-pressed',String(!field));
+    $('tsChooser').hidden = !choosing;
+    $('tsLayout').hidden = choosing;
+    $('tsLayout').classList.toggle('ts-custom',!field);
+    $('tsEdit').hidden = field;
+    $('tsHelp').textContent = field
+      ? '선택한 분야의 수업 자료실을 공유합니다. 잠긴 자료는 기존 수업 코드가 필요합니다.'
+      : choosing ? '다른 분야에서도 과목을 더 고를 수 있습니다. 선택한 과목을 하나의 링크로 보냅니다.'
+        : '아래 과목만 담은 수업 자료실입니다. 잠긴 자료는 기존 수업 코드가 필요합니다.';
+    if (field) select(currentField);
+    if (choosing) {
+      $('tsQuery').value = '';
+      only = false;
+      refresh();
+      $('tsList').scrollTop = 0;
+    }
+    if (mode==='result') {
+      const list = catalog.filter(c=>picked.has(c.key));
+      select({name:'선택한 수업',subjects:list.map(c=>c.name),key:list.map(c=>c.key).join('')});
+    }
+    dialog.scrollTop=0;
+  }
+  $('tsQuery').oninput = () => { refresh(); $('tsList').scrollTop=0; };
+  $('tsOnly').onclick = () => { only=!only; $('tsQuery').value=''; refresh(); $('tsList').scrollTop=0; };
+  $('tsClear').onclick = () => { picked.clear(); panel('choose'); };
+  $('tsByField').onclick = () => panel('field');
+  $('tsByCourse').onclick = () => panel('choose');
+  $('tsCreate').onclick = () => {
+    if (!picked.size) return;
+    panel('result');
+    $('tsEdit').focus({preventScroll:true});
+  };
+  $('tsEdit').onclick = () => { panel('choose'); $('tsByCourse').focus({preventScroll:true}); };
   fields.forEach(field => {
     const b = document.createElement('button');
     b.type = 'button';
@@ -157,7 +171,7 @@
   picker.onclick = () => picker.setAttribute('aria-expanded', String(picker.getAttribute('aria-expanded')!=='true'));
   $('teacherShareBtn').onclick = () => {
     if (window.HubLock?.role?.() !== 'teacher') return;
-    select(chosen || fields[0]);
+    panel(mode);
     dialog.showModal();
     dialog.scrollTop = 0;
   };
@@ -183,7 +197,7 @@
     if (!image) return;
     const a = document.createElement('a');
     a.href = image;
-    a.download = chosen.name + '-교사용-QR.png';
+    a.download = chosen.name + (chosen.key ? '-'+chosen.subjects.length+'과목-'+chosen.key : '') + '-교사용-QR.png';
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -191,7 +205,7 @@
   };
   $('tsNative').hidden = !navigator.share;
   $('tsNative').onclick = async () => {
-    try { await navigator.share({title:chosen.name + ' 교사용 수업 자료실', url:out.value}); }
+    try { await navigator.share({title:(chosen.key ? chosen.subjects.length+'과목' : chosen.name)+' 교사용 수업 자료실', url:out.value}); }
     catch (e) { if (e.name!=='AbortError') status('링크 복사를 이용해 주세요.'); }
   };
 })();
