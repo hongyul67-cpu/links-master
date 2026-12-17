@@ -284,42 +284,14 @@
   /* 현장 미션은 전체 도구와 별도로 묶어 한 번에 연다. */
   .paths button[data-path="games"]{color:#9decda;white-space:nowrap}
   .paths #gameCount{font-size:12px;font-weight:750;margin-left:4px}
-  #gameShelf{margin:2px 0 0;scroll-margin:12px}
-  #gameKinds{display:flex;gap:5px;margin:0 0 12px;padding:4px;border-radius:12px;background:#101e30}
-  #gameKinds button,#courseBack,#gameGrid button{cursor:pointer;font:inherit;text-align:left}
-  #gameKinds button,#courseBack{color:#c7d6ee;background:transparent;border:1px solid transparent;border-radius:9px;padding:8px;font-weight:700;font-size:14px;line-height:1.45;min-height:42px}
-  #gameKinds button{text-align:center;flex:1;word-break:keep-all}
-  #gameKinds button[aria-pressed=true]{background:#344f72;border-color:#648aba;color:#fff}
-  #courseBack{color:#b4efde;border-color:#478479}
-  #gameKinds button:focus-visible,#courseBack:focus-visible{outline:2px solid #ffdc8a}
-  #gameGrid :is(b,small){min-width:0;white-space:normal}
-  @media(max-width:390px){#gameKinds button{font-size:13px;padding:6px 2px}}
-  .gameTop{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px}
-  #gameStats{color:#c1d1ea;font-size:13px}
-  #gameBands{display:flex;gap:6px;flex-wrap:wrap}
-  #gameBands button{font:inherit;font-weight:650;font-size:13px;min-height:37px;cursor:pointer;border-radius:9px;background:#19273c;color:#c9d7ec;padding:6px 10px;border:1px solid #35496b}
-  #gameBands button[aria-pressed=true]{background:#b4efde;color:#133e3c;border-color:#b4efde}
-  #gameGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
-  #gameGrid :is(a,button){position:relative;display:grid;align-content:center;gap:3px;min-width:0;padding:11px 11px 11px 14px;min-height:75px;border-radius:11px;background:#202e44;border:1px solid #354660;text-decoration:none;color:#f5f9ff;line-height:1.42;word-break:keep-all;overflow-wrap:anywhere}
-  #gameGrid :is(a,button):before{position:absolute;content:"";width:3px;left:0;top:13px;bottom:13px;background:var(--tone);border-radius:0 4px 4px 0}
-  #gameGrid :is(a,button):hover,#gameGrid :is(a,button):focus-visible{border-color:var(--tone);background:#2b405d}
-  #gameGrid :is(a,button):focus-visible,#gameBands button:focus-visible{outline:2px solid #ffdc8a;outline-offset:1px}
-  #gameGrid b{display:flex;align-items:center;justify-content:space-between;font-size:15px;letter-spacing:-.035em;gap:3px}
-  #gameGrid i{font:normal 14px system-ui;color:var(--tone)}
-  #gameGrid small{font-size:13px;color:#bdcee6}
-  #gameEmpty{text-align:center;padding:24px 8px;color:#e6ecf6}
-  #gameEmpty button{display:block;margin:10px auto 0;font-size:14px;min-height:42px;padding:6px 15px;border:1px solid #91dcca;border-radius:9px;color:#9ee6d2;background:#183445;cursor:pointer}
-  @media(max-width:925px){#gameGrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-  @media(max-width:760px){#gameGrid{grid-template-columns:repeat(3,minmax(0,1fr))}.paths button{min-height:44px}.gameTop{gap:7px}#gameBands button{min-height:40px}}
-  @media(max-width:595px){
-    #gameGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-    #gameGrid :is(a,button){min-height:72px;padding:10px 8px 10px 12px}
-    #gameGrid b{font-size:14px}#gameGrid small{font-size:12px}
-    #gameBands{gap:5px}#gameBands button{font-size:12px;padding:6px 8px}
-    .paths{gap:2px;padding:3px}.paths button{letter-spacing:-.04em;white-space:normal;word-break:keep-all;font-size:13px;padding:7px 2px}
-  }
-  @media(max-width:355px){.paths button{font-size:12px}.paths #gameCount{font-size:11px;margin-left:2px}#gameGrid i{display:none}}
-  .finder.gamesOn > :not(.search):not(.paths):not(#gameShelf){display:none!important}
+  body.game-view{background:#0d1420;padding:0;margin:0}
+  body.game-view>:is(.wrap,#teacherFold,.verbox){display:none!important}
+  @media(max-width:760px){.paths button{min-height:44px}}
+  @media(max-width:595px){.paths{gap:2px;padding:3px}.paths button{letter-spacing:-.04em;white-space:normal;word-break:keep-all;font-size:13px;padding:7px 2px}}
+  @media(max-width:355px){.paths button{font-size:12px}.paths #gameCount{font-size:11px;margin-left:2px}}
+  body.game-view #wkbox{display:none!important}
+  #gameShelf[hidden]{display:none!important}
+
 </style>
 </head>
 <body>
@@ -340,19 +312,7 @@
       <button data-path="lab" aria-pressed="false">전용 실습<small id="labCount"></small></button>
       <button type="button" data-path="games" aria-pressed="false" aria-controls="gameShelf">게임 <span id="gameCount"></span></button>
     </nav>
-    <section id="gameShelf" aria-label="게임 바로 열기" hidden>
-      <nav id="gameKinds" aria-label="게임 종류">
-        <button type="button" id="courseSwitch">과목 게임</button>
-        <button type="button" id="missionSwitch">현장 미션</button>
-      </nav>
-      <div class="gameTop">
-        <button type="button" id="courseBack" hidden>‹ 과목 목록</button>
-        <nav id="gameBands" aria-label="게임 분야"></nav>
-        <span id="gameStats" role="status"></span>
-      </div>
-      <nav id="gameGrid" aria-label="게임 선택"></nav>
-      <div id="gameEmpty" hidden>일치하는 게임이 없습니다.<button type="button" id="allGames">전체 게임 보기</button></div>
-    </section>
+
     <nav id="certBand" aria-label="자격증 분야" hidden></nav>
     <nav id="certList" class="tilesHub" aria-label="자격증 선택" hidden></nav>
     <nav id="labTiles" class="tilesHub" aria-label="전용 실습 선택" hidden></nav>
@@ -527,6 +487,8 @@
 <script src="vendor/lz-string-1.5.0.min.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="../links/subject-games.js?v=1217g1"></script>
+<script src="game-art.js?v=1217a"></script>
+<script src="game-shelf.js?v=1217a"></script>
 <script type="text/plain" id="hubsrc">
 const GH_USER = "hongyul67-cpu";
 const VIEWER  = "https://hongyul67-cpu.github.io/links/s.html";   // 공유 모음 뷰어(공개 저장소)
@@ -1028,9 +990,9 @@ const missionDefs=[
   ["ai-literacy-master", 3, "AI 활용", "검사 요약 검증", "인공지능 리터러시", "1217c"],
   ["ncs-master", 3, "NCS 직업기초", "주문별 재고 배분", "직업기초능력 자원관리", "1217c"]
 ];
-const gameShelf=byId('gameShelf'),gameBandEl=byId('gameBands'),gameGrid=byId('gameGrid');
-const gamePaths=['자동화·전기','도면·가공','설비·운송','정보·진로'];
-const gameTones=['#8ae4d5','#91c6ff','#ffcd8e','#ceb0ff'];
+const gameShelf=document.createElement('section');
+gameShelf.id='gameShelf';gameShelf.hidden=true;
+document.body.appendChild(gameShelf);
 const gameSources=new Map();
 for(const {t} of rows){
   const u=new URL(toolUrl(t),location.href);
@@ -1040,119 +1002,26 @@ const courses=(window.subjectGameList||[]).filter(c=>gameSources.has(c.repo));
 const games=missionDefs.filter(([repo])=>gameSources.has(repo)).map(([repo,band,name,activity,aliases,version])=>{
   const url=new URL('/'+repo+'/line-mission.html',gameSources.get(repo));
   url.searchParams.set('v',version);
-  return {repo,band,name,activity,href:url.href,text:simple([name,activity,aliases,gamePaths[band],'현장 미션'].join(' '))};
+  return {repo,band,name,activity,aliases,href:url.href};
 });
 const gamesTab=document.querySelector('.paths [data-path="games"]');
-const courseSwitch=byId('courseSwitch'),missionSwitch=byId('missionSwitch');
-const courseTotal=courses.reduce((n,c)=>n+c.games.length,0);
-const qDefault=qEl.placeholder,qLabel=qEl.getAttribute('aria-label');
-let gameBand=-1,selectedCourse=null,missionMode=!courses.length;
-gamesTab.hidden=!games.length&&!courses.length;
-byId('gameCount').textContent=courseTotal+games.length;
-gamesTab.title='과목 게임과 현장 미션 바로가기';
-gamesTab.setAttribute('aria-label','게임 바로가기 '+(courseTotal+games.length)+'개');
-courseSwitch.textContent='과목 게임 '+courseTotal;
-courseSwitch.hidden=!courses.length;
-if(!courses.length){
-  const warning=document.createElement('small');
-  warning.textContent='과목 목록을 불러오지 못했습니다. 새로고침해 주세요.';
-  byId('gameKinds').after(warning);
+byId('gameCount').textContent=courses.reduce((n,c)=>n+c.games.length,0)+games.length;
+let resetGameShelf;
+function showGames(){
+ const showing=pathMode==='games';
+ if(showing&&!window.openGameShelf){
+   pathMode='subjects';alert('게임 목록을 불러오지 못했습니다. 새로고침해 주세요.');return false;
+ }
+ document.body.classList.toggle('game-view',showing);
+ if(showing&&gameShelf.hidden){
+   if(!resetGameShelf)resetGameShelf=window.openGameShelf(gameShelf,courses,games,()=>switchPath('subjects'));
+   else resetGameShelf();
+   window.scrollTo(0,0);
+ }
+ gameShelf.hidden=!showing;
+ return showing;
 }
-missionSwitch.textContent='현장 미션 '+games.length;
-function changeKind(toMission){
-  missionMode=toMission;selectedCourse=null;gameBand=-1;qEl.value='';applySearch();
-}
-courseSwitch.onclick=()=>changeKind(false);
-missionSwitch.onclick=()=>changeKind(true);
-['전체',...gamePaths].forEach((title,i)=>{
-  const button=document.createElement('button');
-  button.type='button';button.textContent=title;button.dataset.band=String(i-1);
-  button.onclick=()=>{gameBand=i-1;selectedCourse=null;applySearch()};
-  gameBandEl.append(button);
-});
-byId('allGames').onclick=()=>{changeKind(!courses.length);gameBandEl.firstElementChild.focus()};
-function gameCard(band,title,detail,href){
-  const el=document.createElement(href?'a':'button');
-  el.style.setProperty('--tone',gameTones[band]);
-  el.innerHTML='<b>'+esc(title)+'<i aria-hidden="true">'+(href?'↗':'›')+'</i></b><small>'+esc(detail)+'</small>';
-  if(href){
-    el.href=href;el.target='_blank';el.rel='noopener';
-    el.title=title+' · '+detail+' (새 탭)';
-  }else el.type='button';
-  gameGrid.append(el);
-  return el;
-}
-function listCourse(c,g,single=false){
-  const url=new URL('/'+c.repo+'/'+(g.route||''),gameSources.get(c.repo));
-  if(g.steps.length)url.searchParams.set('hubPlay',g.id);
-  const detail=selectedCourse?(g.hint||c.name):[c.name,g.hint].filter(Boolean).join(' · ');
-  const link=gameCard(c.band,single?c.name:g.name,single?g.name:detail,url.href);
-  link.dataset.play=c.repo+'-'+g.id;
-}
-function showGames(tokens){
-  const showing=pathMode==='games';
-  gameShelf.hidden=!showing;
-  gameShelf.parentElement.classList.toggle('gamesOn',showing);
-  qEl.placeholder=showing?'전체 게임 검색 · 과목, 게임 이름':qDefault;
-  qEl.setAttribute('aria-label',showing?'전체 게임 검색':qLabel);
-  if(!showing)return false;
-  const searching=!!tokens.length;
-  if(searching)selectedCourse=null;
-  routeButtons.forEach(b=>pressed(b,b===gamesTab));
-  pressed(courseSwitch,!searching&&!missionMode);
-  pressed(missionSwitch,!searching&&missionMode);
-  for(const b of gameBandEl.children)pressed(b,Number(b.dataset.band)===gameBand);
-  const allowed=c=>gameBand<0||c.band===gameBand;
-  const match=text=>tokens.every(t=>text.includes(t));
-  gameGrid.replaceChildren();
-  byId('courseBack').hidden=!selectedCourse;
-  let count=0,total=0;
-  if(!missionMode||searching){
-    for(const c of courses.filter(allowed)){
-      if(selectedCourse&&selectedCourse!==c)continue;
-      if(selectedCourse||searching){
-        for(const g of c.games){
-          if(!match(simple([c.name,c.alias,gamePaths[c.band],g.name,g.hint,g.extra,'과목 게임'].join(' '))))continue;
-          listCourse(c,g);count++;
-        }
-      }else{
-        if(c.games.length===1){
-          listCourse(c,c.games[0],true);count++;total++;
-          continue;
-        }
-        const summary=c.games[0].name+' 외 '+(c.games.length-1)+'개';
-        const tile=gameCard(c.band,c.name,summary);
-        tile.dataset.course=c.repo;
-        tile.onclick=()=>{
-          selectedCourse=c;applySearch();
-          byId('courseBack').focus({preventScroll:true});
-          gameShelf.scrollIntoView({block:'start'});
-        };
-        count++;total+=c.games.length;
-      }
-    }
-  }
-  if(missionMode||searching){
-    for(const g of games.filter(allowed)){
-      if(!match(g.text))continue;
-      const link=gameCard(g.band,g.name,searching?'현장 미션 · '+g.activity:g.activity,g.href);
-      link.dataset.mission=g.repo;count++;
-    }
-  }
-  byId('gameStats').textContent=searching?'검색 결과 '+count+'개':missionMode?count+'개 미션 · 미션마다 12문제':
-    selectedCourse?selectedCourse.name+' · '+count+'개':count+'개 과목·도구 · '+total+'개 바로가기';
-  byId('gameEmpty').hidden=count>0;
-  qClr.style.display=qEl.value?'block':'none';
-  return true;
-}
-byId('courseBack').onclick=()=>{
-  const repo=selectedCourse.repo;
-  selectedCourse=null;applySearch();
-  gameGrid.querySelector('[data-course="'+repo+'"]')?.focus();
-};
 function switchPath(mode,idx=-1){
- selectedCourse=null;missionMode=!courses.length;
- gameBand=-1;
  if(mode==='games'||location.hash==='#games'){
    const here=new URL(location.href);
    here.hash=mode==='games'?'games':'';
