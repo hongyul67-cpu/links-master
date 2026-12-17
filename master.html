@@ -281,6 +281,36 @@
   .labRows>div{align-items:flex-start;flex-direction:column}.labRows nav{gap:18px}
   @media(max-width:530px){#certBand button{padding:5px 8px;font-size:12px}#certList b{word-break:keep-all;line-height:1.42;overflow-wrap:anywhere}#certList b i{align-self:flex-start}}
   .btnToLab{background:#194f4e;color:#e8ffff;padding:7px 12px;border:1px solid #59a397;border-radius:8px;cursor:pointer}
+  /* 현장 미션은 전체 도구와 별도로 묶어 한 번에 연다. */
+  .paths button[data-path="games"]{color:#9decda;white-space:nowrap}
+  .paths #gameCount{font-size:12px;font-weight:750;margin-left:4px}
+  #gameShelf{margin:2px 0 0}
+  .gameTop{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+  #gameStats{color:#c1d1ea;font-size:13px}
+  #gameBands{display:flex;gap:6px;flex-wrap:wrap}
+  #gameBands button{font:inherit;font-weight:650;font-size:13px;min-height:37px;cursor:pointer;border-radius:9px;background:#19273c;color:#c9d7ec;padding:6px 10px;border:1px solid #35496b}
+  #gameBands button[aria-pressed=true]{background:#b4efde;color:#133e3c;border-color:#b4efde}
+  #gameGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+  #gameGrid a{position:relative;display:grid;align-content:center;gap:3px;min-width:0;padding:11px 11px 11px 14px;min-height:75px;border-radius:11px;background:#202e44;border:1px solid #354660;text-decoration:none;color:#f5f9ff;line-height:1.42;word-break:keep-all;overflow-wrap:anywhere}
+  #gameGrid a:before{position:absolute;content:"";width:3px;left:0;top:13px;bottom:13px;background:var(--tone);border-radius:0 4px 4px 0}
+  #gameGrid a:hover,#gameGrid a:focus-visible{border-color:var(--tone);background:#2b405d}
+  #gameGrid a:focus-visible,#gameBands button:focus-visible{outline:2px solid #ffdc8a;outline-offset:1px}
+  #gameGrid b{display:flex;align-items:center;justify-content:space-between;font-size:15px;letter-spacing:-.035em;gap:3px}
+  #gameGrid i{font:normal 14px system-ui;color:var(--tone)}
+  #gameGrid small{font-size:13px;color:#bdcee6}
+  #gameEmpty{text-align:center;padding:24px 8px;color:#e6ecf6}
+  #gameEmpty button{display:block;margin:10px auto 0;font-size:14px;min-height:42px;padding:6px 15px;border:1px solid #91dcca;border-radius:9px;color:#9ee6d2;background:#183445;cursor:pointer}
+  @media(max-width:925px){#gameGrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  @media(max-width:760px){#gameGrid{grid-template-columns:repeat(3,minmax(0,1fr))}.paths button{min-height:44px}.gameTop{gap:7px}#gameBands button{min-height:40px}}
+  @media(max-width:595px){
+    #gameGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+    #gameGrid a{min-height:72px;padding:10px 8px 10px 12px}
+    #gameGrid b{font-size:14px}#gameGrid small{font-size:12px}
+    #gameBands{gap:5px}#gameBands button{font-size:12px;padding:6px 8px}
+    .paths{gap:2px;padding:3px}.paths button{letter-spacing:-.04em;white-space:normal;word-break:keep-all;font-size:13px;padding:7px 2px}
+  }
+  @media(max-width:355px){.paths button{font-size:12px}.paths #gameCount{font-size:11px;margin-left:2px}#gameGrid i{display:none}}
+  .finder.gamesOn > :not(.search):not(.paths):not(#gameShelf){display:none!important}
 </style>
 </head>
 <body>
@@ -299,7 +329,16 @@
       <button data-path="subjects" aria-pressed="true">분야별</button>
       <button data-path="cert" aria-pressed="false">자격증별</button>
       <button data-path="lab" aria-pressed="false">전용 실습<small id="labCount"></small></button>
+      <button type="button" data-path="games" aria-pressed="false" aria-controls="gameShelf">게임 <span id="gameCount"></span></button>
     </nav>
+    <section id="gameShelf" aria-label="현장 게임 바로 열기" hidden>
+      <div class="gameTop">
+        <nav id="gameBands" aria-label="게임 분야"></nav>
+        <span id="gameStats" role="status"></span>
+      </div>
+      <nav id="gameGrid" aria-label="게임 선택"></nav>
+      <div id="gameEmpty" hidden>일치하는 게임이 없습니다.<button type="button" id="allGames">전체 게임 보기</button></div>
+    </section>
     <nav id="certBand" aria-label="자격증 분야" hidden></nav>
     <nav id="certList" class="tilesHub" aria-label="자격증 선택" hidden></nav>
     <nav id="labTiles" class="tilesHub" aria-label="전용 실습 선택" hidden></nav>
@@ -946,7 +985,92 @@ labArea.onclick=e=>{
  copyText(u,()=>{b.textContent='복사 완료';setTimeout(()=>b.textContent='주소 복사',1400)});
 };
 const routeButtons=[...document.querySelectorAll('.paths [data-path]')];
+// 도구 목록에 등록된 수업만 사용한다. 같은 과목의 여러 진입 주소는 게임 한 장으로 합친다.
+const missionDefs=[
+  ["smart-factory-master", 0, "스마트공장", "투명 용기 분류", "투명 용기 무게 센서", "1217b"],
+  ["automation-practical-exam", 0, "자동화설비 도면", "부품 길이 맞추기", "실기 도면해독", "1217c"],
+  ["sequence-plc-master", 0, "시퀀스·PLC", "접점과 포장등 연결", "자동화 병렬 직렬", "1217c"],
+  ["sequence-master", 0, "시퀀스 제어", "표시등 순서 복원", "버튼 기억 자기유지", "1217c"],
+  ["digital-logic-master", 0, "디지털 논리 회로", "논리 게이트 조합", "전기 반전", "1217c"],
+  ["electronic-circuit-master", 0, "전자 회로", "신호 파형 맞추기", "전기 주기 진폭", "1217c"],
+  ["semicon-maintenance-master", 0, "반도체 필기", "웨이퍼 이력 추적", "반도체설비보전기능사", "1217c"],
+  ["semicon-practical-master", 0, "반도체 실기", "지그 도면 대조", "반도체설비보전기능사 구멍", "1217c"],
+  ["block-view-matching", 1, "정투상 블록", "세 방향 보고 쌓기", "투상도 정투상도 제도", "1217c"],
+  ["autocad-master", 1, "오토캐드", "도면층과 인쇄 설정", "AutoCAD CAD", "1217c"],
+  ["cnc-master", 1, "CNC 가공", "좌표 경로 복원", "컴퓨터응용가공 수치제어", "1217c"],
+  ["manual-assembly-master", 1, "기계수동조립", "부품 쌓기와 분해", "조립 순서", "1217c"],
+  ["machining-master", 1, "기계공작법", "가공 흔적 대조", "절삭가공 공구", "1217c"],
+  ["welding-master", 1, "용접", "기호와 모서리 찾기", "용접기호", "1217c"],
+  ["heat-treatment-master", 1, "열처리", "냉각과 경도 비교", "금속 강종", "1217c"],
+  ["metal-materials-master", 1, "금속재료시험", "시편 라벨 복원", "무늬 경도", "1217c"],
+  ["hvac-master", 2, "공기조화설비", "공기 흐름 복구", "공조 필터 코일", "1217c"],
+  ["gongjo-master", 2, "공조 자동제어", "온도와 요청 기록", "냉난방 에너지", "1217c"],
+  ["gas-craftsman-master", 2, "가스기능사", "표지 출처와 판본 확인", "자료 분류", "1217c"],
+  ["drone-master", 2, "드론 제작", "모형 기록 대조", "항공드론", "1217c"],
+  ["aircraft-airframe-master", 2, "항공기 기체정비", "눈금 판독 비교", "버니어 캘리퍼스 측정", "1217c"],
+  ["comhwal", 3, "컴활 1급", "생산일보 집계", "컴퓨터활용능력1급 엑셀 전표", "1217c"],
+  ["comhwal2", 3, "컴활 2급", "수식 복사와 검산", "컴퓨터활용능력2급 엑셀 고정", "1217c"],
+  ["ai-literacy-master", 3, "AI 활용", "검사 요약 검증", "인공지능 리터러시", "1217c"],
+  ["ncs-master", 3, "NCS 직업기초", "주문별 재고 배분", "직업기초능력 자원관리", "1217c"]
+];
+const gameShelf=byId('gameShelf'),gameBandEl=byId('gameBands'),gameGrid=byId('gameGrid');
+const gamePaths=['자동화·전기','도면·가공','설비·운송','정보·진로'];
+const gameTones=['#8ae4d5','#91c6ff','#ffcd8e','#ceb0ff'];
+const gameSources=new Map();
+for(const {t} of rows){
+  const u=new URL(toolUrl(t),location.href);
+  if(u.origin===location.origin)gameSources.set(u.pathname.split('/')[1],u.origin);
+}
+const games=missionDefs.filter(([repo])=>gameSources.has(repo)).map(([repo,band,name,activity,aliases,version])=>{
+  const url=new URL('/'+repo+'/line-mission.html',gameSources.get(repo));
+  url.searchParams.set('v',version);
+  const a=document.createElement('a');
+  a.href=url.href;a.target='_blank';a.rel='noopener';
+  a.style.setProperty('--tone',gameTones[band]);
+  a.innerHTML='<b>'+esc(name)+'<i aria-hidden="true">↗</i></b><small>'+esc(activity)+'</small>';
+  a.title=name+' · '+activity+' · 12문제 중 선택 (새 탭)';
+  gameGrid.append(a);
+  return {band,a,text:simple([name,activity,aliases,gamePaths[band]].join(' '))};
+});
+let gameBand=-1;
+const gamesTab=document.querySelector('.paths [data-path="games"]');
+gamesTab.hidden=!games.length;
+byId('gameCount').textContent=games.length;
+const qDefault=qEl.placeholder,qLabel=qEl.getAttribute('aria-label');
+['전체',...gamePaths].forEach((title,i)=>{
+  if(i&&!games.some(g=>g.band===i-1))return;
+  const button=document.createElement('button');
+  button.type='button';button.textContent=title;button.dataset.band=String(i-1);
+  button.onclick=()=>{gameBand=i-1;applySearch()};
+  gameBandEl.append(button);
+});
+byId('allGames').onclick=()=>{gameBand=-1;qEl.value='';applySearch();gameBandEl.firstElementChild.focus()};
+function showGames(tokens){
+  const showing=pathMode==='games';
+  gameShelf.hidden=!showing;
+  gameShelf.parentElement.classList.toggle('gamesOn',showing);
+  qEl.placeholder=showing?'게임 검색 · 과목명, 활동':qDefault;
+  qEl.setAttribute('aria-label',showing?'게임 검색':qLabel);
+  if(!showing)return false;
+  routeButtons.forEach(b=>pressed(b,b===gamesTab));
+  for(const b of gameBandEl.children)pressed(b,Number(b.dataset.band)===gameBand);
+  let count=0;
+  for(const game of games){
+    game.a.hidden=!(gameBand<0||game.band===gameBand)||!tokens.every(token=>game.text.includes(token));
+    if(!game.a.hidden)count++;
+  }
+  byId('gameStats').textContent=count+'개 게임 · 게임마다 12문제';
+  byId('gameEmpty').hidden=count>0;
+  qClr.style.display=qEl.value?'block':'none';
+  return true;
+}
 function switchPath(mode,idx=-1){
+ gameBand=-1;
+ if(mode==='games'||location.hash==='#games'){
+   const here=new URL(location.href);
+   here.hash=mode==='games'?'games':'';
+   history.replaceState(history.state,'',here.href);
+ }
  pathMode=mode;labPick=mode==='lab'?idx:-1;certPick=-1;
  byId('extraPanel').hidden=true;byId('moreTools').setAttribute('aria-expanded','false');
  goKind('home',true);
@@ -991,6 +1115,7 @@ function paintPath(q,k,tokens){
 
 function applySearch(){
   const q=qEl.value.trim(), tokens=q.split(/\s+/).map(simple).filter(Boolean);
+  if(showGames(tokens))return;
   const filtered=curDist!=='전체'||onlyLessons.checked;
   const k=q?'search':(kind==='home'&&filtered?'all':kind);
   const route=paintPath(q,k,tokens);
@@ -1086,6 +1211,11 @@ byId('dfilter').addEventListener('click',function(e){
 });
 updateFav();
 applySearch();
+if(location.hash==='#games'&&games.length)switchPath('games');
+window.addEventListener('hashchange',()=>{
+ if(location.hash==='#games'&&games.length)switchPath('games');
+ else if(pathMode==='games')switchPath('subjects');
+});
 byId('hubCount').textContent='도구 '+rows.length+'개';
 
 /* 개별 도구: 링크 복사 · QR (수업 중 화면에 띄우기) */
