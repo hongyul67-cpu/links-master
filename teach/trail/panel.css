@@ -1,0 +1,39 @@
+/* 이 화면은 별도 대화상자에만 적용합니다. */
+:host { color-scheme:light }
+*{box-sizing:border-box}
+dialog {max-width:none;max-height:92dvh;width:min(700px,94vw);padding:0;border:1px solid #c1d0df;border-radius:19px;background:#f4f7fa;color:#12283e;box-shadow:0 22px 70px #0c223843;overflow:auto;overscroll-behavior:contain;font:15px/1.5 'Pretendard','Malgun Gothic',system-ui,sans-serif;letter-spacing:-.025em;text-align:left;word-break:keep-all;overflow-wrap:anywhere}
+dialog::backdrop{background:rgb(6 17 31 / .65)}
+header{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;gap:12px;align-items:center;background:#12384a;padding:14px 20px;color:white}
+header div{min-width:0}
+header b{font-size:19px;line-height:1.3}
+header small{display:block;font-size:12px;color:#b9ece7;letter-spacing:.02em}
+button,select,a {font:inherit;font-size:14px;font-weight:650;line-height:1.35;border:1px solid #c1d0df;border-radius:10px;padding:10px;color:#1b425e;min-height:42px;background:white;cursor:pointer;text-decoration:none;max-width:100%;letter-spacing:inherit}
+button,a {display:inline-flex;align-items:center;justify-content:center;text-align:center}
+a:hover,button:hover:not(:disabled){border-color:#169987;filter:brightness(.96)}
+button:disabled{opacity:.48;cursor:default}
+:focus-visible{outline:3px solid #eb984c;outline-offset:1px}
+header button{color:#fff;background:#214c60;border-color:#7195a4;font-size:14px;flex-shrink:0}
+main{padding:16px 20px 22px}
+.selectors{display:grid;gap:8px}
+select{width:100%;text-overflow:ellipsis;font-size:16px;font-weight:500}
+.actions,.tools,.nav,.games{display:flex;flex-wrap:wrap;gap:8px}
+.actions{margin-top:12px}
+.actions a,.actions button{flex:1 0 auto}
+.actions a:first-child,button.primary{background:#0a695e;border-color:#0a695e;color:#fff}
+.actions .sheet{background:#e3f4f0;color:#0d635a;border-color:#baded5}
+.nav{margin-top:10px;display:grid;grid-template-columns:1fr 1fr}
+.nav button{display:block;line-height:1.4;text-align:left;min-width:0;font-weight:500;font-size:13px}
+.nav button+button{text-align:right}
+.nav b{display:block;font-size:14px}
+h3{font-size:17px;margin:0 0 7px}
+p{margin:6px 0;font-size:13px;color:#4d6578}
+section,details{background:#fff;margin-top:12px;padding:13px 14px;border:1px solid #d9e2ea;border-radius:13px}
+section a{display:flex;justify-content:space-between;text-align:left;margin:6px 0;background:#eef5fa;border-color:#dae7f2}
+summary{font-weight:700;cursor:pointer}
+.games{margin-top:10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.games a{text-align:left;justify-content:flex-start}
+.tools{margin:10px 0}
+.tools a{font-size:13px;min-height:39px}
+small.note{display:block;color:#536981;margin-top:10px;font-size:13px}
+@media(max-width:500px){header{padding:11px 12px}main{padding:12px}header b{font-size:17px}button,select,a{min-height:44px}.games{grid-template-columns:1fr}section,details{padding:11px}.actions,.tools{gap:6px}.actions a{padding:9px;font-size:13px}.nav button{padding:9px}.nav span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}select{padding-inline:7px}}
+@media print{dialog{display:none!important}}
