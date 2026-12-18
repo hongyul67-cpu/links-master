@@ -14,7 +14,10 @@
   function index(){
     if (all) return all;
     const rows=[];
-    for (const [id,[course,units,games]] of Object.entries(window.LessonCatalogV1)) {
+    for (const [id,[course,units,games]] of [
+      ...Object.entries(window.LessonCatalogV1),
+      ['drafting',[window.LessonCatalogV1.drafting[0],window.DrawingUnitsV1||[],[]]]
+    ]) {
       let unit, deck, parent;
       function add(type,title,info,links) {
         const item={n:rows.length,id,course,type,title,info,links,unit,deck,parent};
@@ -80,7 +83,7 @@
     if (window.LessonCatalogV1) return Promise.resolve();
     if (!loading) loading=new Promise((resolve,reject)=>{
       const tag=document.createElement('script');
-      tag.src='teach/items/catalog.js?v=1218c';
+      tag.src='teach/items/catalog.js?v=1218d';
       tag.onload=()=>window.LessonCatalogV1?resolve():reject();
       tag.onerror=reject;
       document.head.append(tag);

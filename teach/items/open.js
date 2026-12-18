@@ -66,7 +66,7 @@
     document.title=rows[0].course+(courses.size>1?' 외 '+(courses.size-1)+'과목':'')+' · 공유받은 수업 자료';
   }
   const src=document.createElement('script');
-  src.src='catalog.js?v=1218c';
+  src.src='catalog.js?v=1218d';
   src.onload=()=>{try { render(); } catch (_) { failed(); }};
   src.onerror=failed;
   document.head.append(src);
