@@ -710,7 +710,7 @@ function examBank(k){
   const row=fieldCases[key];
   if(row&&!out.some(q=>q.prompt===row[0]))out.push({prompt:row[0],choices:row.slice(1,-1),answer:0,ex:row.at(-1),case:true})
  }
- out.push(...labQuestions(labPages[k]||shopCases[k]?k:examTracks[k].parent),...(schoolNCS[k]||[]),...tradeCase(k));
+ out.push(...labQuestions(labPages[k]||shopCases[k]?k:examTracks[k].parent),...(schoolNCS[k]||[]),...tradeCase(k),...(schoolNCS[k]?newNCS(k):[]));
  return out
 }
 function validExam(p,k){
@@ -730,8 +730,10 @@ function startExam(k,p,n){
  let ids=n===-1?toss(x.miss,roll):n===0?toss(ramp(bank.length),roll):toss([...cases.slice(0,count),...concepts,...cases.slice(count),...concepts.map(i=>i+((i-start)%8<4?4:-4))].slice(0,n),roll);
  if(n>0){
   const lab=cases.filter(i=>bank[i].lab).sort((i,j)=>Number(!!bank[j].trade)-Number(!!bank[i].trade));
-  const harder=cases.filter(i=>bank[i].fixed&&(bank[i].hard||bank[i].table||bank[i].cond?.length>50));
-  const pool=schoolNCS[k]?[...lab.slice(0,2),...harder,...cases,...ids]:[...lab.slice(0,1),...ids,...cases];
+  const select=schoolNCS[k]?curatedNCS(k):[];
+  const harder=cases.filter(i=>bank[i].shift||select.includes(bank[i]));
+  const variety=[1,2].map(group=>harder.find(i=>bank[i].shift===group)).filter(i=>i!=null);
+  const pool=schoolNCS[k]?[...variety,...lab.slice(0,1),...harder,...lab,...cases,...ids]:[...lab.slice(0,1),...ids,...cases];
   ids=toss([...new Set(pool)].slice(0,n),roll)
  }
  if(!ids.length)return;

@@ -87,11 +87,12 @@ function retroPage(){
  so.g=g;so.stage=stage;
  const top=(tier==='book'?bookStatus(k):'')+`<div class="row rHead"><a href="${fieldPath(k,param)+'/'+(tier||'base')}">‹ 게임 선택</a><b style="color:${color}">${icon} ${name}　${stage}단계 · ${tierName(tier)}</b>${taskButton()}</div>`;
  const nav=`<nav class="rLevels" aria-label="난이도">${ramp(5).map(i=>`<a aria-label="${i+1}단계" class="${i+1===stage?'active':''}" href="${retroPath(k,param,g,i+1,tier)}">${v?.won[param]&1<<i?'★ ':''}${i+1}단계</a>`).join('')}</nav>`;
+ const updated=old?.sid===param&&old.stage===stage&&(old.tier||'')===tier&&old.ver!==pack.ver;
  const start=soloButton('r-begin',g,r?.prize?'새 판 시작':'게임 시작','prime');
  const strip=`<div class="rStrip">${scoutArt(f.selected,f.levels[f.selected])}<div><small>${world[0]} · ${genre} · 최고 ${v?.best[stage-1]||0}점</small><h2>${esc(pack.title)}</h2></div></div>`;
  if(!r)return top+`<section class="sCard rBox">${strip}${schoolNav(k,param,tier||'base',g,stage)}${nav}<p class="rStory">${esc(incident(k)[0])}</p>
  <p>${help}</p><p class="sGold">정답 보너스　${power}</p><small>${schoolCount(pack)}문항으로 한 판을 완주하면 과제를 제출할 수 있어요.</small>
- ${pack.school?'<details><summary>출발 단원 개념 복습</summary>'+studyTable(pack.pairs)+'</details>':studyTable(pack.pairs)}<div class="row">${start}${old&&!old.prize?tag('진행 중인 판으로',retroPath(k,old.sid,g,old.stage,old.tier).slice(6)):''}</div></section>`;
+ ${pack.school?'<details><summary>출발 단원 개념 복습</summary>'+studyTable(pack.pairs)+'</details>':studyTable(pack.pairs)}<div class="row">${start}${old&&!old.prize?updated?'<small>문제가 수정되어 이번 판은 새로 시작해요. 이전에 획득한 보상은 그대로예요.</small>':tag('진행 중인 판으로',retroPath(k,old.sid,g,old.stage,old.tier).slice(6)):''}</div></section>`;
  if(r.prize){
   const score=retroScore(pack,r);
   return top+`<section class="sCard rBox fFinal">${strip}<h1>★ ${name} 완주</h1><p>${esc(incident(k)[8])}</p><b class="sGold">${retroRelics[g]} · 완주 단계 ${retroStars(v).reduce((a,b)=>a+b,0)}/5</b>

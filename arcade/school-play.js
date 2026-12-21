@@ -19,16 +19,13 @@ function schoolEntry(k,list){
  if(!e&&k==='career-ncs')return `<section class="schoolEntry"><div><b>NCS · 10개 영역별 실전</b><small>각 영역에서 표와 지문을 읽고 업무 판단에 도전하세요. 원문은 수업 코드로 열어요.</small></div>${tag('영역 선택 · 🔒 원문','ncs')}</section>`;
  if(!e)return '';
  const v=vaultFor(k),n=schoolNCS[k],g=schoolGame(k);
- return `<div class="schoolEntry"><div><b>${n?'NCS 고교 실전 · '+(n.length+3)+'문항':'고교 실전 · '+cabinets[g][0]}</b><small>${n?'표·조건·지문을 읽고 실제 업무의 판단에 도전하세요.':'현장 자료를 해석하고 계산과 조건 변경에 도전하세요.'}</small></div><div class="row">
+ return `<div class="schoolEntry"><div><b>${n?'NCS 학년별 연습 · '+(n.length+3+newNCS(k).length)+'문항':'고교 실전 · '+cabinets[g][0]}</b><small>${n?'고3 실전은 표와 지문을 비교합니다. 계산·추론 문제를 가장 먼저 만납니다.':'현장 자료를 해석하고 계산과 조건 변경에 도전하세요.'}</small></div><div class="row">
  <a class="prime" href="${retroPath(k,e.sid,g,1,schoolDefault(k))}">실전 게임 시작</a>
  ${v?`<a class="chip" href="${retroPath(k,e.sid,g,1,'book')}">🔒 원문 문제 · 코드 입력</a>`:''}
  </div></div>`
 }
 function schoolGame(k){
  return ({'ncs-math':0,'ncs-problem':4,'ncs-comm':2,'ncs-resource':1,'ncs-info':1,'ncs-tech':4,'ncs-org':3,'ncs-ethic':2,'ncs-self':5,'ncs-relation':2})[k]??retroRank(examTracks[k]?.parent||k)[0]
-}
-function caseRank(q){
- return (q.table?140:0)+(q.cond?.length||0)+q.prompt.length+q.choices.length*10+(q.hard?50:0)
 }
 function schoolSet(k,tier,pack){
  if(!tier||tier==='base')return null;
@@ -39,10 +36,8 @@ function schoolSet(k,tier,pack){
   return {data:[],bank:rows}
  }
  if(ncs){
-  const ordered=ncs.filter(q=>q.choices.length>=4).sort((a,b)=>caseRank(b)-caseRank(a));
-  const hard=ordered.filter(q=>q.hard||q.table||q.cond?.length>50);
-  const bank=tier==='h3'?hard.slice(0,Math.max(10,Math.ceil(hard.length*.8))):tier==='h2'?ordered.slice(0,Math.ceil(.78*ordered.length)):ordered;
-  return {data,bank,trade:tradeCase(k)}
+  const bank=[...(tier==='h3'?curatedNCS(k):ncs),...newNCS(k)];
+  return {data,bank}
  }
  const track=examTracks[k];
  let bank=track?practiceCases[k].map(([prompt,a,b,c,d,ex])=>({prompt,choices:[a,b,c,d],ex,answer:0})):[];
@@ -68,10 +63,7 @@ function schoolProblem(pack,r,i){
  let q;
  if(tier==='book')q=bank[seq[i]];
  else if(schoolNCS[pack.e.scope]){
-  const labCount=tier==='h1'?1:tier==='h2'?1+seed%2:[0,1,1,2][seed%4];
-  if(i<len-labCount)q=bank[seq[i]];
-  else if(tier==='h3'&&labCount===1)q=data[2];
-  else q=data[(tier==='h3'?1:0)+i-(len-labCount)]
+  q=ncsSequence(pack.e.scope,tier,seed,len)[i];
  }else if(i===0)q=lessonCase(pack,seed,tier);
  else if(tier==='h1'&&i===1)q=bank[seq[0]];
  else if(tier==='h3'&&i===len-1&&pack.school.trade.length)q=pack.school.trade[0];
@@ -110,8 +102,11 @@ function bookStatus(k){
  return `<div class="row"><b>${esc(vaultFor(k)[1])} · ${rows.length}문항 사용 가능</b><button data-book-close type="button">다시 잠그기</button></div>`
 }
 function ncsFour(k,seed){
- const rows=schoolNCS[k].filter(q=>q.choices.length===4).sort((a,b)=>caseRank(b)-caseRank(a));
- return toss(rows.slice(0,Math.ceil(rows.length*.75)),rnd(seed))
+ const roll=rnd(seed),rows=[...newNCS(k),...curatedNCS(k).filter(q=>q.choices.length===4)];
+ return toss(rows,roll).map(q=>{
+  if(q.fixed)return q;
+  const order=toss(ramp(4),roll);return {...q,choices:order.map(n=>q.choices[n]),answer:order.indexOf(q.answer),fixed:true}
+ })
 }
 function skillCard(k){
  if(!schoolNCS[k])return '';
