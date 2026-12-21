@@ -105,7 +105,8 @@ a{color:#154f61}a:focus-visible,button:focus-visible,select:focus-visible{outlin
      }
    }
    $('course-title').textContent=course.name+' · 수업 순서';document.title=course.name+' · 수업 순서';
-   const select=$('mobile-source'),list=$('source-list'),frame=$('native'),buttons=[];
+   const select=$('mobile-source'),list=$('source-list'),buttons=[];
+   let frame=$('native');
    const labels={board:'교사용 슬라이드',custom:'수업 전체 목차',module:'설명·실습 모듈'};
    function pick(index,remember){
      if(!Number.isInteger(index)||!course.sources[index])index=0;
@@ -113,9 +114,16 @@ a{color:#154f61}a:focus-visible,button:focus-visible,select:focus-visible{outlin
      if(next.origin!==new URL(sourceBase).origin)throw Error('공식 수업 주소를 확인하세요.');
      select.value=String(index);buttons.forEach((b,i)=>b.setAttribute('aria-current',String(i===index)));
      const lessonURL=classURL(next.href);
-     const placeholder=$('message');placeholder.replaceChildren();placeholder.textContent='교사용 수업 자료를 불러오는 중입니다.';
+     // 자료를 바꾸는 즉시 이전 버튼과 그 자료의 뒤로 가기 기록을 함께 분리한다.
+     const placeholder=$('message'),previous=frame;
+     placeholder.textContent=entry.name+' 자료를 여는 중입니다.';placeholder.hidden=false;
+     frame=previous.cloneNode(false);
      frame.title=entry.name+' · 실제 수업과 활동지';frame.src=lessonURL;frame.hidden=false;
-     $('separate').href=lessonURL;$('message').hidden=true;
+     frame.addEventListener('load',event=>{
+       if(event.currentTarget===frame&&!frame.hidden)placeholder.hidden=true;
+     },{once:true});
+     previous.replaceWith(frame);
+     $('separate').href=lessonURL;
      if(remember){const u=new URL(location.href);u.searchParams.set('source',String(index+1));history.replaceState(null,'',u.href);}
    }
    for(const kind of ['custom','board','module']){
