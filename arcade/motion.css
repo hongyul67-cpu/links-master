@@ -26,4 +26,4 @@
 @keyframes saucer{from{transform:translate(-95%,5%) rotate(-7deg)}to{transform:translate(75%,-6%) rotate(7deg)}}
 @keyframes catchMove{from{left:1%}to{left:99%}}
 @keyframes catchPop{0%{transform:scale(1.35)}50%{transform:scale(.76) rotate(-12deg)}100%{transform:scale(1)}}
-@media(prefers-reduced-motion:reduce){.capture [data-cmd=catch],.catchTrack{display:none}.impactNum{opacity:0}}
+body.calm .impactNum,body.calm .backFire{display:none}.capture .moves [data-cmd=collect]{flex:2}

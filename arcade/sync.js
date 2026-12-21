@@ -2,28 +2,33 @@
 // 손님은 이 브라우저에만 저장한다. 로그인 세션은 탭을 닫을 때까지 보관한다.
 const $=s=>document.querySelector(s), storageKey='factory-arcade.guest.v2.';
 let profiles={},user=null,client,versions={},pending=new Set(),busy=false,loading=false,issue='',offline=false;
+const saveKeys=[...parts,'solo',...team,...Object.keys(examTracks)];
+const saveTitle=k=>WORLDS[k]?.[0]||soloBooks[k]?.[1]||examTracks[k]?.title||'자유 모험';
+const blankFor=k=>parts.includes(k)?fresh():starterSave();
+const recordValid=(p,k)=>parts.includes(k)?validProfile(p,k):validSolo(p)&&validExam(p,k);
 function guest(k){
  try{
   const p=JSON.parse(localStorage.getItem(storageKey+k));
-  if(validProfile(p,k))return p;
+  if(recordValid(p,k))return p;
  }catch{offline=true}
- return fresh()
+ return blankFor(k)
 }
 function asGuest(){
  user=null;issue='';offline=false;versions={};pending.clear();
- for(const k of parts)profiles[k]=guest(k);
+ for(const k of saveKeys)profiles[k]=guest(k);
 }
 function syncLabel(){
  const status=loading?'연결 중':issue||(user?(pending.size||busy?'저장 중…':'동기화 완료'):offline?'임시 사용 중':'손님 · 이 기기 저장');
  $('#account').innerHTML=`<button class="status ${issue?'alert':''}" data-cmd="status">${status}</button><button data-cmd="account" ${loading?'disabled':''}>${user?esc(user.email.split('@')[0])+' ▾':'로그인 · 가입'}</button>`
 }
 async function pull(){
- const {data,error}=await client.from('arcade_saves').select('part,version,payload').eq('player',user.id);
+ const tables=await Promise.all(['arcade_saves','arcade_solo'].map(t=>client.from(t).select('part,version,payload').eq('player',user.id)));
+ const error=tables.find(res=>res.error)?.error, data=tables.flatMap(res=>res.data||[]);
  if(error)throw error;
  let result={},v={};
- for(const k of parts){result[k]=fresh();v[k]=0}
+ for(const k of saveKeys){result[k]=blankFor(k);v[k]=0}
  for(const row of data){
-  if(!parts.includes(row.part)||!validProfile(row.payload,row.part))throw Error('format');
+  if(!saveKeys.includes(row.part)||!recordValid(row.payload,row.part))throw Error('format');
   result[row.part]=row.payload;v[row.part]=row.version;
  }
  return {result,v};
@@ -58,7 +63,7 @@ async function flush(){
   const k=[...pending][0],v=versions[k],payload=structuredClone(profiles[k]);
   pending.delete(k);
   try{
-   const db=client.from('arcade_saves');
+   const db=client.from(parts.includes(k)?'arcade_saves':'arcade_solo');
    const q=v?db.update({version:v+1,payload}).eq('player',user.id).eq('part',k).eq('version',v):db.insert({part:k,version:1,payload});
    const {error,data}=await q.select('version').maybeSingle();
    if(error&&error.code!=='23505')throw error;
@@ -84,10 +89,10 @@ async function signOut(){
 const notice='실명이나 이메일 대신 별명을 쓰세요. 이메일로 비밀번호를 찾을 수 없으니 다른 곳과 다른 비밀번호를 만들고 따로 기억해 두세요.';
 function accountDialog(join=false){
  if(user){
-  const available=parts.filter(k=>!versions[k]&&!pending.has(k)&&guest(k).last);
+  const available=saveKeys.filter(k=>!versions[k]&&!pending.has(k)&&guest(k).last);
   modal(`<h2>${esc(user.email.split('@')[0])}</h2>
    <p>이 탭에 로그인되어 있습니다. 다른 기기에서 이어 하려면 ‘동기화 완료’를 확인하고 같은 아이디로 로그인하세요. 공용 기기에서는 꼭 로그아웃하세요.</p>
-   ${available.length&&!issue?'<h3>손님 진도 가져오기</h3><p>본인이 이 브라우저에서 진행한 게임만 고르세요. 계정 기록이 비어 있는 게임만 표시합니다.</p>'+available.map(k=>`<button data-cmd="import" data-val="${k}">${WORLDS[k][0]} · Lv.${level(guest(k))} 가져오기</button>`).join(''):''}
+   ${available.length&&!issue?'<h3>손님 진도 가져오기</h3><p>본인이 이 브라우저에서 진행한 게임만 고르세요. 계정 기록이 비어 있는 게임만 표시합니다.</p>'+available.map(k=>`<button data-cmd="import" data-val="${k}">${saveTitle(k)} · Lv.${level(guest(k))} 가져오기</button>`).join(''):''}
    <div class="row"><button data-cmd="pull">${issue==='저장 재시도'?'다시 저장':'최신 기록 불러오기'}</button><button data-cmd="logout">로그아웃</button></div>`);return
  }
  modal(`<h2>${join?'새 계정 만들기':'이어 하기'}</h2>
@@ -118,7 +123,7 @@ function accountDialog(join=false){
    const {data,error}=await client.auth.signInWithPassword({email:id+'@arcade.invalid',password});
    if(error){err.textContent=join?'가입되었습니다. 로그인 화면에서 다시 로그인해 주세요.':'아이디와 비밀번호를 확인하거나 잠시 뒤 다시 시도하세요.';return}
    await connect(data.user);closeModal();route();
-   if(!issue&&parts.some(k=>guest(k).last&&!versions[k]))accountDialog()
+   if(!issue&&saveKeys.some(k=>guest(k).last&&!versions[k]))accountDialog()
   }catch{err.textContent='네트워크 연결을 확인해 주세요.'}
   finally{dlg.oncancel=null;dlg.querySelectorAll('button').forEach(b=>b.disabled=false)}
  };
@@ -131,6 +136,6 @@ document.addEventListener('visibilitychange',async()=>{
  try{
   const {result,v}=await pull();
   if(who!==user||busy||pending.size||loading||issue)return;
-  if(parts.some(k=>v[k]>versions[k])){profiles=result;versions=v;route();toast('다른 기기에서 저장한 진도를 불러왔어요.')}
+  if(saveKeys.some(k=>v[k]>versions[k])){profiles=result;versions=v;route();toast('다른 기기에서 저장한 진도를 불러왔어요.')}
  }catch{/* 다음 저장 시 다시 확인 */}
 });

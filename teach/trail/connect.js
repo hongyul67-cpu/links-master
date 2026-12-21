@@ -42,7 +42,13 @@
       .then(r=>r.ok?r.json():{}).catch(()=>({}));
   }
   const lessonPage=path=>new URL(path,location.origin).pathname.replace(/\/index\.html$/,'/');
+  function challengePath(id,path){
+    let n=17;
+    for(const c of path)n=(Math.imul(n,31)+c.charCodeAt(0))>>>0;
+    return '/links-master/arcade/#solo/'+id+'/s'+n.toString(36);
+  }
   function gamesForSlide(id,title,unit,path,links){
+    links.append(anchor('이 장 혼자 도전',challengePath(id,path),'match'));
     gameUnits().then(map=>{
       const list=map[id];
       if(!links.isConnected||!Array.isArray(list))return;
@@ -186,7 +192,9 @@
         for (let j=0;j<list.length;j++){
           const url=new URL(list[j][1],location.origin);
           if (!path||route(url)!==route(path))continue;
-          const slide=info.bp||new URL(path,location.origin).searchParams.get('bp-slide');
+          const params=new URL(path,location.origin).searchParams;
+          const slide=info.bp||params.get('bp-slide')||params.get('bp-sheet');
+          if(!info.module&&!info.bp&&['module-stage','teacherUnit','w'].some(k=>params.has(k)&&params.get(k)!==url.searchParams.get(k)))continue;
           if(info.bp&&url.searchParams.get('bp-slide')!==info.bp)continue;
           if(info.module){
             const a=norm(list[j][0]),b=norm(info.module.title);
@@ -248,6 +256,7 @@
     }else if(here==='/links-master/semester/course-order.html'){
       const key=loc.searchParams.get('course'),before=$('#separate');
       if(registry[key]&&before&&!$('.top .trail-button')){
+        before.before(anchor('혼자 도전','/links-master/arcade/#solo/'+key,'go-course'));
         before.before(trigger(key,'자료 연결',()=>{
           const embedded=$('#native');
           try {

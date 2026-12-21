@@ -67,7 +67,7 @@ dialog{color:white;background:#141f34;border:1px solid #435474;border-radius:19p
  .hint{font-size:13px;gap:4px;padding:7px 8px}.hint span{display:none}.moves{padding:0 6px 7px;gap:4px}.moves button{font-size:13px;padding:7px 2px;line-height:1.25}.moves i{display:block;font-size:11px}.moves small{font-size:11px}.moves .art{font-size:16px}
  .quiz{margin-top:8px;padding:12px}.quiz .row{font-size:13px}.answers{gap:5px}.answers button{font-size:14px;padding:8px 6px;gap:5px;line-height:1.35;min-height:48px}.answers i{min-width:20px;height:22px;font-size:11px}.feedback,.prompt{font-size:14px}.question{font-size:16px;gap:5px;margin:7px 0 10px}.question .sample{width:125px}
 }
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.flash{display:none}}
+body.calm *,body.calm *:before,body.calm *:after{animation:none!important;transition:none!important}body.calm .flash{display:none}
 .shopline,.shelf{display:grid;align-items:center;gap:9px;grid-template-columns:1fr auto;padding:8px 0;border-bottom:1px solid var(--border)}
 .shopline small,.shelf small{display:block}.shopline button{font-size:14px;padding:8px 11px}.shopline button:not(:disabled),.shelf small,.loot{color:#ffde8b}
 dialog h3{font-size:18px;color:var(--tone);margin-top:18px}.shelf{grid-template-columns:1fr 1fr;border:0;max-height:240px;overflow:auto}.shelf a{border:1px solid var(--border);border-radius:9px;padding:9px;font-size:14px}

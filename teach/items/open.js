@@ -17,7 +17,12 @@
     a.href=url.href;a.target='_blank';a.rel='noopener noreferrer';
     return a;
   }
-  function actions(kind,paths) {
+  function challengePath(id,path){
+    let n=17;
+    for(const c of path)n=(Math.imul(n,31)+c.charCodeAt(0))>>>0;
+    return '/links-master/arcade/#solo/'+id+'/s'+n.toString(36);
+  }
+  function actions(kind,paths,id) {
     const bar=el('div','actions');
     if (kind===3) bar.append(link(paths[0],'게임 열기'));
     if (kind===1 || kind===0) bar.append(link(paths[1],'슬라이드'));
@@ -25,6 +30,7 @@
       if (paths[3]) bar.append(link(paths[2],'PC 활동지'),link(paths[3],'A4 인쇄'));
       else bar.append(link(paths[2],'PC·A4 활동지'));
     }
+    if(kind<3&&paths[1])bar.append(link(challengePath(id,paths[1]),'이 장 혼자 도전'));
     return bar;
   }
   function card(row) {
@@ -37,12 +43,12 @@
       const list=el('ol');
       for (const slide of row.links) {
         const item=el('li');
-        item.append(el('strong','',slide[0]),actions(0,slide));
+        item.append(el('strong','',slide[0]),actions(0,slide,row.id));
         list.append(item);
       }
       section.append(list);
       box.append(section);
-    } else box.append(actions(row.type,row.links));
+    } else box.append(actions(row.type,row.links,row.id));
     return box;
   }
   function render() {

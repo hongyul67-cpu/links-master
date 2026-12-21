@@ -293,6 +293,7 @@
   @media(max-width:355px){.paths button{font-size:12px}.paths #gameCount{font-size:11px;margin-left:2px}}
   body.game-view #wkbox{display:none!important}
   #gameShelf[hidden]{display:none!important}
+  #moreGames:not([hidden]){display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}#moreGames a{color:#b0f6df;background:#143343;border:1px solid #3d6571;border-radius:10px;font-size:14px;padding:8px 13px;text-decoration:none;font-weight:bold}#moreGames a:hover{border-color:#8cebd3}
   #unitGames{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:12px 15px;margin-bottom:12px;color:#aaf4de;background:linear-gradient(110deg,#123942,#1b2a48);border-radius:12px;border:1px solid #35636f;font-weight:bold;text-decoration:none}
   #unitGames[hidden]{display:none}#unitGames span{font-size:13px;color:#d0e0ee}#unitGames:hover{border-color:#8cebd3}
   #vaultBtn,#vault button{font:inherit;font-weight:650;font-size:14px;border:1px solid #49597a;background:#25324b;color:var(--tx);border-radius:9px;padding:8px 12px;cursor:pointer}
@@ -347,6 +348,7 @@
     <nav id="labTiles" class="tilesHub" aria-label="전용 실습 선택" hidden></nav>
     <div id="labArea" hidden></div>
     <nav id="tilesHub" class="tilesHub" aria-label="분야별 찾기"></nav>
+    <div id="moreGames"><a href="arcade/#solo" target="_blank" rel="noopener">과목별 모험 · 도감 ↗</a><a href="arcade/#solo/exams" target="_blank" rel="noopener">자격증 CBT ↗</a><a href="arcade/#solo/ncs" target="_blank" rel="noopener">NCS ↗</a><a href="arcade/#solo/basic" target="_blank" rel="noopener">기초 국영수 ↗</a></div>
     <a id="unitGames" href="arcade/" target="_blank" rel="noopener"><b>공장섬 · 단원별 수업 게임 ↗</b><span>4가지 게임 · 분야와 단원 선택 · 손님 가능</span></a>
     <div class="shortcuts">
       <button data-kind="fav" title="이 브라우저에서 저장한 도구">★ 즐겨찾기 <span id="favN">0</span></button>
@@ -578,7 +580,8 @@
 <script src="teach/materials.js?v=1221p1"></script>
 <script src="teach/share.js?v=1218c"></script>
 <script src="game-art.js?v=1221p1"></script>
-<script src="game-shelf.js?v=1221b"></script>
+<script src="game-shelf.js?v=1221f"></script>
+<script src="arcade/hub.js?v=1"></script>
 <script type="text/plain" id="hubsrc">
 const GH_USER = "hongyul67-cpu";
 const VIEWER  = "https://hongyul67-cpu.github.io/links/s.html";   // 공유 모음 뷰어(공개 저장소)
@@ -798,6 +801,7 @@ function itemHTML(o){
         ${relatedTools(t)}
         ${cardHasFiles(t)?cardLessons(t):""}
         ${openClass(cardCourses(t))}
+        ${window.subjectArcade?.card(t.repo)||''}
       </div></div>`;
 }
 function cardsFor(cat){
@@ -1156,7 +1160,7 @@ function paintPath(q,k,tokens){
   caption=labPick>=0?'각 실습의 학생 주소를 복사해 전달하세요.':'실습 분야를 골라 주세요';
  }else if(active==='cert'){
   links=cert?.labs||[];
-  html='<div class="bridge"><b>'+esc(cert?.label||'자격증을 선택하세요')+'</b><small>'+(cert?'기존 도구 '+cert.items.length+'개 · 연계 실습 '+links.length+'건':'카드 숫자는 관련 수업과 연습의 합계입니다.')+'</small>'+lessonRef('원문과 참고 자료','sources')+'</div>'+renderLabs(links);
+  html='<div class="bridge"><b>'+esc(cert?.label||'자격증을 선택하세요')+'</b><small>'+(cert?'기존 도구 '+cert.items.length+'개 · 연계 실습 '+links.length+'건':'카드 숫자는 관련 수업과 연습의 합계입니다.')+'</small>'+(window.subjectArcade?.cert(cert?.label||'')||'')+lessonRef('원문과 참고 자료','sources')+'</div>'+renderLabs(links);
   caption=cert?.items.length?'관련 수업 도구':cert?'연계 실습 · 자격시험 전체 범위는 원문에서 확인하세요.':'선택한 자격증의 자료가 여기에 열립니다.';
  }else if(k==='0'){
   html='<div class="bridge"><b>도면·가공 수업 보강 12건</b><button class="btnToLab" type="button" id="toDraw">실습 목록</button>'+lessonRef('P3 받침판 실습','D04')+'</div>';
@@ -1172,6 +1176,9 @@ function applySearch(){
   const filtered=curDist!=='전체'||onlyLessons.checked;
   const k=q?'search':(kind==='home'&&filtered?'all':kind);
   const pickGame={0:['forge','용광로 방어전'],1:['fab','졸라맨 팩토리'],6:['pulse','볼트 덱'],2:['port','파도섬 리그']}[k];
+  const moreGames=byId('moreGames'),worldId=pickGame?.[0]||({3:'lab',4:'work'})[k];
+  moreGames.hidden=pathMode!=='subjects';
+  moreGames.querySelector('a').href='arcade/#solo'+(worldId?'/area/'+worldId:'');
   const jump=byId('unitGames');
   jump.hidden=pathMode!=='subjects'||(!pickGame&&k!=='home'&&k!=='all');
   jump.href='arcade/'+(pickGame?'#'+pickGame[0]:'');
@@ -1997,6 +2004,6 @@ function smFill(){
   }).catch(function(){ sb.classList.add("off"); });
 }
 </script>
-<script defer src="/links-master/teach/trail/connect.js?v=1218k"></script>
+<script defer src="/links-master/teach/trail/connect.js?v=1221f"></script>
 </body>
 </html>
