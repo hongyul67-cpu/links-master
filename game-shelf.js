@@ -117,7 +117,7 @@ section{margin:17px 0 0}.sectionHead{margin-bottom:9px}.sectionHead h3{font-size
 <div class="head"><div class="brand"><svg viewBox="0 0 28 24"><path d="M10 5h8c5 0 6 3 7 8l1 5c.6 4-3.3 5-6 1l-2-3h-8l-2 3c-2.7 4-6.6 3-6-1l1-5c1-5 2-8 7-8Zm4 0V2h3M7 11h5m-2.5-2.5v5M18 12h.4m2-3h.4"/></svg><h1>수업 게임</h1></div>
 <button class="original" id="leave">링크 허브 <svg viewBox="0 0 24 24"><path d="M5 19 18 6M7 6h11v11"/></svg></button></div>
 <a href="arcade/" target="_blank" rel="noopener" style="display:block;padding:11px 14px;border:1px solid #366578;border-radius:10px;color:#aaf4de;background:#15313f;font-weight:700;margin-bottom:12px">공장섬 · 단원별 성장 게임 4종 ↗　<small>분야와 단원 선택 · 로그인 없이도 가능</small></a>
-<div style="display:flex;gap:12px;flex-wrap:wrap;margin:12px 0 18px"><a href="arcade/#solo" style="padding:8px;color:#aaf4de;border:1px solid #366578;border-radius:8px" target="_blank" rel="noopener">과목별 모험 · 도감 ↗</a><a href="arcade/#solo/exams" style="padding:8px;color:#aaf4de;border:1px solid #366578;border-radius:8px" target="_blank" rel="noopener">자격증 CBT ↗</a><a href="arcade/#solo/ncs" style="padding:8px;color:#aaf4de;border:1px solid #366578;border-radius:8px" target="_blank" rel="noopener">NCS 10개 영역 ↗</a><a href="arcade/#solo/basic" style="padding:8px;color:#aaf4de;border:1px solid #366578;border-radius:8px" target="_blank" rel="noopener">기초 국영수 ↗</a></div>
+<div style="display:flex;gap:12px;flex-wrap:wrap;margin:12px 0 18px"><a href="arcade/#solo" style="padding:8px;color:#aaf4de;border:1px solid #366578;border-radius:8px" target="_blank" rel="noopener">🎮 과목별 게임 · 과제 ↗</a><a href="arcade/#solo/exams" style="padding:8px;color:#aaf4de;border:1px solid #366578;border-radius:8px" target="_blank" rel="noopener">자격증 CBT ↗</a><a href="arcade/#solo/ncs" style="padding:8px;color:#aaf4de;border:1px solid #366578;border-radius:8px" target="_blank" rel="noopener">NCS 10개 영역 ↗</a><a href="arcade/#solo/basic" style="padding:8px;color:#aaf4de;border:1px solid #366578;border-radius:8px" target="_blank" rel="noopener">기초 국영수 ↗</a></div>
 <div class="tools">
 <nav class="switch" aria-label="게임 분류" id="tabs"><button id="course">과목 게임 <span id="cn"></span></button><button id="mission">현장 미션 <span id="mn"></span></button></nav>
 <div class="shortcuts" id="crumb" hidden><button class="backlink" id="back"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>과목 목록</button><h2 id="picked" aria-live="polite"></h2></div>
@@ -198,7 +198,7 @@ function link(href,name,note,tone){
 }
 function tile(i){
  const [name,b,games]=courses[i],only=games.length===1;
- const note=only?'<small class="go">바로 실행 '+svg('go')+'</small>':'<small>게임 '+games.length+'개 '+svg('next')+'</small>';
+ const note=only?'<small class="go">🎮 게임 시작 '+svg('go')+'</small>':'<small>게임 '+games.length+'개 '+svg('next')+'</small>';
  const image=only&&window.lessonPicture?.(courses[i][4],'p1');
  const inner=(image?'<span class="symbol mini">'+image.replace('0 0 160 68','2 0 83 68')+'</span>':'<span class="symbol">'+svg(symbols[i])+'</span>')+'<span class="label"><b>'+safe(name)+'</b>'+note+'</span>';
  return only?'<a class="card" data-play="'+courses[i][4]+'-p1" href="'+safe(games[0][2])+'" rel="noopener noreferrer" target="_blank">'+inner+'</a>':'<button class="card" data-course="'+courses[i][4]+'" data-i="'+i+'">'+inner+'</button>';

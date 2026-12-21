@@ -42,14 +42,14 @@ function xp(p){
 }
 function home(){
  $main.innerHTML=`<section class="welcome"><div><p class="eyebrow">FACTORY ISLAND</p><h1>오늘은 어디로 갈까요?</h1></div><span>분야와 단원을 고르면 그 내용만 나와요.</span></section>
- <div class="soloLaunch"><a href="#solo"><i class="sPet"></i>과목별 모험 · 도감</a><a href="#solo/exams">자격증 CBT</a><a href="#solo/ncs">NCS</a><a href="#solo/basic">기초 국영수</a><a href="#solo/solo/games">혼자 놀기 ›</a></div>
+ <div class="soloLaunch"><a href="#solo"><i class="sPet"></i>🎮 과목별 모험 · 도감</a><a href="#solo/exams">자격증 CBT</a><a href="#solo/ncs">NCS</a><a href="#solo/basic">기초 국영수</a><a href="#solo/solo/games">혼자 놀기 ›</a></div>
  <section class="posters">${parts.map((k,i)=>{
  const [name,title,type,desc,color]=WORLDS[k],p=profiles[k],u=allUnits.find(u=>u.id===p.last);
  return `<article style="--tone:${color}">
  <a class="poster" href="#${k}" aria-label="${name} · ${title}">${sky(k)}<div class="cast">${hero(k,p)}</div>
  <div class="posterText"><small>0${i+1}　 ${name}</small><div><b>${type}</b><h2>${title}</h2><span>${desc}</span></div></div><i class="enter">↗</i></a>
  <div class="row progress">${xp(p)}${u?`<a href="${pathOf(u.id)}${p.runs[u.id]?'/play':''}">${u.name} ${p.runs[u.id]?'이어서':'다시'} ›</a>`:`<a href="#${k}">분야 선택 ›</a>`}</div>
- </article>`}).join('')}</section><footer>${user?'동기화 완료 후 다른 기기에서 같은 아이디로 로그인하세요.':'가입 없이 바로 시작해요. 손님 진도는 이 브라우저에만 남아요.'} <a href="class.html" target="_blank" rel="noopener">60개 단원 수업 링크표 ↗</a><a href="../master.html">링크 허브 ↗</a></footer>`
+ </article>`}).join('')}</section><footer>${user?'동기화 완료 후 다른 기기에서 같은 아이디로 로그인하세요.':'가입 없이 바로 시작해요. 손님 진도는 이 브라우저에만 남아요.'} <a class="chip" href="#assign">교사용 · 게임 과제 만들기</a><a href="class.html" target="_blank" rel="noopener">60개 단원 수업 링크표 ↗</a><a href="../master.html">링크 허브 ↗</a></footer>`
 }
 function select(label,key,val,list){
  return `<label><span>${label}</span><select id="${key}" aria-label="${label}">${list.map(([key,text])=>`<option value="${key}" ${String(val)===String(key)?'selected':''}>${text}</option>`).join('')}</select></label>`
@@ -71,15 +71,15 @@ function library(){
  const banner=`<div class="banner">${sky(k)}<div class="cast">${hero(k,p)}</div><div><b>${name}　/　${type}</b><h1>${title}</h1>${xp(p)}</div></div>`;
  const list=c?c.units.map((v,i)=>{
   const t=p.stats[v.id],r=p.runs[v.id];
-  return `<a href="${pathOf(v.id)}"><small>UNIT ${String(i+1).padStart(2,'0')}</small><h3>${v.name}　›</h3><span>${r?'진행 중 '+(r.i+1)+' / '+r.queue.length:t?.rounds?'★ '+(t.stars||1)+' · '+t.rounds+'회 완료':'4~8문제'} ${t?.missed.length?' · 오답 '+t.missed.length:''}</span></a>`
- }):choicesHere.map(([id,f])=>`<a href="#${k}/${id}"><small>${f.units.length}개 단원 · ${f.units.filter(q=>p.stats[q.id]?.rounds).length}개 완료</small><h3>${f.title}　›</h3><span>${f.units.map(q=>q.name).join(' · ')}</span></a>`);
+  return `<a href="${pathOf(v.id)}"><small>🎮 UNIT ${String(i+1).padStart(2,'0')}</small><h3>${v.name}　›</h3><span>${r?'진행 중 '+(r.i+1)+' / '+r.queue.length:t?.rounds?'★ '+(t.stars||1)+' · '+t.rounds+'회 완료':'4~8문제'} ${t?.missed.length?' · 오답 '+t.missed.length:''}</span></a>`
+ }):choicesHere.map(([id,f])=>`<a href="#${k}/${id}"><small>🎮 ${f.units.length}개 단원 · ${f.units.filter(q=>p.stats[q.id]?.rounds).length}개 완료</small><h3>${f.title}　›</h3><span>${f.units.map(q=>q.name).join(' · ')}</span></a>`);
  const resume=p.last&&p.runs[p.last]?`<a href="${pathOf(p.last)}/play">${allUnits.find(t=>t.id===p.last).name} 이어서 ›</a>`:'';
- return gameNav()+banner+`<div class="row soloShortcut"><a class="chip" href="#solo/${s||'area/'+k}">전체 소단원 · 혼자 도전 ›</a>${s?`<a class="chip" href="#solo/${s}/crew">${c.title} 동료 도감</a>`:''}</div>`+(u?lesson():`<div class="sectionTitle"><h2>${c?c.title+' · 단원 선택':'분야 선택'}</h2>${resume}</div><section class="options">${list.join('')}</section>`)
+ return gameNav()+banner+`<div class="row soloShortcut"><a class="chip" href="#solo/${s||'area/'+k}">🎮 전체 소단원 · 혼자 도전 ›</a>${s?`<a class="chip" href="#solo/${s}/crew">${c.title} 동료 도감</a>`:''}</div>`+(u?lesson():`<div class="sectionTitle"><h2>${c?c.title+' · 단원 선택':'분야 선택'}</h2>${resume}</div><section class="options">${list.join('')}</section>`)
 }
 function lessonLink(u){return `<a class="chip" href="https://hongyul67-cpu.github.io${u.path}" target="_blank" rel="noopener noreferrer">수업 자료 ↗</a>`}
 function lesson(){
  const {k,p,c,u,d,speed}=ctx,t=p.stats[u.id],r=p.runs[u.id];
- return `<div class="sectionTitle"><h2>${u.name}</h2><div class="row">${lessonLink(u)}<button data-cmd="copy">수업 링크 복사</button></div></div>
+ return `<div class="sectionTitle"><h2>${u.name}</h2><div class="row">${lessonLink(u)}<button data-cmd="copy">수업 링크 복사</button>${taskButton()}</div></div>
  <div class="row">${fieldLink(ctx.s,c.units.indexOf(u),profiles[ctx.s])}<a class="chip" href="#solo/${ctx.s}/map">과목 탐험 지도</a></div>
  <div class="setup">
  <section class="panel"><p class="eyebrow">01　먼저 배우기</p>
@@ -158,6 +158,7 @@ function route(){
  document.body.style.setProperty('--tone',w?w[4]:'#74f5d0');
  document.title=(w?w[1]:'단원별 수업 게임')+' · 공장섬';
  if(issue==='불러오기 실패'){$main.innerHTML='<h2>진도를 불러오지 못했어요.</h2><p>저장된 내용을 보호하기 위해 잠시 멈췄습니다.</p><button data-cmd="pull">다시 불러오기</button><button data-cmd="logout">손님으로 전환</button>';return}
+ if(k==='assign')return assignmentPlanner();
  if(k==='solo')return soloRoute();
  if(!w)return home();
  const p=profiles[k],s=COURSES[s0]?.part===k?s0:'',c=COURSES[s],u=c?.units.find(v=>v.id===id),settings=/^[012]-[012](-[0-3])?$/.test(mode);
@@ -169,8 +170,8 @@ function result(r){
  const {u,p,c,k}=ctx,t=p.stats[u.id],next=c.units[c.units.indexOf(u)+1];
  $main.innerHTML=gameNav()+`<section class="result panel"><div class="cast">${hero(k,p)}</div><p class="eyebrow">${r.hp&&!r.foe?'전투 승리':'학습 완료'}</p>
  <h1>${u.name}　${r.points} / ${r.queue.length}</h1><p>최고 ${r.peak}연속 정답　·　단원 오답 ${t.missed.length}개</p><p class="loot">완주 부품 ◆ +${r.loot}${r.bonusTotal?' · 드론 '+(r.catches||0)+'회 포획 ◆ +'+r.bonusTotal:''}　${'★'.repeat(t.stars||0)} ${t.boss?'🏆 보스 격파':''}</p>${t.missed.length?'<small>틀린 문항을 두 번 맞히면 오답 목록에서 졸업합니다.</small>':''}${xp(p)}
- ${r.discoveries?.length?`<p class="loot">상대 도감 등록　${r.discoveries.join(' · ')}</p>`:''}<div class="row">${t.missed.length?'<button class="prime" data-cmd="review">오답만 복습</button>':''}<a class="chip" href="${pathOf(u.id)}">다시 배우기</a>${r.learned?'훈련 진도 +'+r.learned:''}${fieldLink(ctx.s,c.units.indexOf(u),profiles[ctx.s])}<a class="chip" href="#solo/${ctx.s}/map">수호자 만나기</a><a class="chip" href="#solo/${ctx.s}/crew">과목 동료 · 부품 +${r.petMetal} ›</a>${next?`<a class="chip" href="${pathOf(next.id)}">다음 단원 · ${next.name} ›</a>`:`<a href="#${k}">다른 분야 ›</a>`}${lessonLink(u)}</div></section>`;
- ring(true)
+ ${taskSlot()}${r.discoveries?.length?`<p class="loot">상대 도감 등록　${r.discoveries.join(' · ')}</p>`:''}<div class="row">${t.missed.length?'<button class="prime" data-cmd="review">오답만 복습</button>':''}<a class="chip" href="${pathOf(u.id)}">다시 배우기</a>${r.learned?'훈련 진도 +'+r.learned:''}${fieldLink(ctx.s,c.units.indexOf(u),profiles[ctx.s])}<a class="chip" href="#solo/${ctx.s}/map">수호자 만나기</a><a class="chip" href="#solo/${ctx.s}/crew">과목 동료 · 부품 +${r.petMetal} ›</a>${next?`<a class="chip" href="${pathOf(next.id)}">다음 단원 · ${next.name} ›</a>`:`<a href="#${k}">다른 분야 ›</a>`}${lessonLink(u)}</div></section>`;
+ battleTask(c,u,k,r);ring(true)
 }
 document.addEventListener('change',e=>{
  const {k,s}=ctx;

@@ -30,13 +30,17 @@
       if (paths[3]) bar.append(link(paths[2],'PC 활동지'),link(paths[3],'A4 인쇄'));
       else bar.append(link(paths[2],'PC·A4 활동지'));
     }
-    if(kind<3&&paths[1])bar.append(link(challengePath(id,paths[1]),'이 장 혼자 도전'));
+    if(kind<3&&paths[1]){
+      const target=challengePath(id,paths[1]);
+      bar.append(link(target.replace('/'+id+'/s','/'+id+'/field/s'),'🎮 이 장 게임 · 과제'),link(target,'장별 미니게임'));
+    }
     return bar;
   }
   function card(row) {
     const box=el('article'), tag=el('div','meta');
     tag.append(el('span','type t'+row.type,types[row.type]),el('span','',row.info));
     box.append(tag,el('h3','',row.title));
+    if(row.type===0&&row.links.length)tag.append(link(challengePath(row.id,row.links[0][1]).replace('/'+row.id+'/s','/'+row.id+'/field/s'),'🎮 첫 장 게임'));
     if (row.type===0) {
       const section=el('details');
       section.append(el('summary','','슬라이드와 활동지 '+row.links.length+'장 보기'));

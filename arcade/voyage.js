@@ -154,7 +154,7 @@ function voyagePage(){
  const {p,k,id,root,param,t}=so,v=voyageOf(p),a=areaNumber(id),[land,guide,foe,,,spots]=charts[a];
  const [intro,field,journal,prompt,yes,no,no2,ex,end]=incident(k),chapter=activeChapter(k,id),n=+param-1;
  const hunt=natural(n,2)&&!hasLoot(v,n)&&(v.stage>=[1,2,4][n]||n===2&&v.medals);
- const title=`<div class="sectionTitle"><h2>${land}　/　${t?.title||chapter[0]}</h2>${tag('반복 훈련',k+'/drill')}</div>`;
+ const title=`<div class="sectionTitle"><h2>${land}　/　${t?.title||chapter[0]}</h2><div class="row">${tag('🎮 소단원 게임',k+'/field')}${taskButton()}</div></div>`;
  if(v.battle&&!hunt)return title+guardScreen(a,v,v.battle);
  const chart=chartView(a,v,hunt?n:-1);
  let body='';
@@ -168,12 +168,12 @@ function voyagePage(){
   ${v.wrong>0?`<p>${ex}</p>${soloButton('v-study',0,'단서 다시 확인','prime')}`:''}`
  }else if(v.stage===2){
   const mini=soloBooks[id][4];
-  body=`<h2>해독 성공 · ${yes}</h2><p>${ex}</p><p>${routeReady(p)?'이 과목의 훈련 기록을 찾았어요. 수호자를 만날 준비가 됐습니다.':'이 과목에서 반복 훈련 한 바퀴, 미니게임 한 판 또는 시험 제출 중 하나를 마치세요.'}</p>
+  body=`<h2>해독 성공 · ${yes}</h2><p>${ex}</p><p>${routeReady(p)?'이 과목의 훈련 기록을 찾았어요. 수호자를 만날 준비가 됐습니다.':'이 과목에서 소단원 게임 한 판, 반복 훈련 한 바퀴, 미니게임 한 판 또는 시험 제출 중 하나를 마치세요.'}</p>
   <div class="row">${routeReady(p)?soloButton('v-field',0,'수호자 만나기 ›','prime'):''}${tag('반복 훈련',k+'/drill')}${tag(soloTypes[mini][0]+' 1단계',k+'/play/'+mini+'/1')}${tag('과목으로',k)}</div>`
  }else if(v.stage===3)body=guardSetup(a,v);
  else{
   const next=team[team.indexOf(id)+1],linked=next&&areaNumber(next)===a;
-  body=`<h2 class="sGold">★ ${foe} 격파 · 귀환!</h2><small>${esc(v.final||'')}</small><p>${end}</p>
+  body=`<h2 class="sGold">★ ${foe} 격파 · 귀환!</h2><small>${esc(v.final||'')}</small><p>${end}</p>${taskSlot()}
   ${!t&&linked?`<p>다음 연락은 ${saveTitle(next)}에서 왔어요. “${incident(next)[0]}”</p>${tag('다음 이야기 ›',next+'/map')}`:tag('같은 분야 탐험','area/'+soloBooks[id][0])}
   <div class="row">${soloButton('v-again',0,'다른 난이도에 도전')}${tag('합성 연구소',k+'/fusion')}${fieldLink(k,p.studyFocus||0,p)}</div>`
  }

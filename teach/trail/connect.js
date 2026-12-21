@@ -24,6 +24,9 @@
     const u=new URL(path,location.origin);
     if (u.origin!==location.origin || !/^\/[^/]/.test(path)) throw Error('경로를 확인해 주세요.');
     const n=el('a',text+' ↗',cls);
+    if(u.pathname==='/links-master/arcade/'&&/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec\/?(?:\?sec=[^#\s]+)?$/.test(loc.searchParams.get('rc'))){
+      for(const key of ['rc','sec','fixcls','cls','max','grade','dept','name'])if(loc.searchParams.has(key))u.searchParams.set(key,loc.searchParams.get(key));
+    }
     n.href=u.href;n.target='_blank';n.rel='noopener noreferrer';
     return n;
   }
@@ -48,7 +51,8 @@
     return '/links-master/arcade/#solo/'+id+'/s'+n.toString(36);
   }
   function gamesForSlide(id,title,unit,path,links){
-    links.append(anchor('이 장 혼자 도전',challengePath(id,path),'match'));
+    const target=challengePath(id,path);
+    links.append(anchor('🎮 이 장 게임 · 과제',target.replace('/'+id+'/s','/'+id+'/field/s'),'match'),anchor('장별 미니게임',target,'match'));
     gameUnits().then(map=>{
       const list=map[id];
       if(!links.isConnected||!Array.isArray(list))return;
@@ -68,7 +72,7 @@
         const nav=document.querySelector('.lnav-unit');
         if(!nav||nav.parentElement.querySelector('[data-arcade]'))return;
         const group=el('span','','lnav-unit');group.dataset.arcade='1';
-        for(const [name,url] of matches)group.append(anchor('공장섬 · '+name,url,'lnav-game'));
+        for(const [name,url] of matches)group.append(anchor('🎮 '+name,url,'lnav-game'));
         nav.after(group);
       }
       attach();
@@ -246,7 +250,7 @@
         const hit=entries.filter(([id,r])=>r[0]===path);
         for (const [id]of hit){
           const own=card.querySelector('a.go-course[href*="course='+id+'"]');
-          if(!own && !card.querySelector('.go-course')){
+          if(!own && !card.querySelector('.go-course:not(.arcade-link)')){
             const jump=anchor('수업 열기','/links-master/semester/course-order.html?course='+id,'go-course');
             card.append(jump);
           }
@@ -256,7 +260,7 @@
     }else if(here==='/links-master/semester/course-order.html'){
       const key=loc.searchParams.get('course'),before=$('#separate');
       if(registry[key]&&before&&!$('.top .trail-button')){
-        before.before(anchor('혼자 도전','/links-master/arcade/#solo/'+key,'go-course'));
+        before.before(anchor('🎮 소단원 게임','/links-master/arcade/#solo/'+key+'/field','go-course'));
         before.before(trigger(key,'자료 연결',()=>{
           const embedded=$('#native');
           try {
@@ -274,7 +278,7 @@
         if (ex)ex.textContent='수업 예시 · 아래 세 버튼은 같은 장입니다';
         if(major){
           const total=registry[id][2];
-          major.after(trigger(id,total?'자료 연결 · 실습과 게임 '+total+'개':'자료 연결 · 장별 실습 보기'));
+          major.after(anchor('🎮 이 과목 게임','/links-master/arcade/#solo/'+id+'/field','trail-button'),trigger(id,total?'장별 자료 연결':'장별 실습 보기'));
         }
       }
     } else {
@@ -284,11 +288,11 @@
       const sheet=$('#bp-sheet-button'),moduleOpen=$('#module-order-open');
       if(sheet){
         let b=$('#bp-head .trail-button');
-        if(!b){b=trigger(id,'연결',context);b.title='이 장의 실습과 관련 자료';sheet.after(b);}
+        if(!b){b=trigger(id,'🎮 연결',context);b.title='이 장의 실습과 관련 자료';sheet.after(b);}
         if(b.hidden!==sheet.hidden)b.hidden=sheet.hidden;
       }
       if(moduleOpen&&!$('#trail-module')){
-        const b=trigger(id,'이 장 자료 연결',context);b.id='trail-module';moduleOpen.after(b);
+        const b=trigger(id,'🎮 이 장 자료 연결',context);b.id='trail-module';moduleOpen.after(b);
       }
       if(!moduleOpen&&!$('#trail-home')&&!sheet?.getClientRects().length&&!loc.searchParams.has('hubPlay')&&!/cbt|exam\/(quiz|test)/i.test(here)){
         const launch=[...document.querySelectorAll('a,button')].find(el=>

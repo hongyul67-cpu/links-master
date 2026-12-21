@@ -1,0 +1,64 @@
+.taskPlan,.taskHelp{max-width:820px;margin:18px auto}.taskPlan label{display:grid;gap:7px;font-weight:bold}.taskPlan select{width:100%;min-width:0;max-width:100%;color:#fff}.taskPlan details{margin-top:15px}.taskPlan .fIntro{margin-top:0}.taskPlan select:disabled{color:#c2cfdb;opacity:1}
+.fPill,.fEntry,.fIntro,.fResult,.fBar,.fRoster summary{display:flex;align-items:center;gap:10px}
+.sCard a.fPill,.fPill{justify-self:start;background:#243e4a;border:1px solid #467373;border-radius:20px;color:#95ffde;padding:5px 12px;font-size:14px}
+a.fPill:hover{color:#102737;background:#90ffd9}
+.fEntry,.fIntro,.fPaths article,.fResult{background:linear-gradient(120deg,#1f354d,#111e32);border-radius:16px;border:1px solid #34526a;padding:14px 18px;margin:16px 0}
+.fEntry{color:var(--tone);font-size:19px}.fEntry strong{margin-left:auto;font-size:28px}
+.fEntry:hover{border-color:var(--tone)}.fEntry small,.fUnit details a{display:block}
+.fCourse .sPick,.fUnit>a:first-child{display:grid;gap:8px;color:inherit}.fCourse .sPick:hover,.fUnit>a:first-child:hover{color:var(--tone)}.fCourse{align-content:stretch;grid-template-rows:1fr auto}
+.fUnit summary{color:#ccdcee;font-size:15px}.fUnit details a{padding:9px 0;border-bottom:1px solid #334661}
+.fUnit details a:hover{color:var(--tone)}.fUnit{align-content:stretch;grid-template-rows:auto 1fr auto auto}
+.sPet.scout{background-image:url(scouts.webp)}.sPet.scout.phase2{background-image:url(rangers.webp)}.sPet.scout.phase3{background-image:url(champions.webp)}
+.sPet.sentinel{background-image:url(sentinels.webp)}
+.fEntry .scout,.fRoster .scout{width:58px;flex:none}.fRoster{padding:8px 16px;margin:16px 0}.fRoster summary{cursor:pointer;flex-wrap:wrap;font-weight:800}.fRoster summary span{margin-left:auto}
+.fCollection,.fPaths,.fIntro{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fCollection{grid-template-columns:repeat(auto-fill,minmax(min(130px,44%),1fr));gap:10px}
+.fCollection>div{background:#101a2e;border-radius:12px;padding:10px;display:flex;align-items:center;flex-direction:column;gap:6px;text-align:center}
+.fCollection .scout{width:min(88px,100%)}.fCollection button{width:100%;margin-top:auto;font-size:14px}
+.fIntro{padding:0;overflow:hidden;grid-template-columns:40% 1fr}.fIntro>div:last-child{display:grid;gap:8px;padding:18px 18px 18px 0;justify-items:start}
+.fIntro p{font-size:15px}.fIntro .fScene{min-height:100%;border-radius:0}
+.fPaths article{overflow:hidden;padding:0}.fPaths article>div+div{padding:16px;display:grid;gap:7px}
+.fPaths .fScene{border-radius:0}.fPaths p{font-size:15px;color:#dce6f5}
+.fPlay,.fFinal{width:min(100%,820px);margin:12px auto;display:grid;gap:10px}
+.fPlay .sCard{gap:10px;padding:16px}.fPlay h2{font-size:clamp(18px,2.4vw,23px);line-height:1.4}
+.fPlay .drillAnswers{gap:8px}.fPlay .drillAnswers button{min-height:46px;padding:10px 14px}
+.fScene{position:relative;isolation:isolate;overflow:hidden;border-radius:15px;width:100%;aspect-ratio:2.45;background:url(frontier.webp) no-repeat 0 0/200% 300%;box-shadow:inset 0 -25px 30px #08183066;container-type:inline-size}
+.fScene.duel{background-image:url(depths.webp)}.fPlay .fScene,.fFinal .fScene{min-height:155px;aspect-ratio:3.45}
+.fScene .sPet{position:absolute;bottom:5%;width:21%;filter:drop-shadow(0 4px 3px #092042ba)}
+.fScene .trailPet{left:var(--step);margin-left:-10%}.fScene .sentinel{right:5%;width:24%}
+.fBar{justify-content:space-between;position:absolute;top:0;width:100%;padding:9px;z-index:3}
+.fBar b,.fPosts i{color:white;border:1px solid #ffffff61;border-radius:50px;background:#0b1725e0;padding:4px 11px;font-size:14px}
+.fBar b:first-child{color:#ffd88c;letter-spacing:1px}.duel .fBar b:first-child{color:#ffacb7}
+.fPosts{position:absolute;inset:31% 12% auto;display:flex;justify-content:space-between}
+.fPosts i{font-size:16px;font-style:normal;font-weight:900;box-shadow:0 0 0 4px #0002}
+.fPosts i.on,.fScene.clear .fPosts i{background:#fff182;color:#784402;box-shadow:0 0 25px #fff431}
+.fScene.clear .sentinel{opacity:0}.fFlash{position:absolute;left:32%;bottom:28%;font-size:clamp(24px,6vw,53px);color:#fffaaa;filter:drop-shadow(0 0 6px #ff9a16)}
+.fResult{justify-content:space-between;flex-wrap:wrap;margin:0}.fResult b{color:var(--tone)}
+.assignment{display:grid;gap:6px;text-align:center;background:#0e1a30;border:1px solid #354863;padding:14px;border-radius:14px;margin:10px 0}
+.assignment button{margin:0 auto!important;width:min(100%,360px);opacity:1!important}
+.assignment .taskOffer{color:var(--tone)}
+#taskQR{text-align:center}#taskQR img{width:min(100%,260px);height:auto;image-rendering:pixelated}
+#taskForm small{display:block;margin:10px auto}
+@media (prefers-reduced-motion:no-preference){
+ body:not(.calm) .fScene .scout{animation:fBounce 2.1s infinite ease-in-out}
+ body:not(.calm) .fScene .sentinel{animation:fProwl 2.8s infinite ease-in-out}
+ body:not(.calm) .fScene.strike .sentinel{animation:fHit .52s ease-out,fProwl 2.8s .52s infinite}
+ body:not(.calm) .fScene.bump .scout{animation:fHit .5s ease-out}
+ body:not(.calm) .fScene.clear .sentinel{animation:fFade .7s both}
+ body:not(.calm) .fScene.strike .fFlash{animation:fRay .55s ease-out both}
+ body:not(.calm) .fScene.signal.strike .scout{animation:fHop .6s ease-out}
+ @keyframes fBounce{50%{transform:translateY(-5%) rotate(-3deg)}}
+ @keyframes fHop{0%{transform:translateX(-25%)}50%{transform:translate(-10%,-24%) rotate(6deg)}}
+ @keyframes fProwl{50%{transform:translate(-6%,-8%) rotate(3deg) scale(1.04)}}
+ @keyframes fHit{40%,70%{filter:brightness(2);transform:translateX(8%) rotate(5deg)}55%{transform:translateX(-5%)}}
+ @keyframes fRay{from{opacity:0;left:21%}40%{opacity:1}to{left:80%;opacity:0;transform:scale(2)}}
+ @keyframes fFade{from{opacity:1}to{opacity:0;transform:translateY(35%) scale(.25) rotate(20deg)}}
+}
+@media(max-width:680px){
+ .fIntro,.fPaths{grid-template-columns:1fr;gap:10px}.fIntro>div:last-child{padding:4px 14px 16px}
+ .fPaths{margin:14px 0}.fPaths article{margin:0}.fPaths .fScene,.fIntro .fScene{aspect-ratio:3}
+ .fRoster summary span{font-size:13px}.fBar b{font-size:12px}.fPlay .sCard,.fFinal{padding:12px}
+ .fPlay .fScene .sPet,.fFinal .fScene .sPet{width:25%}.fPlay .row b{font-size:14px}
+ .fPlay .row{gap:6px}.fPlay>.row .chip{padding:5px 9px}.fPlay .drillAnswers button{font-size:15px}
+ .fPosts{top:28%}.fPosts i{font-size:12px;padding:3px 8px}
+}

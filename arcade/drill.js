@@ -132,7 +132,7 @@ function drillMenu(){
  return drillOrigin().html+`<section class="sCard"><h1>${saveTitle(k)} · 반복 훈련</h1><p>개념 찾기 → 뜻 설명 → 응용 → 실전 도전. 단원 전투 완주와 수호자전 정답도 인정해요. 맞힌 개념부터 단계가 올라갑니다. 틀린 문제는 다른 개념을 연습한 뒤 다시 등장해요.</p></section>
  <section class="sGrid">${packs.map((pack,i)=>{
   const d=p.study?.[pack.key];
-  return `<a class="sCard" href="${drillKey(k,i)}${drillOrigin().end}"><small>${shortCode(i+1)}　 ${pack.track?saveTitle(pack.track):'과목 실전'}</small><h3>${esc(pack.name)}</h3><meter value="${drillRank(d)}" max="12"></meter><span>${drillRank(d)} / 12　·　${d?.rounds||0}회 완주 ›</span></a>`
+  return `<a class="sCard" href="${drillKey(k,i)}${drillOrigin().end}"><small>🎮 ${shortCode(i+1)}　 ${pack.track?saveTitle(pack.track):'과목 실전'}</small><h3>${esc(pack.name)}</h3><meter value="${drillRank(d)}" max="12"></meter><span>${drillRank(d)} / 12　·　${d?.rounds||0}회 완주 ›</span></a>`
  }).join('')}</section>${tag('과목으로',k)}`
 }
 function drillButtons(q,order,pick,cmd){
@@ -142,7 +142,7 @@ function drillPage(){
  const {k,p,param,root}=so,pack=practiceList(k)[+param];
  if(!param||!pack)return drillMenu();
  const d=p.study?.[pack.key],key=pack.track,track=examTracks[key],title=track?track.title:'과목 응용';
- const source=drillOrigin(),header=source.html+`<div class="sectionTitle"><h2>${esc(pack.name)}</h2><div class="row">${tag('다른 훈련',k+'/drill'+(source.end?'/list'+source.end:''))}${soloButton('share',0,'훈련 링크 복사')}</div></div>`;
+ const source=drillOrigin(),header=source.html+`<div class="sectionTitle"><h2>${esc(pack.name)}</h2><div class="row">${tag('다른 훈련',k+'/drill'+(source.end?'/list'+source.end:''))}${soloButton('share',0,'훈련 링크 복사')}${taskButton()}</div></div>`;
  if(!d)return header+`<section class="sCard"><p class="eyebrow">먼저 배우기</p><div>${studyTable(pack.pairs)}</div><p>4개 개념을 세 번씩 맞히면 ‘${title}’ 실전 도전이 열립니다.</p>${soloButton('d-start',0,'개념 훈련 시작','prime')}</section>`;
  const final=drillRank(d)===12&&d.pick===-1,i=d.cursor;
  const stage=d.rank[i]-(d.pick===i?1:0),pick=final?d.exam:d.pick;
@@ -155,7 +155,7 @@ function drillPage(){
  ${final?'<small>자체 제작한 연습 문제입니다. 실제 시험의 출제 범위와 다를 수 있어요.</small>':''}
  <h2>${esc(q.prompt)}</h2>${q.art||''}${drillButtons(q,order,pick,final?'d-test':'d-pick')}
  ${pick>=0?`<div class="sReview"><b>${pick===q.answer?'정답 · ◆ +'+(final?6:1):'다시 확인　'+esc(q.choices[q.answer])}</b><p>${esc(q.ex)}</p></div>
- ${final?next!==-1?soloButton('d-more',next,d.testsThis>=set.length?'틀린 문제 다시 풀기':'다음 실전 문제 ›','prime'):`<div class="row"><b class="sGold">★ 실전 통과</b>${key?`<a class="prime" href="#solo/${key}">${title} 연습실 ›</a>${outLink('기존 학습 자료','/'+track.url)}`:''}${tag('탐험 지도',k+'/map')}${soloButton('d-reset',0,'한 바퀴 더')}</div>`:soloButton('d-next',0,drillRank(d)===12?'실전 문제 열기 ›':'다음 문제 ›','prime')}`:''}
+ ${final?next!==-1?soloButton('d-more',next,d.testsThis>=set.length?'틀린 문제 다시 풀기':'다음 실전 문제 ›','prime'):`<div class="row"><b class="sGold">★ 실전 통과</b>${key?`<a class="prime" href="#solo/${key}">${title} 연습실 ›</a>${outLink('기존 학습 자료','/'+track.url)}`:''}${tag('탐험 지도',k+'/map')}${soloButton('d-reset',0,'한 바퀴 더')}</div>${taskSlot()}`:soloButton('d-next',0,drillRank(d)===12?'실전 문제 열기 ›':'다음 문제 ›','prime')}`:''}
  </div>`
 }
 function drillAction(cmd,i){

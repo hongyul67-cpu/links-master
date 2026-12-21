@@ -35,7 +35,7 @@ async function soloRoute(){
   $main.innerHTML=soloLobby(k,mode);return
  }
  const t=examTracks[k],id=t?.parent||k;
- let data;
+ let data,chapters;
  if(id!=='solo'){
   try{
    if(!soloCache.has(id)){
@@ -44,6 +44,7 @@ async function soloRoute(){
     soloCache.set(id,unpack(await res.json()))
    }
    data=soloCache.get(id)
+   if(mode==='field'&&param&&t?.type!=='cert')chapters=await fieldChapters(id,data)
   }catch{
    if(serial===pageSerial&&hash===location.hash)$main.innerHTML='<p class="sWait">수업 목차 연결을 확인해 주세요.</p><a class="chip" href="#solo">과목 목록</a> '+soloButton('reload',0,'다시 불러오기');
    return
@@ -52,11 +53,15 @@ async function soloRoute(){
  if(serial!==pageSerial||hash!==location.hash||!profiles[k])return;
  const p=profiles[k],root='#solo/'+k,lesson=data?.entries.find(x=>x.sid===mode);
  if(lesson&&lesson.scope!==k&&(k===id||t?.type!=='cert')){location.replace(hash.replace('#solo/'+k+'/', '#solo/'+lesson.scope+'/'));return}
+ if(data&&mode==='field'&&k===id){
+  const origin=data.entries.find(x=>x.sid===param);
+  if(origin&&origin.scope!==k){location.replace(fieldPath(origin.scope,origin.sid));return}
+ }
  const entries=data?.entries.filter(x=>!t||x.scope===k)||[];
  if(mode==='cbt'&&p.cbt?.run&&p.last!==hash){p.last=hash;save(k)}
  const area=soloBooks[id]?.[0];
  document.title=saveTitle(k)+' · 공장섬';document.body.style.setProperty('--tone',areaStyle[trackIndex(id)]||areaStyle[0]);
- so={k,id,p,t,data,entries,root,area,mode,param,lev,lesson,hash,serial};
+ so={k,id,p,t,data,chapters,entries,root,area,mode,param,lev,lesson,hash,serial};
  if((lesson||mode==='play')&&Object.hasOwn(soloTypes,param)&&(+lev>=1&&+lev<=12&&Number.isInteger(+lev))&&(param!=='restore'||lesson)&&(param!=='match'||data)){
   const seed=intSeed(k+'|'+mode+'|'+param+'|'+lev),stage=+lev;
   const bag=COURSES[id]?.units;
@@ -74,13 +79,13 @@ async function soloRoute(){
  paintSolo()
 }
 function soloLobby(k,mode){
- let top=`<nav class="sNav"><a href="#">← 수업 게임</a>${tag('전체 모험','')}${Object.entries(practiceGroups).map(([id,g])=>tag(g[0],id)).join('')}${tag('자유 모험','solo/games')}</nav>`;
+ let top=`<nav class="sNav"><a href="#">← 수업 게임</a>${tag('전체 모험','')}${Object.entries(practiceGroups).map(([id,g])=>tag(g[0],id)).join('')}${tag('자유 모험','solo/games')}<a class="chip" href="#assign">교사용 · 과제 만들기</a></nav>`;
  const current=Object.hasOwn(practiceGroups,k)?practiceGroups[k]:null,group=k==='area'&&Object.hasOwn(soloGroups,mode)?mode:'';
  const card=id=>{
   const p=profiles[id],entry=soloBooks[id],t=examTracks[id];
-  return `<a href="#solo/${id}" class="sCard sPick"><span>${t?examBank(id).length+'문제 · 최고 '+(p.cbt?.best||0)+'점':entry[2]+'개 단원 · '+entry[3]+'장'}</span>
+  return `<article class="sCard fCourse"><a href="#solo/${id}" class="sPick"><span>${t?examBank(id).length+'문제 · 최고 '+(p.cbt?.best||0)+'점':entry[2]+'개 단원 · '+entry[3]+'장'}</span>
   <h3>${saveTitle(id)}</h3><small>${t?soloBooks[t.parent][1]:islandStory[id][0]}</small>
-  <div class="row">${partnerArt(p)}<b>도감 ${friendCount(p)}/12</b><small>${landmarks[voyageOf(p).stage]}</small> <b>›</b></div></a>`
+  <div class="row">${partnerArt(p)}<b>도감 ${friendCount(p)}/12</b><small>${landmarks[voyageOf(p).stage]}</small> <b>›</b></div></a>${gamePill(id,null,t?'게임 연습':'소단원 게임')}</article>`
  };
  const started=[...team,...Object.keys(examTracks),'solo'].filter(id=>profiles[id].last);
  let out=`<div class="sHero vista">${roomScene(current?k==='exams'?0:k==='basic'?4:5:group?Object.keys(soloGroups).indexOf(group):1)}<div><p class="eyebrow">공장섬　 /　 혼자 도전</p><h1>${current?current[2]:group?soloGroups[group]:'내 과목에서 키우는 동료'}</h1><p>${current?'과목마다 시험과 오답, 동료 도감이 따로 저장돼요.':'지도에서 과목을 고르세요. 한 과목만으로도 동료 12종을 모아 진화·합성할 수 있어요.'}</p></div>${petArt(current?6:11,3,'float')}</div>`;
@@ -92,7 +97,7 @@ function soloLobby(k,mode){
 function soloNav(){
  const {k,t,area,p,root}=so;
  return `<div class="sNav">${tag('← 모험','')}${t?tag(practiceGroups[groupKey(k)][0],groupKey(k)):area?tag(soloGroups[area],'area/'+area):''}
- <a href="${root}" class="sName">${saveTitle(k)}</a>${k==='solo'?'':tag('탐험 지도',k+'/map')+tag('반복 훈련',k+'/drill')}${tag('혼자 놀기',k+'/games')}${tag('작업실',k+'/room')}<a class="chip sBuddy" href="${root}/crew">${partnerArt(p)}도감 ${friendCount(p)}/12　◆ ${p.metal}</a></div>`
+ <a href="${root}" class="sName">${saveTitle(k)}</a>${k==='solo'?'':tag('🎮 소단원',k+'/field')+tag('탐험 지도',k+'/map')+tag('반복 훈련',k+'/drill')}${tag('혼자 놀기',k+'/games')}${tag('작업실',k+'/room')}<a class="chip sBuddy" href="${root}/crew">${partnerArt(p)}도감 ${friendCount(p)}/12　◆ ${p.metal}</a></div>`
 }
 function storyPanel(){
  const {k,id,p,root,t}=so,done=p.done.includes(id),next=team[team.indexOf(id)+1];
@@ -102,7 +107,7 @@ function storyPanel(){
  <h1>${t?.type==='cert'?t.title+' 도전':title}</h1>
  <p>${t?.type==='cert'?'5문제부터 도전해요. 첫 만점으로 이 과목의 금빛 휘장을 완성하세요.':mission}</p>
  ${loot?`<b class="sGold">${earned?'★ 획득　':'☆ 목표　'}${t?t.title+' 휘장'+(earned?'':' · 만점 도전'):loot}</b>`:''}
- ${!t&&loot&&!done?'<small>같은 수업 장에서 기록 복원과 실습 한 판을 마치세요.</small>':''}
+ ${!t&&loot&&!done?'<small>원하는 장의 소단원 게임 한 판 또는 같은 장의 기록 복원과 실습을 마치세요.</small>':''}
  ${!t&&done&&next?`<a href="#solo/${next}">다음 이야기 · ${islandStory[next][0]} →</a>`:''}
  ${xp(p)}</div><a href="${root}/crew">${partnerArt(p,'float')}${partnerName(p)} · ${personal(p)}단계</a></div>`
 }
@@ -112,10 +117,10 @@ function catalogue(){
  const related=Object.keys(examTracks).filter(x=>examTracks[x].parent===id);
  const lessonList=data.units.map(([book,name],u)=>{
   const rows=entries.filter(x=>x.u===u);if(!rows.length)return '';
-  const done=rows.filter(x=>profiles[x.scope]?.proof[x.sid]===3).length;
-  return `<a class="sCard" data-filter="${esc([book,name,...rows.map(a=>a.row[0])].join(' '))}" href="${root}/u${u+1}"><small>${shortCode(u+1)}　 ${esc(book)}</small><h3>${esc(name)}</h3><span>${done} / ${rows.length}장 완료　›</span></a>`
+  const done=rows.filter(x=>lessonWon(profiles[x.scope],x.sid)).length;
+  return `<article class="sCard fUnit" data-filter="${esc([book,name,...rows.map(a=>a.row[0])].join(' '))}"><a href="${root}/u${u+1}"><small>${shortCode(u+1)}　 ${esc(book)}</small><h3>${esc(name)}</h3><span>${done} / ${rows.length}장 완료　›</span></a>${gamePill(rows[0].scope,rows[0].sid,'게임 시작')}</article>`
  }).join('');
- return storyPanel()+mapLink()+roomSceneHeader(k,p,id)+companionLinks(k,p)+`<div class="sNav">${p.last&&p.last!==root?`<a class="prime" href="${esc(p.last)}">이어서 하기 ›</a>`:''}${tag('동료 키우기',k+'/crew')}${tag('미니게임 9종',k+'/games')}
+ return storyPanel()+fieldEntry()+mapLink()+roomSceneHeader(k,p,id)+companionLinks(k,p)+`<div class="sNav">${p.last&&p.last!==root?`<a class="prime" href="${esc(p.last)}">이어서 하기 ›</a>`:''}${tag('동료 키우기',k+'/crew')}${tag('미니게임 10종',k+'/games')}
  ${!t&&COURSES[id]?`<a class="chip" href="#${COURSES[id].part}/${id}">단원 문제 · 전투 ›</a>`:''}
  ${t?tag('연결 과목 · '+saveTitle(id),id):related.map(x=>tag(saveTitle(x)+' 연습',x)).join('')}</div>`+
  (t?examControls(k,p):sideQuestLink(id,p))+
@@ -125,7 +130,7 @@ function catalogue(){
 function unitMenu(){
  const {data,entries,mode,k}=so,u=Number(mode.slice(1))-1,rows=entries.filter(x=>x.u===u);
  if(!rows.length)return catalogue();
- return `<div class="sectionTitle"><h2>${esc(data.units[u][1])}</h2>${tag('다른 단원',k)}</div><section class="sGrid">${rows.map(({row,sid,i,scope})=>`<a class="sCard" href="#solo/${scope}/${sid}"><small>${shortCode(i+1)}　 ${saveTitle(scope)}</small><h3>${esc(row[0])}</h3><span>${['도전 시작','기록 복원 완료','실습 완료','★ 임무 완료'][profiles[scope].proof[sid]||0]} ›</span></a>`).join('')}</section>`
+ return `<div class="sectionTitle"><h2>${esc(data.units[u][1])}</h2>${tag('다른 단원',k)}</div><section class="sGrid">${rows.map(({row,sid,i,scope})=>`<article class="sCard fUnit"><a href="#solo/${scope}/${sid}"><small>${shortCode(i+1)}　 ${saveTitle(scope)}</small><h3>${esc(row[0])}</h3><span>${lessonWon(profiles[scope],sid)?'★ 임무 완료':['도전 시작','기록 복원 완료','실습 완료'][profiles[scope].proof[sid]||0]} ›</span></a>${gamePill(scope,sid,'이 장 게임')}</article>`).join('')}</section>`
 }
 function lessonRoom(){
  const {k,id,p,root,lesson:{row,name,u,i,sid},entries}=so,proof=p.proof[sid]||0;
@@ -135,23 +140,23 @@ function lessonRoom(){
  const point=focused?practiceList(k).findIndex(x=>x.pairs===focused):recommended.length?c.units.indexOf(recommended[0]):-1;
  return `<section class="sCard mission"><div class="row">${tag(name,k+'/u'+(u+1))}${soloButton('share',0,'이 장 링크 복사')}</div>
  <p class="eyebrow">${activeChapter(k,id)[0]}　 /　 ${shortCode(i+1)}장</p><h1>${esc(row[0])}</h1><p>${activeChapter(k,id)[1]}</p>
- <div class="row">${tag(point>=0?'반복 훈련 · '+practiceList(k)[point].name+' → 실전':'과목 훈련 선택 → 실전',k+'/drill/'+(point>=0?point:'list')+'/'+sid)}${tag('과목 탐험',k+'/map')}${outLink('이 장 설명',row[1])}${outLink(row[3]?'PC 활동지':'활동지',row[2])}${outLink('A4 인쇄',row[3])}</div></section>
+ <div class="row">${gamePill(k,sid,'이 장 게임')}${tag(point>=0?'반복 훈련 · '+practiceList(k)[point].name+' → 실전':'과목 훈련 선택 → 실전',k+'/drill/'+(point>=0?point:'list')+'/'+sid)}${tag('과목 탐험',k+'/map')}${outLink('이 장 설명',row[1])}${outLink(row[3]?'PC 활동지':'활동지',row[2])}${outLink('A4 인쇄',row[3])}</div></section>
  <div class="sExam"><div class="sCard"><h2>${proof&1?'✓':'01'}　수업 기록 복원</h2><p>설명을 읽은 뒤 이 장의 제목 조각을 순서대로 모아 보세요.</p>
  <a class="prime" href="${root}/${sid}/restore/1">제목 복원하기 ›</a>
  ${recommended.length?'<small>관련 단원 전투</small>'+recommended.map(v=>`<a class="chip" href="${pathOf(v.id)}">${v.name} ›</a>`).join(''):c?`<a class="chip" href="#${c.part}/${id}">관련 단원 문제 선택</a>`:''}</div>
  <div class="sCard"><h2>${proof&2?'✓':'02'}　보너스 실습</h2><p>과목 개념을 연결하거나 퍼즐 하나를 풀면 완료돼요.</p><div class="row">${[...new Set([first,'match',freeTypes[(u+i+2)%9]])].map(gameLink).join('')}</div></div></div>
- <div class="sNav">${proof===3?'★ 이 장 완료':''}${tag('내 도감',k+'/crew')}${next?tag('다음 장 ›',next.scope+'/'+next.sid):tag('과목으로',k)}</div>`
+ <div class="sNav">${lessonWon(p,sid)?'★ 이 장 완료':''}${tag('내 도감',k+'/crew')}${next?tag('다음 장 ›',next.scope+'/'+next.sid):tag('과목으로',k)}</div>`
 }
 function collectedLessons(){
  const {k,p,entries,id,t}=so;
- const rows=entries.filter(e=>e.scope===k&&p.proof[e.sid]===3);
+ const rows=entries.filter(e=>e.scope===k&&lessonWon(p,e.sid));
  if(!entries.length&&!t)return '';
  const learned=new Set(p.cbt?.mastered||[]),topics=t?t.keys.map((key,i)=>{
   const start=practiceCases[k].length+8*i,progress=ramp(4).filter(j=>learned.has(start+j)||learned.has(start+j+4)).length;
   const labels=topicPairs(key).map(a=>a[0]).join(' · ');
   return `<details class="sCard ${progress===4?'sActive':''}"><summary>${progress===4?'★':'☆'} 개념 카드 ${shortCode(i+1)}　${progress}/4</summary><p>${esc(labels)}</p>${studyTable(topicPairs(key))}</details>`
  }).join(''):'';
- return `<div class="sectionTitle"><h2>${saveTitle(k)} 수집함</h2><small>${t?'시험에서 네 개념을 각각 맞히면 카드에 별이 붙어요.':'기록과 실습을 마친 장이 수업 카드가 됩니다.'}</small></div>
+ return `<div class="sectionTitle"><h2>${saveTitle(k)} 수집함</h2><small>${t?'시험에서 네 개념을 각각 맞히면 카드에 별이 붙어요.':'소단원 게임이나 기록과 실습을 마친 장이 수업 카드가 됩니다.'}</small></div>
  ${topics?`<div class="sGrid">${topics}</div>`:''}
  ${p.done.includes(id)?`<section class="sCard"><b class="sGold">★ ${activeChapter(k,id)[2]}</b><p>${activeChapter(k,id)[1]}</p></section>`:''}
  ${rows.length?`<details class="sCard" open><summary>완성한 수업 카드 ${rows.length}장</summary><div class="sGrid">${rows.map(e=>`<a class="sCard sActive" href="#solo/${k}/${e.sid}"><small>${esc(e.name)}</small><h3>${esc(e.row[0])}</h3><span>★ 다시 도전</span></a>`).join('')}</div></details>`:''}`
@@ -174,9 +179,9 @@ function crewRoom(){
 function gameMenu(){
  const {k,p,root}=so;
  return `<div class="sectionTitle"><h1>혼자 놀기</h1>${tag('동료 키우기',k+'/crew')}</div><p class="sub">단계를 자유롭게 고르세요. 각 게임은 마지막에 연 한 판을 이어서 할 수 있어요.</p>
- <div class="sGrid">${freeTypes.map(key=>{
+ <div class="sGrid">${(k==='solo'?freeTypes:[...freeTypes,'match']).map(key=>{
  const [name,desc,icon,col]=soloTypes[key],r=p.jobs[key],next=ramp(12).find(i=>!p.stars[key+(i+1)]);
- return `<div class="sCard sGame" style="--accent:${col}"><div class="row">${exhibit([3,4,2,5,8,0,6,11,10][freeTypes.indexOf(key)])}<h2>${name}</h2></div><p>${desc}</p>
+ return `<div class="sCard sGame" style="--accent:${col}"><div class="row">${exhibit(key==='match'?7:[3,4,2,5,8,0,6,11,10][freeTypes.indexOf(key)])}<h2>${name}</h2></div><p>${desc}</p>
  <a class="prime" href="${r&&!r.reward?esc(r.path):root+'/play/'+key+'/'+((next??0)+1)}">${r&&!r.reward?'이어서 하기':(next??0)+1+'단계 시작'} ›</a>
  <div class="sStages">${ramp(12).map(i=>`<a href="${root}/play/${key}/${i+1}">${i+1}<small>${'★'.repeat(p.stars[key+(i+1)]||0)||'·'}</small></a>`).join('')}</div></div>`
  }).join('')}</div>`
@@ -219,20 +224,21 @@ function playRoom(){
  if(r.reward){
   const evolved=r.before!==r.after;
   return `<section class="sCard sVictory">${petArt(r.pet,r.after,'float')}<p class="stars">${'★'.repeat(r.stars)}</p><h1>${evolved?crewNames[r.pet]+' 진화!':name+' 완료!'}</h1>
-  <p>부품 ◆ +${r.reward}　경험치 +${r.xp}　·　${crewNames[r.pet]} ${r.after}단계</p>
+  <p>부품 ◆ +${r.reward}　경험치 +${r.xp}　·　${crewNames[r.pet]} ${r.after}단계</p>${taskSlot()}
   ${r.promoted?`<h2>★ ${activeChapter(k,so.id)[2]} 획득</h2><p>${activeChapter(k,so.id)[0]} 임무를 완수했습니다.</p>`:''}
-  <div class="row">${lesson?`<a class="prime" href="${back}">${p.proof[lesson.sid]===3?'다음 수업 선택':'남은 임무 도전'} ›</a>`:r.stage<12?`<a class="prime" href="${root}/play/${r.kind}/${r.stage+1}">다음 단계 →</a>`:''}
+  <div class="row">${lesson?`<a class="prime" href="${back}">${lessonWon(p,lesson.sid)?'다음 수업 선택':'남은 임무 도전'} ›</a>`:r.stage<12?`<a class="prime" href="${root}/play/${r.kind}/${r.stage+1}">다음 단계 →</a>`:''}
   ${tag('동료 키우기',k+'/crew')}${k==='solo'?'':tag('탐험으로',k+'/map')}${soloButton('again',0,'한 판 더')}${lesson?'':leave}</div></section>`
  }
  const ready=r.started;
- return `<section class="sCard sPlay" style="--accent:${col}"><div class="row"><h2>${icon}　${name}</h2><small>${lesson?'수업 임무':r.stage+' / 12단계'}</small>${leave}</div><p>${desc}</p>
+ return `<section class="sCard sPlay" style="--accent:${col}"><div class="row"><h2>${icon}　${name}</h2><small>${lesson?'수업 임무':r.stage+' / 12단계'}</small>${taskButton()}${leave}</div><p>${desc}</p>
  <div class="sPuzzle">${ready?boardGame(r,m):`<h3>${r.kind==='restore'?'원래 제목을 읽어 보세요':esc(so.topic)+' · 먼저 배우기'}</h3>${r.kind==='restore'?`<h2>${esc(lesson.row[0])}</h2>${outLink('설명 자료',lesson.row[1])}`:'<div>'+studyTable(m.set)+'</div>'}${soloButton('begin',0,'기억했어요 · 도전 시작','prime')}`}</div>
  ${ready?`<div class="row"><small>동작 ${r.steps}회 · 실수 ${r.errors}회</small>${soloButton('undo',0,'되돌리기','',!r.log.length)}${soloButton('again',0,'처음부터')}${['restore','match'].includes(r.kind)?soloButton('learn',0,'다시 배우기'):''}</div>`:''}</section>`
 }
 function paintSolo(){
  const {p,k,hash,mode,run,t,data,lesson}=so;
  if(!p||p!==profiles[k]||hash!==location.hash)return;
- $main.innerHTML=soloNav()+(run?playRoom():k!=='solo'&&mode==='map'?voyagePage():k!=='solo'&&mode==='drill'?drillPage():mode==='growth'?growthPage():mode==='fusion'?fusionPage():mode==='room'?atelier():mode==='crew'?crewRoom()+treasureShelf()+rivalGuide(k,p)+collectedLessons():mode==='games'?gameMenu():t&&mode==='cbt'?testPage(k,p):t&&mode==='learn'?learnExam(k,p):lesson?lessonRoom():data&&/^u\d+$/.test(mode)?unitMenu():catalogue())
+ $main.innerHTML=soloNav()+((mode==='field'&&data)?fieldPage():run?playRoom():k!=='solo'&&mode==='map'?voyagePage():k!=='solo'&&mode==='drill'?drillPage():mode==='growth'?growthPage():mode==='fusion'?fusionPage():mode==='room'?atelier():mode==='crew'?crewRoom()+treasureShelf()+rivalGuide(k,p)+collectedLessons():mode==='games'?gameMenu():t&&mode==='cbt'?testPage(k,p):t&&mode==='learn'?learnExam(k,p):lesson?lessonRoom():data&&/^u\d+$/.test(mode)?unitMenu():catalogue())
+ soloTask()
 }
 async function animatePuzzle(run,model){
  const current=so,bot=run.kind==='robot',pause=ms=>new Promise(res=>setTimeout(res,ms)),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -258,6 +264,7 @@ document.addEventListener('click',async e=>{
  const {k,p,run:r,model:m,lesson,hash,id}=so,cmd=b.dataset.solo,i=+b.dataset.i;
  if(cmd==='reload')return route();
  if(!p||hash!==location.hash||profiles[k]!==p)return;
+ if(k!=='solo'&&so.mode==='field'&&cmd.startsWith('f-'))return fieldAction(cmd,i);
  if(k!=='solo'&&cmd.startsWith('d-'))return drillAction(cmd,i);
  if(k!=='solo'&&cmd.startsWith('v-'))return voyageAction(cmd,i);
  if(['starter','training','style','combine','unmix','recruit','buddy','recipe'].includes(cmd))return growthAction(cmd,i);

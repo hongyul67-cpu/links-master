@@ -29,6 +29,7 @@ function validProfile(p,k){
  for(const [id,t] of Object.entries(p.stats))if(!valid(id)||!t||!natural(t.oxBest??0,4)||!natural(t.best,8)||!natural(t.stars??0,3)||t.repair!=null&&(typeof t.repair!=="object"||Object.values(t.repair).some(n=>!natural(n,2)))||![t.play,t.correct,t.rounds,t.best].every(i=>natural(i))||!ns(t.missed,7))return false;
  for(const [id,r] of Object.entries(p.runs)){
   if(!valid(id)||!p.stats[id]||!r||!natural(r.encounters??0,4095)||!natural(r.target??0,2)||!natural(r.mode??0,3)||!natural(r.focus??0,4)||!natural(r.burst??0,16)||!ns(r.queue,7)||!r.queue.length||!natural(r.i,r.queue.length-1)||!ns(r.order,3)||r.order.length<2||!r.order.includes(r.queue[r.i]%4)||!(r.answer===-1||natural(r.answer,3))||!ns(r.towers,9)||r.towers.length!==3||!ns(r.cards,5)||r.cards.length!==3||![r.d,r.s,r.pet,r.enemy].every(i=>natural(i,2)))return false;
+  if(r.startedAt!=null&&!natural(r.startedAt,1e14)||r.paper!=null&&(!Array.isArray(r.paper)||r.paper.length>r.queue.length||!r.paper.every(v=>v===null||ns(v,3)&&v.length>=3&&v.length<=5)))return false;
   if(r.practice!=null&&(!Array.isArray(r.practice)||r.practice.length>r.queue.length||!r.practice.every(x=>Number.isInteger(x)&&x>=-4&&x<=3)))return false;
   if(![r.points,r.combo,r.hits,r.hp,r.foe,r.max,r.charge,r.guard,r.cool,r.peak,r.reward,r.active].every(i=>natural(i,9999))||typeof r.log!=='string'||r.log.length>300)return false;
  }
@@ -64,7 +65,7 @@ function start(p,k,u,review,d,s,mode=0){
  const queue=review?mix(t.missed):mode===2?mix([0,1,2,3]):[...mix([0,1,2,3]),...mix([4,5,6,7])];
  if(!queue.length)return;
  const max=Math.ceil([10,150,114,126][WORLDS[k][5]]*[.72,1,1.2][d]*queue.length/8*(mode===3?1.23:1));
- const r={queue,mode,focus:0,i:0,d,s,review,points:0,combo:0,peak:0,hits:0,hp:k==='forge'?5:100,max,foe:max,charge:2+(['forge','pulse'].includes(k)?inventory(p).rank[2]:0),guard:0,cool:0,pet:p.pet,enemy:Math.floor(Math.random()*3),active:0,towers:[1,0,0],cards:mix([0,1,2,3,4,5]).slice(0,3)};
+ const r={queue,mode,paper:[],startedAt:Date.now(),focus:0,i:0,d,s,review,points:0,combo:0,peak:0,hits:0,hp:k==='forge'?5:100,max,foe:max,charge:2+(['forge','pulse'].includes(k)?inventory(p).rank[2]:0),guard:0,cool:0,pet:p.pet,enemy:Math.floor(Math.random()*3),active:0,towers:[1,0,0],cards:mix([0,1,2,3,4,5]).slice(0,3)};
  if(review)r.formats={...t.wrongMode};
  pick(r);p.d=d;p.s=s;p.last=u.id;p.runs[u.id]=r;
 }
@@ -81,7 +82,7 @@ function mark(p,k,u,n){
  const r=p.runs[u.id],t=p.stats[u.id];
  if(!r||r.answer!==-1||!r.order.includes(n))return;
  const q=r.queue[r.i],ok=q%4===n;
- r.answer=n;t.play++;p.last=u.id;
+ (r.paper??=[])[r.i]=[n,...r.order];r.answer=n;t.play++;p.last=u.id;
  // 이번 판에서 맞힌 개념만 모아 완주 시 과목 훈련에 한 번 반영한다.
  (r.practice??=[]).push(ok?q%4:-1-q%4);
  if(ok){
