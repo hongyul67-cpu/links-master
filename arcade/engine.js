@@ -29,6 +29,7 @@ function validProfile(p,k){
  for(const [id,t] of Object.entries(p.stats))if(!valid(id)||!t||!natural(t.oxBest??0,4)||!natural(t.best,8)||!natural(t.stars??0,3)||t.repair!=null&&(typeof t.repair!=="object"||Object.values(t.repair).some(n=>!natural(n,2)))||![t.play,t.correct,t.rounds,t.best].every(i=>natural(i))||!ns(t.missed,7))return false;
  for(const [id,r] of Object.entries(p.runs)){
   if(!valid(id)||!p.stats[id]||!r||!natural(r.encounters??0,4095)||!natural(r.target??0,2)||!natural(r.mode??0,3)||!natural(r.focus??0,4)||!natural(r.burst??0,16)||!ns(r.queue,7)||!r.queue.length||!natural(r.i,r.queue.length-1)||!ns(r.order,3)||r.order.length<2||!r.order.includes(r.queue[r.i]%4)||!(r.answer===-1||natural(r.answer,3))||!ns(r.towers,9)||r.towers.length!==3||!ns(r.cards,5)||r.cards.length!==3||![r.d,r.s,r.pet,r.enemy].every(i=>natural(i,2)))return false;
+  if(r.practice!=null&&(!Array.isArray(r.practice)||r.practice.length>r.queue.length||!r.practice.every(x=>Number.isInteger(x)&&x>=-4&&x<=3)))return false;
   if(![r.points,r.combo,r.hits,r.hp,r.foe,r.max,r.charge,r.guard,r.cool,r.peak,r.reward,r.active].every(i=>natural(i,9999))||typeof r.log!=='string'||r.log.length>300)return false;
  }
  return true;
@@ -81,6 +82,8 @@ function mark(p,k,u,n){
  if(!r||r.answer!==-1||!r.order.includes(n))return;
  const q=r.queue[r.i],ok=q%4===n;
  r.answer=n;t.play++;p.last=u.id;
+ // 이번 판에서 맞힌 개념만 모아 완주 시 과목 훈련에 한 번 반영한다.
+ (r.practice??=[]).push(ok?q%4:-1-q%4);
  if(ok){
   t.correct++;r.points++;r.combo++;r.peak=Math.max(r.peak,r.combo);
 
@@ -129,15 +132,17 @@ function action(p,k,r,n){
  if(bonusRound(r))return catchDrone(p,r,0);
  const option=controls(k,p,r)[n];
  if(!option||option[2]>r.charge||k==='port'&&n===2&&r.cool)return;
+ const skill=bossIntent(k,r),blocked=skill?.counter===n,extra=skill&&!blocked;
+ const note=skill?skill.name+(blocked?' 차단! · ':' 발동 · '):'';
  r.target=r.enemy;r.encounters=(r.encounters||0)|(1<<opponent(k,r));
  r.charge-=option[2];r.acted=true;
  const power=boost(p),mods=inventory(p).rank;
  if(k==='forge'){
   if(n===3)r.hp=Math.min(5,r.hp+1+mods[1]);else r.towers[n]++;
-  const capacity=fort(r)+Math.ceil(power/2)+mods[0]+(r.burst||0),needed=swarm(r),leak=Math.max(0,needed-capacity);
+  const capacity=fort(r)+Math.ceil(power/2)+mods[0]+(r.burst||0)+(blocked?2:0),needed=swarm(r)+(extra?2:0),leak=Math.max(0,needed-capacity);
   const loss=Math.min(2,leak);
   r.counter=loss;r.dmg=capacity;r.hp=Math.max(0,r.hp-loss);r.hits+=!leak?1:0;
-  r.log=`공격 ${capacity} / 적 장갑 ${needed} · ${leak?'기지 체력 −'+loss:'방어 성공!'}`;
+  r.log=note+`공격 ${capacity} / 적 장갑 ${needed} · ${leak?'기지 체력 −'+loss:'방어 성공!'}`;
   if(r.i===r.queue.length-1&&r.hp)r.foe=0;
   return
  }
@@ -167,8 +172,8 @@ function action(p,k,r,n){
   shield+=mods[2];
   if(r.i%3===2)r.enemy=(r.enemy+1)%3;
  }
- dmg+=power+(r.burst||0);r.foe=Math.max(0,r.foe-dmg);
- const hit=r.foe?Math.max(0,incoming(r)-shield):0;
+ dmg+=power+(r.burst||0)+(blocked?8:0);r.foe=Math.max(0,r.foe-dmg);
+ const hit=r.foe?Math.max(0,incoming(r)+(extra?7:0)-shield):0;
  r.counter=hit;r.dmg=dmg;r.hp=Math.max(0,r.hp-hit);
- r.log=bonus+`피해 ${dmg} · ${!r.foe?'승리!':!r.hp?'전투 종료':'받은 피해 '+hit}`;
+ r.log=note+bonus+`피해 ${dmg} · ${!r.foe?'승리!':!r.hp?'전투 종료':'받은 피해 '+hit}`;
 }

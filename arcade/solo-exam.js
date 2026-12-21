@@ -705,6 +705,11 @@ function examBank(k){
    const q=trialQuestion(u,{mode:1,i:0,queue:[i+4]});out.push({...q,answer:i,case:true})
   }
  }
+ // 기존 시험 기록의 문항 번호는 유지한다.
+ for(const key of examTracks[k].keys){
+  const row=fieldCases[key];
+  if(row&&!out.some(q=>q.prompt===row[0]))out.push({prompt:row[0],choices:row.slice(1,-1),answer:0,ex:row.at(-1),case:true})
+ }
  return out
 }
 function validExam(p,k){
@@ -736,7 +741,7 @@ function gradeExam(k,p){
  const pct=Math.round(100*r.score/r.ids.length);
  if(!r.retry){x.best=Math.max(x.best,pct);if(pct===100)x.perfect++}
  r.done=true;r.pct=pct;r.reward=2+r.score+(p.active%4===0?personal(p):0);
- p.metal+=r.reward;p.xp+=r.score*3;p.xpPet[p.active]+=r.score*3+(p.active%4===2?personal(p):0);p.wins++;
+ p.metal+=r.reward;p.xp+=r.score*3;gainCompanion(p,r.score*3+(p.active%4===2?personal(p):0));p.wins++;
  return true
 }
 function examControls(k,p){
@@ -757,8 +762,8 @@ function testPage(k,p){
  if(!r)return examControls(k,p);
  const n=r.index,id=r.ids[n],q=bank[id],rest=r.picks.filter(x=>x===-1).length;
  const order=toss([0,1,2,3],rnd(intSeed(r.seed+'/'+id)));
- if(r.done)return `<section class="sCard"><p class="eyebrow">${r.retry?'오답 재도전':'연습 시험'} · 채점 완료</p><h1>${r.pct}점　${r.score} / ${r.ids.length}</h1><p>${crewNames[p.active]} · 과목 도감에 부품 ◆ ${r.reward}개가 쌓였어요.</p>
- <div class="row">${x.miss.length?soloButton('test',-1,'누적 오답 '+x.miss.length+'개 도전','prime'):''}<a class="chip" href="${root}">다른 시험</a><a class="chip" href="${root}/crew">개념 카드 확인</a><a class="chip" href="${root}/games">보너스 게임 ›</a></div>
+ if(r.done)return `<section class="sCard"><p class="eyebrow">${r.retry?'오답 재도전':'연습 시험'} · 채점 완료</p><h1>${r.pct}점　${r.score} / ${r.ids.length}</h1><p>${partnerName(p)} · 과목 도감에 부품 ◆ ${r.reward}개가 쌓였어요.</p>
+ <div class="row">${x.miss.length?soloButton('test',-1,'누적 오답 '+x.miss.length+'개 도전','prime'):''}<a class="chip" href="${root}">다른 시험</a><a class="chip" href="${root}/crew">개념 카드 확인</a>${tag("탐험으로",k+"/map")}<a class="chip" href="${root}/games">보너스 게임 ›</a></div>
  ${r.ids.map((j,i)=>{const item=bank[j],ok=r.picks[i]===item.answer;return `<div class="sReview ${ok?'':'wrong'}"><b>${ok?'정답':'오답'}　${i+1}. ${esc(item.prompt)}</b>${item.art||''}<p>내 답　${esc(item.choices[r.picks[i]])}</p>${ok?'':'<p>정답　'+esc(item.choices[item.answer])+'</p>'}<small>${esc(item.ex)}</small></div>`}).join('')}</section>`;
  return `<div class="sExam"><section class="sCard"><div class="row"><b>${n+1} / ${r.ids.length}　${q.case?'현장 적용':'개념 확인'}</b>${soloButton('flag',n,r.flags.includes(n)?'★ 표시 해제':'☆ 검토 표시')}</div><h2>${esc(q.prompt)}</h2>${q.art||''}
  ${order.map((val,i)=>soloButton('pick',val,'①②③④'[i]+'　'+esc(q.choices[val]),r.picks[n]===val?'sActive':'')).join('')}

@@ -80,6 +80,7 @@ function lessonLink(u){return `<a class="chip" href="https://hongyul67-cpu.githu
 function lesson(){
  const {k,p,c,u,d,speed}=ctx,t=p.stats[u.id],r=p.runs[u.id];
  return `<div class="sectionTitle"><h2>${u.name}</h2><div class="row">${lessonLink(u)}<button data-cmd="copy">수업 링크 복사</button></div></div>
+ <div class="row">${fieldLink(ctx.s,c.units.indexOf(u),profiles[ctx.s])}<a class="chip" href="#solo/${ctx.s}/map">과목 탐험 지도</a></div>
  <div class="setup">
  <section class="panel"><p class="eyebrow">01　먼저 배우기</p>
  ${u.pairs.map(([a,b],i)=>`<div class="fact"><strong>${a}${u.id==='lines'?sample(i):''}</strong><span>${b}</span></div>`).join('')}
@@ -123,7 +124,7 @@ function arena(){
  <div class="badge">Lv.${level(p)}　·　${p.xp} XP　·　⚡ ${r.charge}</div>
  ${fab?`<button class="upgrade" data-cmd="gear"></button>`:''}
  </div>
- <div class="hint"><span>${r.mode===3?'보스 · ':''}${difficulty[r.d]}</span> <b>${r.acted?esc(r.log):ready?'아래에서 행동을 고르세요.':({forge:'문제를 풀고 포탑을 강화해 기지를 지키세요.',fab:'자동으로 코인을 모아요. 훈련하면 공격력이 올라가요.',pulse:'정답 +3 전력 · 카드를 한 장 고르세요.',port:'물결 → 불꽃 → 덩굴 → 물결 순으로 강해요.'})[k]}</b>${!r.acted?`<button class="power" data-cmd="power" ${!ready||r.used||!(r.focus>=2)?'disabled':''}>${r.used?'사용 완료':'✦ '+Math.min(2,r.focus||0)+'/2'} ${power}</button>`:''}</div>
+ ${bossWarn(k,r)}<div class="hint"><span>${r.mode===3?'보스 · ':''}${difficulty[r.d]}</span> <b>${r.acted?esc(r.log):ready?'아래에서 행동을 고르세요.':({forge:'문제를 풀고 포탑을 강화해 기지를 지키세요.',fab:'자동으로 코인을 모아요. 훈련하면 공격력이 올라가요.',pulse:'정답 +3 전력 · 카드를 한 장 고르세요.',port:'물결 → 불꽃 → 덩굴 → 물결 순으로 강해요.'})[k]}</b>${!r.acted?`<button class="power" data-cmd="power" ${!ready||r.used||!(r.focus>=2)?'disabled':''}>${r.used?'사용 완료':'✦ '+Math.min(2,r.focus||0)+'/2'} ${power}</button>`:''}</div>
  ${r.acted?'':`<div class="moves">${opts.map(([label,text,cost],i)=>`<button ${ready&&r.charge>=cost&&!(port&&i===2&&r.cool)?'':'disabled'} data-cmd="act" data-val="${i}">${pulse&&i<3?`<span class="art art${r.cards[i]}">${['ϟ','⊕','⬡','◎','✷','✚'][r.cards[i]]}</span>`:''}<strong>${label} <i>⚡${cost}</i></strong><small>${text}</small></button>`).join('')}</div>`}
  </section>`
 }
@@ -168,7 +169,7 @@ function result(r){
  const {u,p,c,k}=ctx,t=p.stats[u.id],next=c.units[c.units.indexOf(u)+1];
  $main.innerHTML=gameNav()+`<section class="result panel"><div class="cast">${hero(k,p)}</div><p class="eyebrow">${r.hp&&!r.foe?'전투 승리':'학습 완료'}</p>
  <h1>${u.name}　${r.points} / ${r.queue.length}</h1><p>최고 ${r.peak}연속 정답　·　단원 오답 ${t.missed.length}개</p><p class="loot">완주 부품 ◆ +${r.loot}${r.bonusTotal?' · 드론 '+(r.catches||0)+'회 포획 ◆ +'+r.bonusTotal:''}　${'★'.repeat(t.stars||0)} ${t.boss?'🏆 보스 격파':''}</p>${t.missed.length?'<small>틀린 문항을 두 번 맞히면 오답 목록에서 졸업합니다.</small>':''}${xp(p)}
- ${r.discoveries?.length?`<p class="loot">상대 도감 등록　${r.discoveries.join(' · ')}</p>`:''}<div class="row">${t.missed.length?'<button class="prime" data-cmd="review">오답만 복습</button>':''}<a class="chip" href="${pathOf(u.id)}">다시 배우기</a><a class="chip" href="#solo/${ctx.s}/crew">과목 동료 · 부품 +${r.petMetal} ›</a>${next?`<a class="chip" href="${pathOf(next.id)}">다음 단원 · ${next.name} ›</a>`:`<a href="#${k}">다른 분야 ›</a>`}${lessonLink(u)}</div></section>`;
+ ${r.discoveries?.length?`<p class="loot">상대 도감 등록　${r.discoveries.join(' · ')}</p>`:''}<div class="row">${t.missed.length?'<button class="prime" data-cmd="review">오답만 복습</button>':''}<a class="chip" href="${pathOf(u.id)}">다시 배우기</a>${r.learned?'훈련 진도 +'+r.learned:''}${fieldLink(ctx.s,c.units.indexOf(u),profiles[ctx.s])}<a class="chip" href="#solo/${ctx.s}/map">수호자 만나기</a><a class="chip" href="#solo/${ctx.s}/crew">과목 동료 · 부품 +${r.petMetal} ›</a>${next?`<a class="chip" href="${pathOf(next.id)}">다음 단원 · ${next.name} ›</a>`:`<a href="#${k}">다른 분야 ›</a>`}${lessonLink(u)}</div></section>`;
  ring(true)
 }
 document.addEventListener('change',e=>{
@@ -240,7 +241,7 @@ document.addEventListener('click',async e=>{
   collect(p);if(p.coins>=cost(p)&&p.gear<30){p.coins-=cost(p);p.gear++;toast('훈련 완료 · 공격력 +2')}
  }else if(cmd==='next'){
   const ended=finishOrNext(p,u.id);
-  if(ended){creditBattle(ctx.s,ended);save(k);ctx.playing=false;result(ended);return}
+  if(ended){creditBattle(ctx.s,ended,u.id);save(k);ctx.playing=false;result(ended);return}
  }else return;
  save(k);draw()
 });

@@ -21,7 +21,7 @@ const personal=(s)=>stageOf(s.xpPet[s.active]);
 const heroPrice=i=>i===11?58:i>=8?34:i>=4?21:12;
 const validSolo=p=>{
  const o=x=>x&&typeof x==='object'&&!Array.isArray(x), small=a=>Array.isArray(a)&&a.length<=100&&a.every(i=>natural(i,4096));
- return o(p)&&p.schema===1&&p.solo===true&&Array.isArray(p.xpPet)&&p.xpPet.length===12&&p.xpPet.every(n=>natural(n)||n===-1)&&natural(p.active,11)&&p.xpPet[p.active]>=0&&[p.xp,p.metal,p.wins].every(n=>natural(n))&&Array.isArray(p.done)&&p.done.length<=43&&p.done.every(k=>team.includes(k))&&(!p.foes||o(p.foes)&&Object.entries(p.foes).every(([k,n])=>/^(?:[0-9]|10|11)$/.test(k)&&natural(n)))&&(!p.room||Array.isArray(p.room)&&p.room.length===3&&p.room.every(i=>i===-1||natural(i,11)))&&o(p.proof)&&Object.entries(p.proof).every(([key,n])=>/^s[a-z0-9]{1,8}$/.test(key)&&natural(n,3))&&o(p.stars)&&Object.entries(p.stars).every(([key,n])=>/^[a-z]+\d{1,2}$/.test(key)&&natural(n,3))&&o(p.jobs)&&Object.entries(p.jobs).every(([k,r])=>Object.hasOwn(soloTypes,k)&&o(r)&&r.kind===k&&typeof r.path==='string'&&/^#solo\/[a-z0-9/-]{1,105}$/.test(r.path)&&natural(r.stage,12)&&r.stage>0&&natural(r.seed,0xffffffff)&&natural(r.steps)&&natural(r.errors)&&natural(r.reward)&&natural(r.stars,3)&&(!r.reward||(natural(r.pet,11)&&natural(r.xp)&&natural(r.after,3)&&natural(r.before,3)))&&small(r.log))&&o(p.paid)&&Object.values(p.paid).every(n=>natural(n))&&typeof p.last==='string'&&(!p.last||/^#solo\/[a-z0-9/-]{1,105}$/.test(p.last));
+ return o(p)&&p.schema===1&&p.solo===true&&Array.isArray(p.xpPet)&&p.xpPet.length===12&&p.xpPet.every(n=>natural(n)||n===-1)&&natural(p.active,11)&&p.xpPet[p.active]>=0&&[p.xp,p.metal,p.wins].every(n=>natural(n))&&Array.isArray(p.done)&&p.done.length<=43&&p.done.every(k=>team.includes(k))&&(!p.foes||o(p.foes)&&Object.entries(p.foes).every(([k,n])=>/^(?:[0-9]|10|11)$/.test(k)&&natural(n)))&&(!p.room||Array.isArray(p.room)&&p.room.length===3&&p.room.every(i=>i===-1||natural(i,11)))&&validGrowth(p)&&validVoyage(p)&&validStudy(p)&&o(p.proof)&&Object.entries(p.proof).every(([key,n])=>/^s[a-z0-9]{1,8}$/.test(key)&&natural(n,3))&&o(p.stars)&&Object.entries(p.stars).every(([key,n])=>/^[a-z]+\d{1,2}$/.test(key)&&natural(n,3))&&o(p.jobs)&&Object.entries(p.jobs).every(([k,r])=>Object.hasOwn(soloTypes,k)&&o(r)&&r.kind===k&&typeof r.path==='string'&&/^#solo\/[a-z0-9/-]{1,105}$/.test(r.path)&&natural(r.stage,12)&&r.stage>0&&natural(r.seed,0xffffffff)&&natural(r.steps)&&natural(r.errors)&&natural(r.reward)&&natural(r.stars,3)&&(!r.reward||(natural(r.pet,11)&&natural(r.xp)&&natural(r.after,3)&&natural(r.before,3)))&&small(r.log))&&o(p.paid)&&Object.values(p.paid).every(n=>natural(n))&&typeof p.last==='string'&&(!p.last||/^#solo\/[a-z0-9/-]{1,105}$/.test(p.last));
 };
 function intSeed(text){
  let n=17;
@@ -266,7 +266,7 @@ function awardGame(p,r,m,lesson){
  if(r.reward||!gameState(r,m).won)return false;
  const k=r.kind,score=personal(p),role=p.active%4,key=k+r.stage;
  const spent=Math.ceil(r.steps/(['crane','memory','match'].includes(k)?2:1));
- const grace=role===3?score:0,full=spent<=m.par+grace&&r.errors<=grace;
+ const grace=(role===3?score:0)+(hasMix(p,2)?2:0),full=spent<=m.par+grace&&r.errors<=grace;
  r.stars=full?3:r.errors<4+grace?2:1;
  const previous=p.stars[key]||0;
  if(!lesson)p.stars[key]=Math.max(previous,r.stars);
@@ -280,9 +280,9 @@ function awardGame(p,r,m,lesson){
   }
  }
  const repeat=lesson?(flag&(k==='restore'?1:2))>0:previous>0;
- r.reward=(repeat?2:4+r.stars)+(role===0?score:0)+(storyBonus?8:0);
+ r.reward=(repeat?2:4+r.stars)+(role===0?score:0)+(storyBonus?8:0)+(hasMix(p,0)?2:0);
  r.promoted=storyBonus;r.pet=p.active;r.xp=5+r.stars*2+(role===1?3*score:0);
- r.before=score;p.metal+=r.reward;p.wins++;p.xp+=r.xp;p.xpPet[p.active]+=r.xp+(role===2?4*score:0);
+ r.before=score;p.metal+=r.reward;p.wins++;p.xp+=r.xp;gainCompanion(p,r.xp+(role===2?4*score:0));
  r.after=personal(p);return true
 }
 function buyFriend(p,i){
@@ -291,5 +291,5 @@ function buyFriend(p,i){
   if(p.metal<heroPrice(i))return false;
   p.metal-=heroPrice(i);p.xpPet[i]=0
  }
- p.active=i;return true
+ p.hybrid=-1;p.active=i;return true
 }

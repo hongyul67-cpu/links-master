@@ -94,11 +94,11 @@ function atelier(){
  const row=unlockedItems(k,p,id),slots=roomItems(k,p,id),place=so.place??0;
  const gained=row.filter(([,n,g])=>n>=g).length;
  return `<div class="sectionTitle"><h1>${saveTitle(k)} 작업실</h1>${tag('도감',k+'/crew')}</div>
- <div class="atelier">${roomScene(areaNumber(id))}<div class="workSign">${crewNames[p.active]}　·　${['견습','숙련','명장'][personal(p)-1]}　✦ ${gained}/7</div>
- <div class="workbench">${ramp(3).map(i=>soloButton('place',i,slots[i]===-1?'＋':exhibit(slots[i])+`<span>${exhibitNames[slots[i]]}</span>`,place===i?'selected':'')).join('')}<a href="${root}/crew" aria-label="동료 교대">${petArt(p.active,personal(p),'float')}</a></div></div>
+ <div class="atelier">${roomScene(areaNumber(id))}<div class="workSign">${partnerName(p)}　·　${['견습','숙련','명장'][personal(p)-1]}　✦ ${gained}/7</div>
+ <div class="workbench">${ramp(3).map(i=>soloButton('place',i,slots[i]===-1?'＋':exhibit(slots[i])+`<span>${exhibitNames[slots[i]]}</span>`,place===i?'selected':'')).join('')}<a href="${root}/crew" aria-label="동료 교대">${partnerArt(p,'float')}</a></div></div>
  <div class="sectionTitle"><h2>전시품 선택</h2><small>위에서 자리를 고르고 전시품을 누르세요. 이미 전시 중이면 자리를 바꿔요.</small></div>
  <div class="decorations">${row.map(([i,n,g,how])=>soloButton('decorate',i,exhibit(i)+`<b>${exhibitNames[i]}</b><small>${slots.includes(i)?(slots.indexOf(i)+1)+'번 자리에 전시 중':n>=g?'놓기':how+' '+n+'/'+g}</small>`,slots.includes(i)?'sActive':'',n<g)).join('')}</div>
- <div class="sNav">${tag(t?'시험과 수업으로':'과목으로',k)}${tag('별 모으기',k+'/games')}${tag('동료 키우기',k+'/crew')}</div>`
+ <div class="sNav">${tag(t?'시험과 수업으로':'과목으로',k)}${tag('별 모으기',k+'/games')}${tag('동료 키우기',k+'/crew')}</div>${treasureShelf()}`
 }
 function moveItem(i){
  const {k,id,p}=so,slots=roomItems(k,p,id),where=so.place??0;
