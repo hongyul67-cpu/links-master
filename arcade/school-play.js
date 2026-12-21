@@ -22,6 +22,7 @@ function schoolEntry(k,list){
  return `<div class="schoolEntry"><div><b>${n?'NCS 단계별 연습 · '+(n.length+3+newNCS(k).length)+'문항':hasMachine(k)?esc(machineName(k))+' · 실전':'실전 게임 · '+cabinets[g][0]}</b><small>${n?'심화에서는 표와 지문을 비교합니다. 계산·추론 문제를 가장 먼저 만납니다.':'4·8·12·20문제로 연습하고 완주 후 오답만 다시 풀어 보세요.'}</small></div><div class="row">
  <a class="chip" href="${retroPath(k,e.sid,g,1,'h1')}">기초부터</a>
  <a class="prime" href="${retroPath(k,e.sid,g,1,schoolDefault(k))}">실전 게임 시작</a>
+ ${n?'':'<a class="chip" href="'+retroPath(k,e.sid,g,1,'h3')+'">심화 도전</a>'}
  ${v?`<a class="chip" href="${retroPath(k,e.sid,g,1,'book')}">🔒 원문 문제 · 코드 입력</a>`:''}
  </div></div>`
 }
@@ -106,7 +107,7 @@ function schoolReview(pack,r){
 function bookStatus(k){
  const rows=openBookRows(k);
  if(!rows)return '';
- return `<div class="row"><b>${esc(vaultFor(k)[1])} · ${rows.length}문항 사용 가능</b><button data-book-close type="button">다시 잠그기</button></div>`
+ return `<div class="row"><b>${esc(vaultFor(k)[1])} · ${rows.length}문항 중 중복 제외 ${bookSelection(rows).length}문항</b><button data-book-close type="button">다시 잠그기</button></div>`
 }
 function ncsFour(k,seed){
  const roll=rnd(seed),rows=[...newNCS(k),...curatedNCS(k).filter(q=>q.choices.length===4)];

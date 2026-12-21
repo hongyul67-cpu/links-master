@@ -1,0 +1,164 @@
+'use strict';
+// 같은 문장을 반대로 묻거나 숫자만 바꾼 문제는 한 판에 한 번만 낸다.
+// 대소문자·부호·띄어쓰기는 치수 허용차, 수식, 국어의 정오 판단에 필요하다.
+const cleanPractice=s=>String(s??'').normalize('NFC').replace(/\s+/g,' ').trim();
+const questionKey=q=>JSON.stringify([cleanPractice(q.prompt),cleanPractice(q.cond),q.table||'',q.art||'']);
+const patternText=s=>cleanPractice(s).replace(/\d+(?:[.,]\d+)*/g,'#').replace(/\s/g,'');
+const directPrompt=/ — 이 설명에 맞는 항목은\?$|^무엇을 설명하나요\?|^‘.+’(?:의 설명을 고르세요\.|에 맞는 설명은\?)$/;
+const practiceLabels=['','핵심 개념','조건 대조','복합 판단'];
+function conceptCheck(ps,i){
+ // 두 항목의 짝을 독립적으로 판별한다. 두 보기씩 같은 앞·뒤 항목을 사용한다.
+ const n=ps.length,j=(i+1)%n,h=(i+2)%n,z=(i+n-1)%n;
+ const names=['가','나','다','라'],roll=rnd(intSeed(JSON.stringify(ps)+'/'+i));
+ const columns=toss(ramp(n),roll),byIndex=columns.map((_,x)=>names[columns.indexOf(x)]);
+ const pair=(x,y)=>byIndex[x]+' → '+byIndex[y];
+ const choices=[pair(i,j),pair(i,h),pair(z,j),pair(z,h)];
+ if(n===3){
+  // 세 용어일 때 두 칸에 같은 기호가 나오는 오답을 피한다.
+  choices.splice(0,4,pair(i,j),pair(j,i),pair(i,h),pair(h,j))
+ }
+ return {kind:'match',topic:'두 조건 비교',level:2,answer:0,choices,
+  prompt:'두 설명에 맞는 기호를 ①, ② 순으로 고르면?',
+  cond:'① '+ps[i][1]+'\n② '+ps[j][1],
+  table:{head:['기호','항목'],rows:columns.map((x,m)=>[names[m],ps[x][0]])},
+  ex:'① '+byIndex[i]+' · '+ps[i].join(' — ')+'\n② '+byIndex[j]+' · '+ps[j].join(' — ')}
+}
+function practiceCluster(q,original=q){
+ const text=q.prompt,cond=q.cond||'',answer=q.choices[q.answer];
+ if(/raw 데이터|측정값.*그 자체/.test(q.prompt))return '자료와정보';
+ if(original.pairKey)return '개념/'+original.pairKey;
+ if(directPrompt.test(text))return '개념/'+q.ex.split(' · ')[0].trim();
+ if(q.unit&&cond)return '복합/'+q.unit;
+ if(q.group==='local')return '수업기록';
+ if(q.art)return '그림/'+q.art;
+ if(/구멍.*(?:틈새|죔새)|최대 틈새|최소 틈새/.test(text)&&/μm|mm/.test(text+cond))return '공차/'+(text.includes('최대')?'최대':'최소');
+ if(/치수선으로.*(?:써도|사용해도)/.test(text))return '치수선겸용';
+ if(/숨은선.*중심선|중심선.*숨은선/.test(text)&&/겹치/.test(text))return '선우선';
+ if(/(?:표제란의 척도|실물 길이|도면에서 실제 길이).*(?:실물 길이|그림 길이|그린 길이)/.test(text))return '척도환산';
+ if(/^(?:제3각법에서|베어링 호칭 .*의 안지름)/.test(text))return text.slice(0,4);
+ if(/기록한 두 계측값|변경 후 값에서 변경 전/.test(text))return '장비/'+patternText(text);
+ if(/의 출력 M을|연산한 뒤 출력|설정값 칸에|복사된 수식은|두 계기의 압력|구멍에 기입할 지름|변화량은/.test(text))return patternText(text);
+ if(/실제 치수값|실물의 치수|실제 크기의 치수/.test(answer)&&/척도/.test(text))return '실물치수';
+ return patternText(text+'|'+cond)
+}
+function ratePractice(q,group){
+ if(q.kind==='reason'||q.kind==='rewrite')return 3;
+ if(q.kind==='match')return 2;
+ if(group==='local')return q.choices.length===3?1:2;
+ if(q.unit&&q.cond)return 2;
+ if(directPrompt.test(q.prompt))return 1;
+ if(!q.table&&!q.cond&&!q.art&&q.fixed&&q.prompt.length<45)return 1;
+ if(!q.cond&&!q.table&&!q.art&&q.prompt.length<23&&!/[0-9].*[0-9]/.test(q.prompt))return 1;
+ const lead=[q.cond,q.prompt].join(' '),ans=q.choices[q.answer],lens=q.choices.map(c=>cleanPractice(c).length);
+ const obvious=lens[q.answer]>Math.max(6,...lens.filter((_,i)=>i!==q.answer))*1.55||
+  q.choices.some(c=>/도망|남 탓|아무 일 없다|게임 프로그램|모른 척/.test(c));
+ if(!q.cond&&!q.table&&!q.art&&(obvious||q.choices.length<4||group==='legacy'&&q.prompt.length<29))return 1;
+ if(q.level===3||q.trade||q.shift)return 3;
+ if(q.level===1)return 1;
+ if(q.table||q.cond&&q.cond.length>=45||/\d.*\d.*\d/.test(lead)&&/계산|구하|몇|초|합|변화|최대|최소/.test(lead))return 3;
+ if(q.cond||q.art||q.work||q.case||q.lab||q.unit||lead.length>=45)return 2;
+ return 1
+}
+function reviewedPool(pack,base){
+ if(base.book)return base;
+ if(pack.reviewed)return pack.reviewed;
+ const k=pack.e.scope,rows=[],seen=new Set(),match=practiceAffinity(pack);
+ function accept(original){
+  let q=revisedQuestion(original);
+  const group=q.group||'exam';
+  if(q===original&&q.reverseOf&&pack.tier!=='h1'){
+   const [pairs,i]=q.reverseOf;
+   q={...q,...conceptCheck(pairs,i)}
+  }
+  if(q.prompt==='이 구멍에 기입할 지름 치수의 수치는?'){
+   const [d,n]=q.cond.match(/\d+/g).map(Number),paper=d*n;
+   q={...q,grade:2,level:2,kind:'scale',cond:'상세도의 척도는 '+n+'대1이다. 종이 위 관통 구멍의 반지름은 '+(paper/2)+' mm이다.',
+    prompt:'실제 구멍 지름으로 기입할 치수는?',choices:[d,d/2,paper,paper*2].map(v=>v+' mm'),answer:0,
+    ex:'종이 위 지름은 '+paper+' mm이다. 실제 지름은 '+paper+'÷'+n+'='+d+' mm이다. 확대 배율은 치수 숫자에 적용하지 않는다.'}
+  }
+  if(q.topic==='압력 단위'){
+   const [a]=q.cond.match(/\d+(?:\.\d+)?/g).map(Number),b=(a/50+1)/10;
+   const delta=Math.round(b*1000-a);
+   q={...q,kind:'pressure',cond:'계기 A는 '+a+' kPa, 계기 B는 '+b+' MPa를 가리킨다. 두 값의 기준은 같고 1 MPa=1000 kPa이다.',prompt:'높은 쪽과 낮은 쪽의 압력 차를 kPa로 구하면?',
+    choices:[delta,Math.round(a+1000*b),a,Math.round(b*1000)].map(v=>v+' kPa'),answer:0,
+    ex:'B는 '+Math.round(1000*b)+' kPa이다. 같은 단위로 바꿔 '+Math.round(1000*b)+'−'+a+'='+delta+' kPa를 얻는다.'}
+  }
+  if(group==='local'){
+   let cond=q.cond||'';
+   if(cond===pack.title)cond='두 행의 개념과 기록을 각각 확인하세요.';
+   else if(cond.startsWith(lessonCaption(pack.title)))cond=cond.slice(lessonCaption(pack.title).length).replace(/^[\s·]+/,'');
+   q={...q,cond}
+  }
+  if(!q.choices[q.answer]||new Set(q.choices.map(cleanPractice)).size!==q.choices.length)return;
+  const id=questionKey(q);
+  if(seen.has(id))return;
+  seen.add(id);
+  const family=practiceCluster(q,original),grade=ratePractice(q,group);
+  // 풀이 전 자료명과 수업 제목에서 정답 단어가 보이지 않게 한다.
+  const source=group==='legacy'?'기존 게임 · '+practiceLabels[grade]:
+   group==='focus'||group==='local'?'선택 단원 · '+practiceLabels[grade]:practiceLabels[grade];
+  rows.push({...q,group,grade,family,source,affinity:q.affinity??match(q)})
+ }
+ for(const q of base.rows)accept(q);
+ for(const q of judgementSet(k))accept(q);
+ const sig=intSeed('practice-3|'+base.sig+'|'+rows.map(q=>questionKey(q)+'~'+q.choices.join('|')+'~'+q.answer).join('\n'));
+ return pack.reviewed={rows,sig,book:false}
+}
+function practicePool(pack){return reviewedPool(pack,oldPracticePool(pack))}
+function restoredPool(pack,r){
+ const revised=practicePool(pack);
+ return r.catalog===revised.sig?revised:oldPracticePool(pack)
+}
+function chooseReviewed(rows,pack,count,prev,rand){
+ const tier=Number(pack.tier.slice(1)),deck=[],used=new Set(),families=new Set(),topics=new Map(),formats=new Map(),answers=new Map();
+ const topicWords=[
+  /PLC|스캔|입출력|메모리|내부\s*비트|타이머|카운터|전이|래더|정역|인터록|순차|센서|동작\s*명령|자기\s*유지|접점|시퀀스|제어기|코일/i,
+  /도면|기계제도|투상|척도|선\s*읽기|선종|모서리|중심선|외형선|숨은선|실선|파선|해칭|단면도|표제란|치수|용지/,
+  /공차|틈새|끼워맞춤|허용차|죔새|데이텀/,
+  /기어|베어링|기계요소|나사|회전수|이송|절삭|마이크로미터|절입/,
+  /유압|공압|압력|실린더|밸브|유량/,
+  /전압|저항|전류|전력|콘덴서|전기\s*회로/
+ ];
+ const topicText=pack.title+' '+pack.name+' '+pack.pairs.map(v=>v[0]).join(' ');
+ const relevant=topicWords.find(re=>re.test(pack.title))||topicWords.find(re=>re.test(topicText));
+ const order=toss(ramp(rows.length),rand),recent=new Set(prev),oldFamilies=new Set(prev.slice(-20).map(i=>rows[i]?.family));
+ const data=rows.map((q,i)=>{
+  const focus=q.group==='focus'||q.group==='local',unit=q.group==='unit';
+  const topic=q.topic||q.group,answer=cleanPractice(q.choices[q.answer]);
+  const format=q.kind==='match'?'대조':q.unit&&q.cond?'기호':q.kind==='reason'?'판정':directPrompt.test(q.prompt)?'용어':'';
+  const related=relevant?.test([q.topic,q.prompt,q.cond].join(' '));
+  const score=rand(17)+(related?55:0)+Math.min(50,q.affinity||0)+(focus?28:unit?12:0)-(recent.has(i)?100:oldFamilies.has(q.family)?32:0);
+  return {topic,answer,format,focus,score}
+ });
+ const target=[null,[1,1,2,1,2,1,2,3],[2,2,3,2,3,1,2,3],[3,3,2,3,3,3,2,3]][tier];
+ const cases=rows.some(q=>q.group==='local');
+ for(let n=0;n<count;n++){
+  const want=target[n%target.length],slot=tier===3?0:tier===2?1:2;
+  let best=-Infinity,take;
+  for(const i of order){
+   if(used.has(i))continue;
+   const q=rows[i],d=data[i],seenAnswer=answers.get(d.answer)||0;
+   let score=d.score-((topics.get(d.topic)||0)*6)-(families.has(q.family)?5000:0);
+   if(d.format&&d.format!=='판정')score-=Math.min(180,(formats.get(d.format)||0)*(d.format==='용어'?9:55));
+   if(d.format==='대조'&&(formats.get(d.format)||0)>=3)score-=360;
+   if(seenAnswer)score-=seenAnswer*(d.answer.length>=3?48:15);
+   if(tier===3){
+    score+=q.grade===1?-1200:q.grade===3?64:0;
+    if(q.choices.length<4)score-=200;
+    if(q.kind==='reason'||q.kind==='rewrite')score+=24
+   }
+   if(want===q.grade)score+=tier===3?45:55;
+   if(tier===1&&q.grade===3&&want!==3)score-=73;
+   if(tier===2&&q.grade===1&&want!==1)score-=100;
+   if(tier===1&&n===0&&q.group==='focus')score+=350;
+   if(cases&&n===slot&&q.group==='local'&&(tier===1||q.grade>1))score+=360;
+   if(q.kind==='reason'&&(tier===3?n===1:tier===2?n===2:n===7))score+=85;
+   if(score>best){best=score;take=i}
+  }
+  if(take==null)throw Error('review deck');
+  const d=data[take],inc=(m,key)=>m.set(key,(m.get(key)||0)+1);
+  used.add(take);families.add(rows[take].family);inc(topics,d.topic);inc(formats,d.format);inc(answers,d.answer);
+  deck.push(take)
+ }
+ return deck
+}

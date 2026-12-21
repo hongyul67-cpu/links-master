@@ -55,8 +55,8 @@ function practiceIdentity(q){
 }
 function practicePairQs(pairs,i){
  const [term,def]=pairs[i],ex=term+' · '+def;
- return [{prompt:def+' — 이 설명에 맞는 항목은?',choices:pairs.map(p=>p[0]),answer:i,ex},
- {prompt:'‘'+term+'’에 맞는 설명은?',choices:pairs.map(p=>p[1]),answer:i,ex}]
+ return [{pairKey:term,prompt:def+' — 이 설명에 맞는 항목은?',choices:pairs.map(p=>p[0]),answer:i,ex},
+ {pairKey:term,reverseOf:[pairs,i],prompt:'‘'+term+'’에 맞는 설명은?',choices:pairs.map(p=>p[1]),answer:i,ex}]
 }
 function practiceAffinity(pack){
  const words=new Map();
@@ -76,7 +76,7 @@ function practiceAffinity(pack){
   return s
  }
 }
-function practicePool(pack){
+function oldPracticePool(pack){
  if(pack.expanded)return pack.expanded;
  const k=pack.e.scope;
  if(pack.tier==='book'){
@@ -133,9 +133,26 @@ function practicePool(pack){
  const sig=intSeed('practice-2|'+pack.ver+'|'+rows.map(q=>practiceIdentity(q)+'~'+q.choices.join('|')+'~'+q.answer).join('\n'));
  return pack.expanded={rows,sig,book:false}
 }
+// 원본 회차와 기존 진도의 번호는 유지한다. 새 원문 연습은 같은 자료·보기·정답의 공백 차이만 합친다.
+// 기호, 소수점, H/h, O/X와 같은 유의미한 차이를 보존한다. 띄어쓰기 문항은 원형을 비교한다.
+function bookSelection(rows,section=0){
+ const indices=[],known=new Set();
+ for(let i=0;i<rows.length;i++){
+  const q=rows[i];
+  if(section&&bookTopics.get(q)!==section)continue;
+  const sensitive=/띄어|띄워|공백|수식|입력식|[a-z]{3,}\s+[a-z]{2,}/i.test(q.prompt);
+  const clean=v=>sensitive?cleanPractice(v):String(v??'').normalize('NFC').replace(/\s+/g,'');
+  const options=q.choices.map(clean);
+  const id=JSON.stringify([clean(q.prompt),clean(q.cond),q.table,q.figures,options[q.answer],options.sort()]);
+  if(!known.has(id)){known.add(id);indices.push(i)}
+ }
+ return indices
+}
 function bookIndexes(pack,section){
- const rows=practicePool(pack).rows;
- return ramp(rows.length).filter(i=>!section||bookTopics.get(rows[i])===section)
+ const pool=practicePool(pack);
+ const lists=pool.lists??=new Map();
+ if(!lists.has(section))lists.set(section,bookSelection(pool.rows,section));
+ return lists.get(section).slice()
 }
 function practiceMax(pack,section=0){
  const c=practicePool(pack);
@@ -151,7 +168,7 @@ function validPracticeRun(r){
 function practiceCompatible(pack,r){
  if(!r.deck)return schoolCount(pack)===r.count;
  if(!pack.school||!validPracticeRun(r))return false;
- const pool=practicePool(pack);
+ const pool=restoredPool(pack,r);
  return r.catalog===pool.sig&&r.deck.every(n=>n<pool.rows.length&&(n<0||!r.section||bookTopics.get(pool.rows[n])===r.section))
 }
 function choosePractice(p,pack,r,want,section=0){
@@ -169,37 +186,7 @@ function choosePractice(p,pack,r,want,section=0){
   r.deck=ramp(count).map(i=>ids[(start+i)%ids.length]);r.cursor=(start+count)%ids.length;
   progress[section]=[sig,r.cycle,r.cursor];
  }else{
-  const prev=prior?.seen||[],order=toss(ramp(rows.length),rand);
-  const age=new Map(prev.map((x,i)=>[x,i+1]));
-  const rank=i=>(rows[i].affinity||0)+(rows[i].level===Number(pack.tier.slice(1))?4:0)+rand(8);
-  const ranks=ramp(rows.length).map(rank);
-  const familiesByRow=rows.map(q=>q.topic||q.source||q.group);
-  const stems=rows.map(q=>(q.prompt+'|'+(q.cond||'')).replace(/[0-9.,]+/g,'#').replace(/\s/g,''));
-  const patterns=new Set();
-  const deck=[],families=new Map();
-  const sequence={
-    h1:['focus','focus','legacy case unit','work unit','focus concept','legacy case','unit work','exam work'],
-    h2:['focus','legacy case','work','unit focus','case exam','legacy work','near concept','exam work'],
-    h3:['case work','exam','work legacy','focus unit','exam work','legacy case','work','exam']
-  }[pack.tier];
-  for(let n=0;n<count-Number(r.lab);n++){
-   const preferred=sequence[n%sequence.length].split(' '),used=new Set(deck);
-   let best=-Infinity,take;
-   for(const i of order){
-    if(used.has(i))continue;
-    const q=rows[i],group=q.group,topic=familiesByRow[i];
-    const bias=schoolNCS[k]?pack.tier==='h3'?group==='exam'?200:0:pack.tier==='h2'&&group==='exam'?22:0:
-      (preferred.includes(group)?35:0)+(group==='focus'&&n===0&&pack.tier!=='h3'?400:0);
-    const closelyRelated=q.affinity>=5||group==='focus'||group==='unit'||group==='local';
-    const difficulty=pack.tier==='h1'&&q.level===3?-15:pack.tier==='h3'&&group==='concept'?-15:0;
-    const localBonus=group==='local'&&!age.has(i)&&n===(pack.tier==='h3'?0:1)?320:0;
-    const score=bias+difficulty+localBonus+Math.min(28,ranks[i])+(closelyRelated?17:0)-(age.get(i)||0)*.3-(age.has(i)?90:0)
-      -Math.min(16,(families.get(topic)||0)*4)-(patterns.has(stems[i])?58:0);
-    if(score>best){best=score;take=i}
-   }
-   if(take==null)throw Error('practice pool');
-   deck.push(take);patterns.add(stems[take]);const tag=familiesByRow[take];families.set(tag,(families.get(tag)||0)+1)
-  }
+  const prev=prior?.seen||[],deck=chooseReviewed(rows,pack,count-Number(r.lab),prev,rand);
   r.seen=[...prev.filter(n=>!deck.includes(n)),...deck].slice(-80);
   if(r.lab)deck.splice(pack.tier==='h3'?0:1,0,-1);
   r.deck=deck
@@ -207,7 +194,7 @@ function choosePractice(p,pack,r,want,section=0){
  r.count=r.deck.length;r.answers=Array(r.count).fill(-1)
 }
 function practiceQuestionAt(pack,r,i){
- const n=r.deck[i],q=n===-1?labSchedule(pack,r,i):practicePool(pack).rows[n];
+ const n=r.deck[i],q=n===-1?labSchedule(pack,r,i):restoredPool(pack,r).rows[n];
  const order=q.fixed?ramp(q.choices.length):toss(ramp(q.choices.length),rnd(intSeed([r.seed,i,r.stage].join('/'))));
  return {...q,order}
 }

@@ -109,7 +109,7 @@ function retroPage(){
  }
  const picked=r.answers[r.wave],q=retroQ(pack,r),m=so.machine=retroModelFor(pack,r);
  const instructions=picked<0&&r.wave&&!r.mods?.[r.wave]?'장비 선택 후 다음 문제가 열려요.':picked<0?'아래 문제를 풀면 조작을 시작해요.':m.boost?'✓ 정답 · '+power:'✕ 오답 · 기본 장비로 도전해요. 조작은 다시 할 수 있어요.';
- return top+`<section class="rBox sCard" id="retroBox" style="--ink:${color}"><div class="row"><b>${esc(pack.title)}</b><small>${r.wave+1}/${r.count}　·　${r.points}점</small></div>
+ return top+`<section class="rBox sCard" id="retroBox" style="--ink:${color}"><div class="row"><b>${picked<0&&q.grade?esc(saveTitle(k))+' · '+tierName(tier):esc(pack.title)}</b><small>${r.wave+1}/${r.count}　·　${r.points}점</small></div>
  <div id="retroBoard" class="rBoard" style="${voyageBg(a)}">
  <canvas id="retroCanvas" width="1200" height="540" aria-label="${name} 조작 화면"></canvas>
  <div id="rOverlay"></div></div>

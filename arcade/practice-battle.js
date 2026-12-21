@@ -4,13 +4,15 @@ const battlePools=new Map();
 function battleBank(u){
  if(battlePools.has(u.id))return battlePools.get(u.id);
  const subject=findSubject(u.id),pool=new Map(),terms=u.pairs.map(([term])=>term.toLowerCase().replace(/\s/g,''));
- for(const q of practiceGroupsFor(subject)){
+ for(const item of [...practiceGroupsFor(subject),...judgementSet(subject)]){
+  const q=revisedQuestion(item);
   if(q.choices.length!==4||q.fixed||q.art||q.table||q.figures||q.group==='concept'||q.group==='case')continue;
   const content=[q.topic,q.prompt,q.cond,...q.choices].join(' ').replace(/\s/g,'');
   const ok=q.unit?q.unit===u.id:unitKeywords[u.id]?.test(content)||terms.some(t=>t.length>=2&&content.toLowerCase().includes(t));
   if(!ok)continue;
   const hash=intSeed(practiceIdentity(q)+JSON.stringify(q.choices));
-  if(hash)pool.set(hash,q)
+  if(hash)pool.set(hash,q);
+  if(item!==q){const prior=intSeed(practiceIdentity(item)+JSON.stringify(item.choices));pool.set(prior,{...item,archived:true})}
  }
  battlePools.set(u.id,pool);return pool
 }
@@ -18,7 +20,9 @@ function battleVariants(u,r,t){
  if(r.review){if(t.revisit)r.variants={...t.revisit};return}
  if(r.mode!==1&&r.mode!==3)return;
  const fields=battleBank(u),next={},used=new Set(t.missed.map(n=>t.revisit?.[n]).filter(Boolean));
- let choices=mix([...fields.keys()].filter(x=>!used.has(x))).sort((x,y)=>Number(t.previous?.includes(x)||false)-Number(t.previous?.includes(y)||false));
+ let choices=mix([...fields.keys()].filter(x=>!used.has(x)&&!fields.get(x).archived)).sort((x,y)=>Number(t.previous?.includes(x)||false)-Number(t.previous?.includes(y)||false));
+ const seenFamilies=new Set([...used].map(x=>fields.get(x)).filter(Boolean).map(q=>practiceCluster(q)));
+ if(r.mode===3||r.d===2)choices.sort((a,b)=>ratePractice(fields.get(b),fields.get(b).group)-ratePractice(fields.get(a),fields.get(a).group));
  let limit=r.d===0?1:r.mode===3?4:2;
  for(const n of r.queue){
   if(n<4)continue;
@@ -27,7 +31,11 @@ function battleVariants(u,r,t){
    if(t.revisit?.[n])next[n]=t.revisit[n];
    continue
   }
-  if(limit>0&&choices.length){next[n]=choices.shift();limit--;if(fields.get(next[n]).unit&&fields.get(next[n]).cond)choices=choices.filter(i=>!fields.get(i).unit||!fields.get(i).cond)}
+  if(limit>0&&choices.length){
+   const x=choices.find(id=>!seenFamilies.has(practiceCluster(fields.get(id))));
+   if(!x)continue;
+   next[n]=x;limit--;seenFamilies.add(practiceCluster(fields.get(x)))
+  }
  }
  if(Object.keys(next).length){r.variants=next;t.previous=Object.values(next)}
 }

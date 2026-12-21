@@ -6,10 +6,11 @@ function practiceStart(pack,r,g){
  const section=choices.some(v=>v[0]===so.section)?so.section:r?.section||0;
  const max=practiceMax(pack,section),suggest=Math.min(8,max),sizes=[...new Set([4,8,12,20,...(pool.book?[40,60]:[]),max].filter(n=>n<=max))].sort((a,b)=>a-b);
  const label=pool.book?'원문 '+bookIndexes(pack,section).length+'문항 · 순서대로 순환':pool.rows.length+'문항 후보 · 새 문제 우선';
+ const guide={h1:'먼저 개념을 확인하고 같은 단원의 판단 문제를 풀어요.',h2:'두 조건을 대조하고 작업 기록에서 오류를 찾아요.',h3:'수치와 조건을 함께 따져 판정하세요. 80점부터 다음 도전을 추천해요.'}[pack.tier];
  return '<section class="practiceChoose"><div class="practiceTop"><b>한 판의 문제 수</b><small>'+label+'</small></div>'+
   (choices.length?'<label>기출 범위 <select id="practiceSection">'+choices.map(([i,v,n])=>'<option value="'+i+'" '+(i===section?'selected':'')+'>'+v+' · '+n+'문항</option>').join('')+'</select></label>':'')+
   '<div class="practiceSizes">'+sizes.map(n=>soloButton('r-size',n,(n===suggest?(r?.prize?'새 판 시작':'게임 시작')+' · ':'')+n+'문제',n===suggest?'prime':'')).join('')+'</div>'+
-  '<small>'+(pool.book?'원래 보기를 유지합니다. 선택한 범위에서 한 바퀴 돌 때까지 이미 뽑은 문항을 건너뜁니다.':'8문제 이상 도전하면 정답 4개당 경험치 3을 더 받아요. 틀린 문제는 완주 뒤 다시 풀 수 있어요. '+(schoolNCS[k]?'자료와 지문을 읽고 근거를 찾으세요.':'이 장의 핵심과 과목 안의 응용 문제를 함께 풀어요.'))+'</small></section>'
+  '<small>'+(pool.book?'문제와 보기는 원문 그대로입니다. 공백 차이만 있는 중복을 빼고, 선택한 범위를 한 바퀴 돌 때까지 새 문제를 냅니다.':guide+' 8문제부터 정답 4개당 경험치 +3. 완주하면 오답만 다시 풀 수 있어요.')+'</small></section>'
 }
 function practiceBoost(pack,r){
  if(!r.deck||r.count<8)return 0;
@@ -44,7 +45,7 @@ function practiceReview(pack,r){
   answers=drillButtons(q,ids,s.pick,'r-mend')
  }
  return '<section class="sCard rQuiz practiceMend"><div class="row"><b>오답 복습 · 남은 문제 '+s.queue.length+'개</b>'+soloButton('r-return',0,'결과로')+'</div><small>다시 틀리면 한 번 더 나와요. 처음 받은 점수는 그대로입니다.</small>'+
- (q.source?'<p>'+esc(q.source)+'</p>':'')+'<h2>'+esc(q.prompt)+'</h2>'+caseView(q)+(q.art||'')+diagram+answers+
+ (q.source?'<p>'+esc(q.grade?'오답 · '+practiceLabels[q.grade]:q.source)+'</p>':'')+'<h2>'+esc(q.prompt)+'</h2>'+caseView(q)+(q.art||'')+diagram+answers+
  (s.pick>=0?answerRecord(q,s.pick)+'<p>'+esc(q.ex)+'</p>'+soloButton('r-next',0,s.queue.length===1&&s.pick===q.answer?'복습 마치기':'다음 문제','prime'):'')+'</section>'
 }
 function practiceReviewAction(cmd,n,pack,r){
