@@ -4,7 +4,7 @@ function answerFlash(ok,kind=''){
  ring(ok);
  if(typeof document.createElement!=='function')return;
  const short=kind==='puzzle',word=short?ok?'임무 성공':'다시 도전':ok?'정답!':'오답';
- const msg=short?'':ok?'근거를 잘 찾았어요':'내 선택과 정답을 비교하세요';
+ const msg=kind==='activity'?(ok?'실습 성공':'실습에서 풀이를 확인하세요'):short?'':ok?'근거를 잘 찾았어요':'내 선택과 정답을 비교하세요';
  const mark=ok?'M6 17l7 7L28 8':'M8 8l17 17M25 8L8 25';
  const old=document.getElementById('answerFlash');old?.remove();
  const n=document.createElement('div');n.id='answerFlash';n.className=ok?'judgeYes':'judgeNo';
@@ -52,8 +52,15 @@ function activityRank(e,game){
  const terms=(game.name+' '+game.hint).split(/[^a-zA-Z0-9가-힣]+/).map(clean).filter(x=>x.length>=2&&!/실습|게임|수업|코드|입력|시작|문제|퀴즈|미션|현장|찾기|보기|맞추기/.test(x));
  return (same?1:0)+(title.length>1&&text.includes(title)?10:0)+(hint.length>=2&&text.includes(hint)?5:0)+terms.filter(x=>text.includes(x)).length*2
 }
+function workTier(){
+ const level=so.mode==='workshop'?so.hash?.split('/')[5]:so.lev;
+ return ['base','h1','h2','h3'].includes(level)?level:schoolDefault(so.k)
+}
+function activityList(k,sid){
+ return k+'/workshop/'+sid+'/list/'+workTier()
+}
 function activityLink(game,sid,sub=true){
- return `<a class="workItem" href="#solo/${so.k}/workshop/${sid||'all'}/${game.key}"><b>${esc(game.name)} ›</b>${sub&&game.hint?'<small>'+esc(game.hint)+'</small>':''}</a>`
+ return `<a class="workItem" href="#solo/${so.k}/workshop/${sid||'all'}/${game.key}/${workTier()}"><b>${esc(game.name)} ›</b>${sub&&game.hint?'<small>'+esc(game.hint)+'</small>':''}</a>`
 }
 function activityStrip(e){
  const {k,id}=so,all=courseActivities(),sid=e?.sid||'all';
@@ -61,21 +68,21 @@ function activityStrip(e){
  const extra=e&&!e.pack?relatedUnits(id,e).slice(0,1):[];
  const story=extra.map(u=>`<a class="workItem" href="${pathOf(u.id)}" data-stage-from="${sid}"><b>${esc(u.name)} 전투 ›</b><small>단원 보너스</small></a>`).join('');
  if(!all.length&&!story)return '';
- return `<section class="workBar"><div class="row"><h3>${picks.length?'이 장과 연결된 실습':'과목 실습'}</h3>${all.length?tag('실습 전체 '+all.length+'개 ›',k+'/workshop/'+sid):''}</div>${picks.length||story?'<div class="workGrid">'+picks.map(([g])=>activityLink(g,sid,false)).join('')+story+'</div>':''}</section>`
+ return `<section class="workBar"><div class="row"><h3>${picks.length?'이 장과 연결된 실습':'과목 실습'}</h3>${all.length?tag('실습 전체 '+all.length+'개 ›',activityList(k,sid)):''}</div>${picks.length||story?'<div class="workGrid">'+picks.map(([g])=>activityLink(g,sid,false)).join('')+story+'</div>':''}</section>`
 }
 function activityRoom(){
  const {k,param,lev,entries}=so,e=entries.find(x=>x.scope===k&&x.sid===param),all=courseActivities();
  const g=all.find(x=>x.key===lev),sid=e?.sid||'all';
- const back=e?fieldPath(k,sid)+'/select':fieldPath(k),title=e?e.row[0]:saveTitle(k);
- const header=`<div class="workHead"><a class="chip" href="${back}">‹ ${e?'이 장 게임':'단원 선택'}</a><b>${esc(title)}</b>${e?outLink('수업 열기',e.row[1]):''}${g?tag('실습 바꾸기',k+'/workshop/'+sid):''}</div>`;
+ const tier=workTier(),back=e?fieldPath(k,sid)+'/'+tier:fieldPath(k),title=e?e.row[0]:saveTitle(k);
+ const header=`<div class="workHead"><a class="chip" href="${back}">‹ ${e?'이 장 게임':'단원 선택'}</a><b>${esc(title)}</b>${e?outLink('수업 열기',e.row[1]):''}${g?tag('실습 바꾸기',activityList(k,sid)):''}</div>`;
  if(!g){
   const groups=new Map();
   for(const x of all){const key=x.hint||'과목 훈련';if(!groups.has(key))groups.set(key,[]);groups.get(key).push(x)}
   return header+`<section class="sCard"><h2>${esc(saveTitle(k))} · 실습 ${all.length}개</h2><p>실습을 마친 다음 단원 게임에서 문제를 풀면 동료가 성장해요. 수업 코드가 필요한 실습도 있어요.</p>${[...groups].map(([name,items])=>'<h3>'+esc(name)+'</h3><div class="workGrid">'+items.map(item=>activityLink(item,sid,false)).join('')+'</div>').join('')}</section>`
  }
- const test=e?retroPath(k,e.sid,schoolGame(k),1,schoolDefault(k)):back;
+ const test=e?retroPath(k,e.sid,schoolGame(k),1,tier==='base'?'':tier):back;
  return header+`<section class="sCard workRoom"><div class="row"><h2>${esc(g.name)}</h2><a class="prime" href="${test}">${e?'이 장 실전으로':'단원 게임 고르기'} ›</a><a class="chip" href="${esc(g.path)}" target="_blank" rel="noopener noreferrer">새 탭으로 열기 ↗</a></div>
- <iframe title="${esc(g.name)} 실습" src="${esc(g.path)}" referrerpolicy="no-referrer" allowfullscreen></iframe>
+ <iframe data-exercise title="${esc(g.name)} 실습" src="${esc(g.path)}" referrerpolicy="no-referrer" allowfullscreen></iframe>
  <small>실습 기록은 각 도구에 남아요. 게임 진도와 과제 제출은 단원 게임에서 확인하세요.</small></section>`
 }
 let lastStageFrom=null;
@@ -83,6 +90,41 @@ document.addEventListener('click',ev=>{
  const a=ev.target.closest('a[data-stage-from]');
  if(a&&so?.k&&so.pack?.e?.sid===a.dataset.stageFrom)lastStageFrom={k:so.k,sid:so.pack.e.sid,stage:a.hash}
 });
+// 실습이 자체적으로 표시한 판정만 반영한다. 문제, 답, 점수, 입력 값은 읽거나 복제하지 않는다.
+function watchExercise(){
+ const frame=document.querySelector('iframe[data-exercise]');
+ if(!frame)return;
+ frame.addEventListener('load',()=>{
+  let doc;
+  try{doc=frame.contentDocument}catch{return}
+  if(!doc?.body||!frame.isConnected||doc.location.origin!==location.origin)return;
+  if(!doc.location.search.includes('hubPlay=')&&!doc.location.pathname.endsWith('/line-mission.html'))return;
+  // 클릭한 보기 자체나 명시적인 피드백 영역의 판정이 바뀐 때만 반응한다.
+  // 오답 직후 나란히 공개하는 다른 보기의 정답 표시는 무시한다.
+  let clicked=null,deadline=0;
+  doc.addEventListener('click',e=>{
+   if(!e.isTrusted)return;
+   clicked=e.target.closest('button,[role=button],.choice,.option,[data-answer]');
+   deadline=clicked?performance.now()+1000:0
+  },true);
+  const judge=new MutationObserver(records=>{
+   if(!clicked||performance.now()>deadline||!frame.isConnected)return;
+   let bad=false,good=false;
+   for(const r of records){
+    const target=r.target;
+    if(target!==clicked&&!target.matches('.feedback,.fb,.quiz-feedback,[data-feedback],[id$="-feedback"]'))continue;
+    const positive=target.matches('.correct,.ok,.right,.good,.is-correct'),negative=target.matches('.wrong,.bad,.incorrect,.is-wrong,.wrongflash');
+    if(!positive&&!negative)continue;
+    const old=new Set((r.oldValue||'').split(/\s+/));
+    if(negative&&!['wrong','bad','incorrect','is-wrong','wrongflash'].some(x=>old.has(x)))bad=true;
+    if(positive&&!['correct','ok','right','good','is-correct'].some(x=>old.has(x)))good=true
+   }
+   if(good||bad){clicked=null;answerFlash(!bad,'activity')}
+  });
+  judge.observe(doc.body,{subtree:true,attributes:true,attributeFilter:['class'],attributeOldValue:true});
+  doc.defaultView.addEventListener('pagehide',()=>judge.disconnect(),{once:true})
+ })
+}
 function stageBack(s,u){
  if(!s||!u)return '';
  const linked=lastStageFrom?.k===s&&lastStageFrom.stage===pathOf(u.id);

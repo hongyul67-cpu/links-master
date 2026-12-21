@@ -1,11 +1,11 @@
 .judgeYes{--judge:#71f4bc;--judgeBg:#103931}
 .judgeNo{--judge:#ffa09e;--judgeBg:#421e2a}
 #answerFlash,.answerRecord{color:#fff3f5;background:var(--judgeBg);border:2px solid var(--judge);border-radius:14px;box-sizing:border-box}
-#answerFlash{position:fixed;inset:auto auto max(20px,env(safe-area-inset-bottom)) 50%;z-index:1100;pointer-events:none;display:flex;align-items:center;gap:15px;min-width:min(295px,92vw);max-width:92vw;transform:translateX(-50%);padding:14px 21px;box-shadow:0 14px 50px #0009}
+#answerFlash{position:fixed;inset:max(16px,env(safe-area-inset-top)) auto auto 50%;z-index:1100;pointer-events:none;display:flex;align-items:center;gap:15px;min-width:min(295px,92vw);max-width:92vw;transform:translateX(-50%);padding:14px 21px;box-shadow:0 14px 50px #0009}
 #answerFlash b,.answerRecord strong{color:var(--judge);font-size:21px;letter-spacing:-.03em;display:block}
 #answerFlash small{display:block;font-size:14px;line-height:1.6;color:#fff}
 .judgeIcon{position:relative;flex:none;display:grid;place-items:center;width:48px;height:48px;border:3px solid var(--judge);border-radius:50%;color:var(--judge)}
-.judgeIcon svg{width:34px;height:34px}.judgeIcon i{position:absolute;top:50%;left:50%;width:6px;height:10px;border-radius:4px;background:#ffe882;opacity:0}
+.judgeIcon svg{width:34px;height:34px}.judgeIcon i{position:absolute;top:50%;left:50%;width:12px;height:12px;clip-path:polygon(50% 0,62% 36%,100% 50%,62% 63%,50% 100%,38% 63%,0 50%,38% 36%);background:#ffe882;opacity:0}
 .judgeIcon i:nth-child(3n){background:#98ffd1}
 .answerRecord{display:flex;align-items:center;gap:8px 15px;flex-wrap:wrap;text-align:left;margin:12px 0;padding:12px 15px;line-height:1.5}
 .answerRecord b{font-size:13px;color:var(--judge);margin-right:4px}

@@ -6,7 +6,7 @@ const WORLDS = {
  port:['설비·운송','파도섬 리그','속성 기술 대전','동료를 교체하고 상성으로 승부해요.','#7dd9ff',3]
 };
 const parts=Object.keys(WORLDS), allUnits=Object.values(COURSES).flatMap(c=>c.units);
-const difficulty=['연습','표준','도전'], speeds=['차근차근','기본','빠르게'], gain=[6,12,24];
+const difficulty=['기초','적용','심화'], speeds=['차근차근','기본','빠르게'], gain=[6,12,24];
 const esc=s=>String(s).replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
 const natural=(n,max=1e8)=>Number.isInteger(n)&&n>=0&&n<=max;
 const level=p=>1+Math.floor(Math.sqrt(p.xp/60));
