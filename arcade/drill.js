@@ -48,9 +48,11 @@ function trialSet(pack,k,d){
 
  if(schoolNCS[k])return ncsFour(k,d.seed+d.rounds).slice(0,3);
  const track=pack.track,cases=[],include=q=>{if(q&&!cases.some(t=>t[0]===q[0]))cases.push(q)};
+ let story;
  include(fieldCases[pack.key]);
  if(!track||!examTracks[k]&&!fieldCases[pack.key]){
-  const [,,,prompt,a,b,c,ex]=incident(k);include([prompt,a,b,c,ex])
+  const [intro,field,journal,prompt,a,b,c,ex]=incident(k);
+  story=[prompt,a,b,c,ex];story.cond=[intro,field,journal].join('\n');include(story)
  }
  if(track){
   const bank=practiceCases[track],idx=pack.key.startsWith('lesson')?(Number(pack.key.slice(6))-1)%6*2:(d.rounds-1);
@@ -68,7 +70,7 @@ function trialSet(pack,k,d){
    include([q.prompt,q.choices[q.answer],...q.choices.filter((_,i)=>i!==q.answer),q.ex])
   }
  }
- const drills=cases.slice(0,3).map(q=>({prompt:q[0],choices:q.slice(1,-1),answer:0,ex:q.at(-1)}))
+ const drills=cases.slice(0,3).map(q=>({prompt:q[0],choices:q.slice(1,-1),answer:0,ex:q.at(-1),cond:q===story?story.cond:''}))
  if(d.work&&hasMachine(k)){
   const practice=toss(machinePapers(k),rnd(intSeed([k,pack.key,d.seed,d.rounds].join('/'))));
   return [drills[0],...practice.slice(0,2)]

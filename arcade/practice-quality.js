@@ -26,6 +26,14 @@ function conceptCheck(ps,i){
 function practiceCluster(q,original=q){
  const text=q.prompt,cond=q.cond||'',answer=q.choices[q.answer];
  if(/raw 데이터|측정값.*그 자체/.test(q.prompt))return '자료와정보';
+ if(!q.table&&!q.cond&&!q.art&&/^[가-힣A-Z]{2,10}$/.test(answer)&&!original.pairKey&&!directPrompt.test(text))return '단답/'+answer;
+ if(/^(?:수나사|암나사|피치|리드|인터록|헐거운 끼워맞춤|억지 끼워맞춤|침목|윤축|레일|직각도|한쪽 단면도|정면도|평면도|우측면도|좌측면도|다이얼 게이지|외측 마이크로미터|틈새 게이지|버니어 캘리퍼스|G0[0-3])$/.test(answer))return '용도/'+answer;
+ if(/연신율은\?/.test(text))return '연신율계산';
+ if(/(?:층수|층 수)는\?/.test(text))return '적층계산';
+ if(/(?:종동 기어의|중간축).*회전수는\?/.test(text))return '기어회전수';
+ if(/절삭 깊이는\?/.test(text))return '절삭깊이';
+ if(/분당 이송 거리는\?/.test(text))return '이송거리';
+ if(/(?:숨은선|피해야 할 선|가장 부적절한 선)/.test(text)&&answer.startsWith('숨은선')&&/치수/.test(text))return '치수대상선';
  if(original.pairKey)return '개념/'+original.pairKey;
  if(directPrompt.test(text))return '개념/'+q.ex.split(' · ')[0].trim();
  if(q.unit&&cond)return '복합/'+q.unit;
@@ -42,6 +50,7 @@ function practiceCluster(q,original=q){
  return patternText(text+'|'+cond)
 }
 function ratePractice(q,group){
+ if(q.incident)return /\d/.test(q.choices[0])||/판단|조건|구간|역할|인계|입력/.test(q.prompt)?2:1;
  if(q.kind==='reason'||q.kind==='rewrite')return 3;
  if(q.kind==='match')return 2;
  if(group==='local')return q.choices.length===3?1:2;
@@ -59,12 +68,13 @@ function ratePractice(q,group){
  if(q.cond||q.art||q.work||q.case||q.lab||q.unit||lead.length>=45)return 2;
  return 1
 }
-function reviewedPool(pack,base){
+function reviewedPool(pack,base,previous=false){
  if(base.book)return base;
- if(pack.reviewed)return pack.reviewed;
+ const cache=previous?'priorReviewed':'reviewed';
+ if(pack[cache])return pack[cache];
  const k=pack.e.scope,rows=[],seen=new Set(),match=practiceAffinity(pack);
  function accept(original){
-  let q=revisedQuestion(original);
+  let q=revisedQuestion(original,previous);
   const group=q.group||'exam';
   if(q===original&&q.reverseOf&&pack.tier!=='h1'){
    const [pairs,i]=q.reverseOf;
@@ -102,12 +112,21 @@ function reviewedPool(pack,base){
  for(const q of base.rows)accept(q);
  for(const q of judgementSet(k))accept(q);
  const sig=intSeed('practice-3|'+base.sig+'|'+rows.map(q=>questionKey(q)+'~'+q.choices.join('|')+'~'+q.answer).join('\n'));
- return pack.reviewed={rows,sig,book:false}
+ if(islandCases[k]){
+  const i=rows.findIndex(q=>q.prompt===islandCases[k][3]&&q.cond===islandCases[k][0]);
+  if(i>=0){
+   const q=incidentPractice(k,rows[i]),grade=ratePractice(q,q.group);
+   rows[i]={...q,grade,family:practiceCluster(q),source:practiceLabels[grade],affinity:match(q)}
+  }
+ }
+ return pack[cache]={rows,sig,book:false}
 }
 function practicePool(pack){return reviewedPool(pack,oldPracticePool(pack))}
 function restoredPool(pack,r){
- const revised=practicePool(pack);
- return r.catalog===revised.sig?revised:oldPracticePool(pack)
+ const revised=practicePool(pack),base=oldPracticePool(pack);
+ if(r.catalog===revised.sig)return revised;
+ if(r.catalog===base.sig||base.book)return base;
+ return reviewedPool(pack,base,true)
 }
 function chooseReviewed(rows,pack,count,prev,rand){
  const tier=Number(pack.tier.slice(1)),deck=[],used=new Set(),families=new Set(),topics=new Map(),formats=new Map(),answers=new Map();

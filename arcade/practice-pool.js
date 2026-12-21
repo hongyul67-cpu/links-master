@@ -194,7 +194,8 @@ function choosePractice(p,pack,r,want,section=0){
  r.count=r.deck.length;r.answers=Array(r.count).fill(-1)
 }
 function practiceQuestionAt(pack,r,i){
- const n=r.deck[i],q=n===-1?labSchedule(pack,r,i):restoredPool(pack,r).rows[n];
+ const n=r.deck[i],raw=n===-1?labSchedule(pack,r,i):restoredPool(pack,r).rows[n];
+ const q=pack.tier==='book'?raw:incidentPractice(pack.e.scope,raw);
  const order=q.fixed?ramp(q.choices.length):toss(ramp(q.choices.length),rnd(intSeed([r.seed,i,r.stage].join('/'))));
  return {...q,order}
 }

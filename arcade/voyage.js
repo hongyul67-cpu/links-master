@@ -163,7 +163,7 @@ function voyagePage(){
  }else if(!v.stage)body=`<p>${intro}</p><b>어디부터 살펴볼까요?</b><div class="row">${soloButton('v-route',0,'현장 먼저 · 정답 피해 +2','prime')}${soloButton('v-route',1,'기록 먼저 · 체력 +14')}</div>`;
  else if(v.stage===1){
   const q={choices:[yes,no,no2],answer:0};
-  body=`<p>${v.path===0?field:journal}</p><details><summary>다른 단서 읽기</summary>${v.path===0?journal:field}</details><h2>${prompt}</h2>
+  body=`<p>${esc(intro)}</p><p><b>현장</b>　${esc(field)}</p><p><b>기록</b>　${esc(journal)}</p><h2>${esc(prompt)}</h2>
   ${drillButtons(q,toss(ramp(3),rnd(intSeed(k+'case'))),v.wrong,'v-clue')}
   ${v.wrong>0?`<p>${ex}</p>${soloButton('v-study',0,'단서 다시 확인','prime')}`:''}`
  }else if(v.stage===2){

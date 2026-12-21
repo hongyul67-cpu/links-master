@@ -44,7 +44,8 @@ function schoolSet(k,tier,pack){
  const track=examTracks[k];
  let bank=track?practiceCases[k].map(([prompt,a,b,c,d,ex])=>({prompt,choices:[a,b,c,d],ex,answer:0})):[];
  if(!track){
-  const q=incident(k);bank.push({prompt:q[3],choices:q.slice(4,7),ex:q[7],answer:0,cond:q[0]});
+  // 저장한 판의 고유 번호는 원래 배열로 계산한다. 표시 시 두 단서를 함께 복원한다.
+  const q=islandCases[k]||incident(k);bank.push({prompt:q[3],choices:q.slice(4,7),ex:q[7],answer:0,cond:q[0]});
   const match=relatedUnits(k,pack.e);
   for(const u of match)if(scenes[u.id]||u.id==='scale')for(let i=0;i<4;i++){
    const z=trialQuestion(u,{mode:1,i:0,queue:[i+4]});bank.push({...z,answer:i})
@@ -80,6 +81,7 @@ function schoolProblem(pack,r,i){
  else if(tier==='h2')q=data[(i+2-len+seed%2)%3];
  else q=data[i+3-len];
  if(!q)q=data[i%data.length]||bank[seq[i%seq.length]];
+ if(tier!=='book')q=incidentPractice(pack.e.scope,q);
  const order=q.fixed?ramp(q.choices.length):toss(ramp(q.choices.length),rnd(intSeed([seed,i,r.stage].join('/'))));
  return {...q,order}
 }
