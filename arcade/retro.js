@@ -1,0 +1,123 @@
+'use strict';
+// 과목 안에서도 기종마다 진행 중인 판, 마지막 성적, 5단계의 최고 기록을 분리한다.
+const retroPath=(k,sid,g,stage)=>'#solo/'+k+'/retro/'+sid+'/'+g+'-'+stage;
+function validRetro(b){
+ if(b==null)return true;
+ if(typeof b!=='object'||Array.isArray(b))return false;
+ return Object.entries(b).every(([key,v])=>{
+  if(!/^[0-5]$/.test(key)||!v||!natural(v.wins)||!Array.isArray(v.best)||v.best.length!==5||!v.best.every(x=>natural(x)))return false;
+  if(!v.won||Array.isArray(v.won)||typeof v.won!=='object'||Object.keys(v.won).length>600||!Object.entries(v.won).every(([s,n])=>fieldSid(s)&&natural(n,31)))return false;
+  if(v.recent!=null&&(!Array.isArray(v.recent)||v.recent.length>5||!v.recent.every(x=>x?.prize&&validRetroRound(x,+key))))return false;
+  return validRetroRound(v.run,+key)
+ })
+}
+function validRetroRound(r,key){
+  return !!r&&(r.mods==null||Array.isArray(r.mods)&&r.mods.length===r.count&&r.mods.every(x=>natural(x,2)))&&r.g===+key&&fieldSid(r.sid)&&natural(r.stage,5)&&r.stage>0&&natural(r.seed,0xffffffff)&&natural(r.ver,0xffffffff)&&natural(r.scout,11)&&natural(r.start,1e14)&&natural(r.elapsed)&&natural(r.points)&&natural(r.retries)&&natural(r.prize,100)&&natural(r.metal,100)&&natural(r.wave,r.count)&&natural(r.count,4)&&r.count>=3&&Array.isArray(r.answers)&&r.answers.length===r.count&&r.answers.every((x,i)=>x===-1?i>=r.wave:natural(x,3)&&i<=r.wave)&&!!r.prize===(r.wave===r.count)
+}
+function retroStart(p,pack,a,g,stage){
+ const b=p.retro??={},v=b[g]??={wins:0,best:[0,0,0,0,0],won:{}},f=p.field??=fieldSave(p,a);
+ if(v.run?.prize)v.recent=[v.run,...(v.recent||[]).filter(last=>last.sid!==v.run.sid||last.stage!==v.run.stage)].slice(0,5);
+ const count=pack.pairs.length;
+ return v.run={g,sid:pack.e.sid,stage,seed:Math.floor(Math.random()*4294967296),ver:pack.ver,scout:f.selected,start:Date.now(),elapsed:0,wave:0,count,answers:Array(count).fill(-1),points:0,retries:0,prize:0,metal:0}
+}
+function retroQ(pack,r,i=r.wave){
+ return fieldQuestion(pack,{seed:r.seed,turn:i,pick:-1,map:0},i)
+}
+function retroPick(r,i){
+ if(!r||r.prize||r.wave&&!r.mods?.[r.wave]||r.answers[r.wave]!==-1||!natural(i,r.count-1))return false;
+ r.answers[r.wave]=i;return true
+}
+function retroModelFor(pack,r){
+ const key=[r.seed,r.g,r.stage,r.wave].join('/');
+ const m=retroModel(r.g,r.stage,intSeed(key),r.answers[r.wave]===retroQ(pack,r).answer);
+ m.wave=r.wave;return retroMod(m,r)
+}
+function retroClaim(p,pack,r,m){
+ const v=p.retro?.[r.g];
+ if(v?.run!==r||r.prize||r.wave!==m.wave||!m.end||m.claimed||r.answers[r.wave]<0||r.ver!==pack.ver||r.sid!==pack.e.sid)return false;
+ m.claimed=true;
+ if(m.end<0){r.retries++;return true}
+ r.wave++;r.points+=100+m.points+(m.boost?50:0)+(m.bounty?100:0);
+ if(r.wave===r.count){
+  const bit=1<<(r.stage-1),prior=v.won[r.sid]||0;
+  v.won[r.sid]=prior|bit;v.best[r.stage-1]=Math.max(v.best[r.stage-1],r.points);
+  v.wins++;p.wins++;
+  if(team.includes(pack.e.scope)&&!p.done.includes(pack.e.scope))p.done.push(pack.e.scope);
+  r.prize=10+2*r.stage+(prior&bit?0:8);
+  r.metal=5+r.stage+2*(r.mods||[]).filter(x=>x===2).length+(prior&bit?0:4);
+  p.field.levels[r.scout]+=r.prize;cargo(p,r.prize,r.metal);
+  r.elapsed=rClamp(Math.round((Date.now()-r.start)/1000),1,1e8)
+ }
+ return true
+}
+function retroScore(pack,r){
+ const score=fieldScore(pack,{...r,turn:r.count,peak:0,map:0,pick:-1});
+ score.fields.pop();
+ score.fields.push({label:cabinets[r.g][0]+' '+r.stage+'단계',value:r.points+'점 · 조작 재도전 '+r.retries+'회'});
+ return score
+}
+function retroRank(id){
+ const n=areaNumber(id),fav=({projection:4,geometry:4,assembly:4,cad:4,'digital-logic':1,sequence:1,railway:3,drones:3,interview:2,'basic-skills':4,industry:1,gas:5})[id]??n;
+ return [fav,...ramp(6).filter(i=>i!==fav)]
+}
+function retroPicker(pack){
+ const {k,p,id}=so,sid=pack.e.sid;
+ return `<section class="rShelf"><div class="row"><h2>직접 조작하는 게임</h2><small>게임마다 별도 저장 · 원하는 단계부터</small></div>
+ <div class="rGrid">${retroRank(id).map((g,j)=>{
+  const [name,genre,,,icon,color]=cabinets[g],v=p.retro?.[g],r=v?.run,mask=v?.won[sid]||0;
+  const level=r?.sid===sid?r.stage:1;
+  return `<a class="rTicket" href="${retroPath(k,sid,g,level)}" style="--ink:${color}"><i>${icon}</i><span><small>${j?'':'추천 · '}${genre}</small><b>${name}</b><small>${r?.sid===sid&&!r.prize?'이어서 '+(r.wave+1)+' / '+r.count:ramp(5).map(i=>mask&1<<i?'★':'☆').join('')}</small></span><strong>›</strong></a>`
+ }).join('')}</div></section>`
+}
+function retroResume(p,k){
+ const rows=Object.values(p.retro||{}).map(v=>v.run).filter(r=>!r.prize);
+ return rows.length?`<nav class="sNav"><b>이어서 하기</b>${rows.map(r=>tag(cabinets[r.g][0]+' '+r.stage+'단계 · '+r.wave+'/'+r.count,retroPath(k,r.sid,r.g,r.stage).slice(6))).join('')}</nav>`:''
+}
+function retroPage(){
+ const {id,k,p,param,lev}=so,match=/^([0-5])-([1-5])$/.exec(lev),e=fieldRows(so).find(x=>x.sid===param&&x.scope===k);
+ if(!match||!e)return fieldMenu(fieldRows(so));
+ const g=+match[1],stage=+match[2],a=areaNumber(id),f=fieldSave(p,a);
+ const pack=so.pack=fieldPack(so,e),v=p.retro?.[g],old=v?.run,r=so.arc=[old,...(v?.recent||[])].find(x=>x?.sid===param&&x.stage===stage&&x.ver===pack.ver&&x.count===pack.pairs.length);
+ const [name,genre,help,power,icon,color]=cabinets[g],world=landscapes[2*a+((stage+g)%2)];
+ so.g=g;so.stage=stage;
+ const top=`<div class="row rHead"><a href="${fieldPath(k,param)}">‹ 게임 선택</a><b style="color:${color}">${icon} ${name}　${stage}단계</b>${taskButton()}</div>`;
+ const nav=`<nav class="rLevels" aria-label="난이도">${ramp(5).map(i=>`<a aria-label="${i+1}단계" class="${i+1===stage?'active':''}" href="${retroPath(k,param,g,i+1)}">${v?.won[param]&1<<i?'★ ':''}${i+1}단계</a>`).join('')}</nav>`;
+ const start=soloButton('r-begin',g,r?.prize?'새 판 시작':'게임 시작','prime');
+ const strip=`<div class="rStrip">${scoutArt(f.selected,f.levels[f.selected])}<div><small>${world[0]} · ${genre} · 최고 ${v?.best[stage-1]||0}점</small><h2>${esc(pack.title)}</h2></div></div>`;
+ if(!r)return top+`<section class="sCard rBox">${strip}${nav}<p class="rStory">${esc(incident(k)[0])}</p>
+ <p>${help}</p><p class="sGold">정답 보너스　${power}</p><small>${pack.pairs.length}개 개념으로 한 판을 완주하면 과제를 제출할 수 있어요.</small>
+ ${studyTable(pack.pairs)}<div class="row">${start}${old&&!old.prize?tag('진행 중인 판으로',retroPath(k,old.sid,g,old.stage).slice(6)):''}</div></section>`;
+ if(r.prize){
+  const score=retroScore(pack,r);
+  return top+`<section class="sCard rBox fFinal">${strip}<h1>★ ${name} 완주</h1><p>${esc(incident(k)[8])}</p><b class="sGold">${retroRelics[g]} · 완주 단계 ${retroStars(v).reduce((a,b)=>a+b,0)}/5</b>
+  <div class="fResult"><b>게임 ${r.points}점</b><b>학습 ${score.correct}/${r.count} · ${score.score}점</b></div>
+  <p class="sGold">${landscapes[r.scout][1]} · 경험치 +${r.prize}　◆ +${r.metal}　재도전 ${r.retries}회</p>
+  ${score.wrong.length?'<details><summary>오답 다시 보기</summary>'+score.wrong.map(x=>'<p>'+esc(x)+'</p>').join('')+studyTable(pack.pairs)+'</details>':''}
+  ${taskSlot()}${nav}<div class="row">${start}${tag('단원 목록',k+'/field')}</div></section>${retroPicker(pack)}`
+ }
+ const picked=r.answers[r.wave],q=retroQ(pack,r),m=so.machine=retroModelFor(pack,r);
+ const instructions=picked<0&&r.wave&&!r.mods?.[r.wave]?'장비 선택 후 다음 문제가 열려요.':picked<0?'아래 문제를 풀면 조작을 시작해요.':m.boost?'강화 성공 · '+power:'기본 장비로 도전 · 조작은 다시 할 수 있어요.';
+ return top+`<section class="rBox sCard" id="retroBox" style="--ink:${color}"><div class="row"><b>${esc(pack.title)}</b><small>${r.wave+1}/${r.count}　·　${r.points}점</small></div>
+ <div id="retroBoard" class="rBoard" style="${voyageBg(a)}">
+ <canvas id="retroCanvas" width="1200" height="540" aria-label="${name} 조작 화면"></canvas>
+ <div id="rOverlay"></div></div>
+ <div id="rState" role="status"></div>
+ <div id="rControls"></div>
+ <div class="rHint">${help} ${g===2?'직전 카드는 한 턴 쉬어요.':''}</div>
+ ${r.wave&&picked<0&&!r.mods?.[r.wave]?`<div class="rUpgrade"><b>이번 임무에 쓸 장비를 고르세요</b>${retroChoices(r)}</div>`:r.mods?.[r.wave]?`<small>장착 · ${m.bounty?'완주 보너스':retroTools[g]}</small>`:''}
+ <div class="rQuiz"><b class="sGold">${instructions}</b>
+ ${picked<0&&r.wave&&!r.mods?.[r.wave]?'':picked<0?`<h2>${esc(q.prompt)}</h2>${drillButtons(q,q.order,-1,'r-pick')}`:`<p>${esc(q.ex)}</p>`}
+ </div></section>`
+}
+function retroAction(cmd,n){
+ const {p,pack,k,id,hash,g,stage,arc:r,machine:m}=so;
+ if(cmd==='r-begin'){
+  const old=p.retro?.[g]?.run;
+  if(old&&!old.prize&&!confirm('이 과목의 '+cabinets[g][0]+'에서 진행 중인 판을 새로 시작할까요? 다른 게임은 그대로예요.'))return;
+  retroStart(p,pack,areaNumber(id),g,stage)
+ }else if(cmd==='r-mod'&&retroSetMod(r,n)){}else if(cmd==='r-pick'&&retroPick(r,n))ring(n===retroQ(pack,r).answer);
+ else if(cmd==='r-again'&&m?.end&&m.claimed){paintSolo();$('#retroBox')?.scrollIntoView({block:'start'});return}
+ else return;
+ p.last=hash;save(k);paintSolo();
+ const box=$('#retroBox');if(box)box.scrollIntoView({block:'start'})
+}

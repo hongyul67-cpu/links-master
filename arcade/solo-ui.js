@@ -44,7 +44,7 @@ async function soloRoute(){
     soloCache.set(id,unpack(await res.json()))
    }
    data=soloCache.get(id)
-   if(mode==='field'&&param&&t?.type!=='cert')chapters=await fieldChapters(id,data)
+   if((mode==='field'||mode==='retro')&&param&&t?.type!=='cert')chapters=await fieldChapters(id,data)
   }catch{
    if(serial===pageSerial&&hash===location.hash)$main.innerHTML='<p class="sWait">수업 목차 연결을 확인해 주세요.</p><a class="chip" href="#solo">과목 목록</a> '+soloButton('reload',0,'다시 불러오기');
    return
@@ -53,9 +53,9 @@ async function soloRoute(){
  if(serial!==pageSerial||hash!==location.hash||!profiles[k])return;
  const p=profiles[k],root='#solo/'+k,lesson=data?.entries.find(x=>x.sid===mode);
  if(lesson&&lesson.scope!==k&&(k===id||t?.type!=='cert')){location.replace(hash.replace('#solo/'+k+'/', '#solo/'+lesson.scope+'/'));return}
- if(data&&mode==='field'&&k===id){
+ if(data&&(mode==='field'||mode==='retro')&&k===id){
   const origin=data.entries.find(x=>x.sid===param);
-  if(origin&&origin.scope!==k){location.replace(fieldPath(origin.scope,origin.sid));return}
+  if(origin&&origin.scope!==k){location.replace(hash.replace('#solo/'+k+'/', '#solo/'+origin.scope+'/'));return}
  }
  const entries=data?.entries.filter(x=>!t||x.scope===k)||[];
  if(mode==='cbt'&&p.cbt?.run&&p.last!==hash){p.last=hash;save(k)}
@@ -237,8 +237,8 @@ function playRoom(){
 function paintSolo(){
  const {p,k,hash,mode,run,t,data,lesson}=so;
  if(!p||p!==profiles[k]||hash!==location.hash)return;
- $main.innerHTML=soloNav()+((mode==='field'&&data)?fieldPage():run?playRoom():k!=='solo'&&mode==='map'?voyagePage():k!=='solo'&&mode==='drill'?drillPage():mode==='growth'?growthPage():mode==='fusion'?fusionPage():mode==='room'?atelier():mode==='crew'?crewRoom()+treasureShelf()+rivalGuide(k,p)+collectedLessons():mode==='games'?gameMenu():t&&mode==='cbt'?testPage(k,p):t&&mode==='learn'?learnExam(k,p):lesson?lessonRoom():data&&/^u\d+$/.test(mode)?unitMenu():catalogue())
- soloTask()
+ $main.innerHTML=soloNav()+((mode==='retro'&&data)?retroPage():(mode==='field'&&data)?fieldPage():run?playRoom():k!=='solo'&&mode==='map'?voyagePage():k!=='solo'&&mode==='drill'?drillPage():mode==='growth'?growthPage():mode==='fusion'?fusionPage():mode==='room'?atelier():mode==='crew'?crewRoom()+(k==='solo'||k==='career-ncs'?'':retroGallery(k,p,true))+treasureShelf()+rivalGuide(k,p)+collectedLessons():mode==='games'?gameMenu():t&&mode==='cbt'?testPage(k,p):t&&mode==='learn'?learnExam(k,p):lesson?lessonRoom():data&&/^u\d+$/.test(mode)?unitMenu():catalogue())
+ soloTask();if(mode==='retro')retroMount()
 }
 async function animatePuzzle(run,model){
  const current=so,bot=run.kind==='robot',pause=ms=>new Promise(res=>setTimeout(res,ms)),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -264,6 +264,7 @@ document.addEventListener('click',async e=>{
  const {k,p,run:r,model:m,lesson,hash,id}=so,cmd=b.dataset.solo,i=+b.dataset.i;
  if(cmd==='reload')return route();
  if(!p||hash!==location.hash||profiles[k]!==p)return;
+ if(k!=='solo'&&so.mode==='retro'&&cmd.startsWith('r-'))return retroAction(cmd,i);
  if(k!=='solo'&&so.mode==='field'&&cmd.startsWith('f-'))return fieldAction(cmd,i);
  if(k!=='solo'&&cmd.startsWith('d-'))return drillAction(cmd,i);
  if(k!=='solo'&&cmd.startsWith('v-'))return voyageAction(cmd,i);
