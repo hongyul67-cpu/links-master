@@ -1,0 +1,29 @@
+.battle .rival{transform-origin:50% 75%;animation:waitEnemy 2.6s ease-in-out infinite}
+.battle.forge .rival{animation:advance 3s ease-in-out infinite}
+.battle.hit .rival{animation:recoil .72s ease-out both}
+.battle.hit.counter .rival{animation:counterMove 1.05s ease-out both}
+.battle.hit.counter .ally,.battle.forge.hit.counter .tower.built{animation:bump .3s .73s ease-out}
+.battle.bossFoe .rival .bot{filter:drop-shadow(0 0 9px #ff6550) saturate(1.3)}
+.battle .rival.gone{opacity:.42}.battle.hit .rival.gone{animation:fallEnemy .8s ease-out forwards}
+.rival:before{content:"";position:absolute;bottom:5%;left:6%;width:85%;height:11%;border-radius:50%;background:#0a112680;filter:blur(3px)}
+.backFire{position:absolute;top:59%;right:24%;width:12%;height:6px;box-shadow:0 0 12px 5px #f53b38;background:#ffce6c;border-radius:50%;opacity:0;animation:counterFire .35s .48s ease-in forwards}
+.impactNum{position:absolute;top:45%;right:24%;z-index:4;color:#fff491;font:900 28px/1 system-ui;text-shadow:0 2px 2px #431509,0 0 8px #ff6427;pointer-events:none;opacity:0;animation:damage .85s .16s ease-out}
+.returnHit{left:25%;right:auto;color:#ffada0;animation-delay:.8s}
+@keyframes counterMove{0%,100%{transform:scaleX(-1)}28%{transform:translateX(13%) rotate(6deg) scaleX(-1)}55%{transform:translateX(-26%) rotate(-7deg) scaleX(-1)}}
+@keyframes waitEnemy{0%,100%{transform:scaleX(-1)}55%{transform:translate(-7%,2%) rotate(-3deg) scaleX(-1)}}
+@keyframes recoil{30%{transform:translateX(14%) rotate(12deg) scaleX(-1)}}
+@keyframes counterFire{0%{opacity:1}85%{opacity:1}100%{right:75%;opacity:0}}
+@keyframes damage{0%{transform:translateY(30%);opacity:0}24%,62%{opacity:1}100%{opacity:0;transform:translateY(-34px)}}
+@keyframes bump{40%{transform:translate(-8%,4%) rotate(-4deg)}}
+@keyframes fallEnemy{100%{transform:translate(8%,13%) rotate(25deg) scaleX(-1);opacity:.32}}
+.littleUfo{position:absolute;left:45%;top:20%;height:54%;aspect-ratio:1.4;animation:saucer 3.5s infinite ease-in-out alternate;filter:drop-shadow(0 6px 7px #15254188)}
+.captured .littleUfo{animation:catchPop .6s ease-out both}
+.caught{position:absolute;bottom:10%;left:50%;transform:translateX(-50%);padding:7px 15px;white-space:nowrap;background:#0a162ded;color:var(--tone);border-radius:14px}
+.catchTrack{position:absolute;bottom:12%;left:12%;width:76%;height:22px;box-shadow:0 0 0 3px #031529;border-radius:9px;background:#28374e}
+.catchTrack div,.catchTrack:before{position:absolute;top:0;left:50%;transform:translateX(-50%);width:var(--size);background:#25c498;height:100%;transition:width .2s}
+.catchTrack:before{content:"";width:11%;background:#ffdd7e;z-index:1}
+.catchDot{position:absolute;z-index:2;top:-7px;width:8px;height:36px;background:#fff;border:2px solid #253144;border-radius:6px;animation:catchMove 1.5s linear infinite alternate;transform:translateX(-50%)}
+@keyframes saucer{from{transform:translate(-95%,5%) rotate(-7deg)}to{transform:translate(75%,-6%) rotate(7deg)}}
+@keyframes catchMove{from{left:1%}to{left:99%}}
+@keyframes catchPop{0%{transform:scale(1.35)}50%{transform:scale(.76) rotate(-12deg)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.capture [data-cmd=catch],.catchTrack{display:none}.impactNum{opacity:0}}

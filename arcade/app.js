@@ -105,18 +105,20 @@ function tower(i,n){
 }
 function arena(){
  const {k,p,u}=ctx,r=p.runs[u.id],forge=k==='forge',fab=k==='fab',port=k==='port',pulse=k==='pulse';
+ if(bonusRound(r)||r.shot>=0)return bonusView(k,p,r);
  const player=port?r.pet:2,enemy=port?r.enemy:3;
  const heroName=port?names[player]:fab?'졸라맨 +'+p.gear:pulse?'볼트 덱':'기지';
  const hp=(name,v,m)=>`<div class="life"><strong>${name}　${v}/${m}</strong><i><em style="width:${v/m*100}%"></em></i></div>`;
  const ready=r.answer>=0&&!r.acted,hit=r.acted&&!!r.log&&!r.log.includes('남은 문제');
  const info=forge?`${['일반','군집','중장갑'][r.i%3]} 장갑 ${swarm(r)} · 방어력 ${fort(r)+Math.ceil(boost(p)/2)+inventory(p).rank[0]+(r.burst||0)}`:port?`${types[enemy]} · ${['불리','동일','유리'][1+advantage(r.pet,r.enemy)]} · 적 공격 ${incoming(r)}`:`적 공격 ${incoming(r)} · ${fab?'생산 중':r.active?'공진 +12':'이번 턴'}`;
+ const intent=['돌진','충격파','조준 사격','강타'][r.i%4];
  const opts=controls(k,p,r),power=powerText(k,ctx.s);
- return `<section class="battle ${k} ${hit?'hit':''}">
+ return `<section class="battle ${k} ${hit?'hit':''} ${hit&&r.counter?'counter':''} ${r.mode===3?'bossFoe':''}">
  <div class="field">${sky(k)}
- <div class="hud">${hp(heroName,r.hp,forge?5:100)}<b>${r.acted?r.hp?(r.foe?'턴 완료':'승리!'):'전투 종료':info}</b>${forge?`<div>웨이브 ${r.i+1} / ${r.queue.length}</div>`:hp(port?names[enemy]:'드릴 전차',r.foe,r.max)}</div>
+ <div class="hud">${hp(heroName,r.hp,forge?5:100)}<b>${r.acted?r.hp?(r.foe?'턴 완료':'승리!'):'전투 종료':info.replace('적 공격',intent)}</b>${forge?`<div>웨이브 ${r.i+1} / ${r.queue.length}</div>`:hp(port?names[enemy]:'드릴 전차',r.foe,r.max)}</div>
  ${forge?r.towers.map((n,i)=>tower(i,n)).join(''):`<div class="ally">${fab?stick():sprite(player)}</div>`}
  <div class="rival ${r.foe?'':'gone'}">${sprite(enemy)}</div>
- ${hit?'<div class="flash"></div>':''}
+ ${hit?`<div class="flash"></div><i class="impactNum">−${r.dmg||0}</i>${r.counter?`<i class="backFire"></i><i class="impactNum returnHit">−${r.counter}</i>`:''}`:''}
  <div class="badge">Lv.${level(p)}　·　${p.xp} XP　·　⚡ ${r.charge}</div>
  ${fab?`<button class="upgrade" data-cmd="gear"></button>`:''}
  </div>
@@ -131,7 +133,7 @@ function quiz(){
  <div class="question"><strong>${q.prompt}</strong>${q.art||''}</div>
  ${a<0?`<div class="answers">${r.order.map((opt,i)=>`<button data-cmd="answer" data-val="${opt}"><i>${i+1}</i>${q.choices[opt]}</button>`).join('')}</div>`:
  `<div class="feedback ${correct?'right':'wrong'}" role="status"><b>${correct?'정답!　+'+r.reward+' XP　◆ +'+(r.combo===3?3:1):'오답 · 내 선택　'+q.choices[a]}</b> <span>${q.ex}</span></div>
- ${r.acted?`<button class="prime" data-cmd="next">${r.i+1<r.queue.length?'다음 문제 →':'결과 보기 →'}</button>`:'<div class="prompt">↑ 위에서 행동을 하나 선택하세요.</div>'}`}
+ ${r.acted?`<button class="prime" data-cmd="next">${r.i+1<r.queue.length?(!r.hp||!r.foe?'보너스 포획전 →':'다음 문제 →'):'결과 보기 →'}</button>`:bonusRound(r)?'<div class="prompt">↑ 표시가 가운데에 올 때 포획하세요.</div>':'<div class="prompt">↑ 위에서 행동을 하나 선택하세요.</div>'}`}
  </section><div class="row under"><a href="${pathOf(u.id)}">단원으로 나가기</a>${lessonLink(u)}</div>`
 }
 function refreshCoins(){
@@ -163,7 +165,7 @@ function route(){
 function result(r){
  const {u,p,c,k}=ctx,t=p.stats[u.id],next=c.units[c.units.indexOf(u)+1];
  $main.innerHTML=gameNav()+`<section class="result panel"><div class="cast">${hero(k,p)}</div><p class="eyebrow">${r.hp&&!r.foe?'전투 승리':'학습 완료'}</p>
- <h1>${u.name}　${r.points} / ${r.queue.length}</h1><p>최고 ${r.peak}연속 정답　·　단원 오답 ${t.missed.length}개</p><p class="loot">완주 부품 ◆ +${r.loot}　${'★'.repeat(t.stars||0)} ${t.boss?'🏆 보스 격파':''}</p>${t.missed.length?'<small>틀린 문항을 두 번 맞히면 오답 목록에서 졸업합니다.</small>':''}${xp(p)}
+ <h1>${u.name}　${r.points} / ${r.queue.length}</h1><p>최고 ${r.peak}연속 정답　·　단원 오답 ${t.missed.length}개</p><p class="loot">완주 부품 ◆ +${r.loot}${r.bonusTotal?' · 드론 '+(r.catches||0)+'회 포획 ◆ +'+r.bonusTotal:''}　${'★'.repeat(t.stars||0)} ${t.boss?'🏆 보스 격파':''}</p>${t.missed.length?'<small>틀린 문항을 두 번 맞히면 오답 목록에서 졸업합니다.</small>':''}${xp(p)}
  <div class="row">${t.missed.length?'<button class="prime" data-cmd="review">오답만 복습</button>':''}<a class="chip" href="${pathOf(u.id)}">다시 배우기</a>${next?`<a class="chip" href="${pathOf(next.id)}">다음 단원 · ${next.name} ›</a>`:`<a href="#${k}">다른 분야 ›</a>`}${lessonLink(u)}</div></section>`;
  ring(true)
 }
@@ -217,6 +219,15 @@ document.addEventListener('click',async e=>{
  if(cmd==='answer'){
   const lv=level(p);mark(p,k,u,+v);ring(r.answer===r.queue[r.i]%4);
   if(level(p)>lv)toast('레벨 업!　Lv.'+level(p)+'　성장 완료!')
+ }else if(cmd==='catch'||cmd==='collect'){
+  if(!bonusRound(r)||r.answer<0)return;
+  let accuracy=0;
+  if(cmd==='catch'){
+   const track=$('.catchTrack').getBoundingClientRect(),point=$('.catchDot').getBoundingClientRect();
+   const gap=Math.abs(point.left+point.width/2-track.left-track.width/2)/track.width;
+   accuracy=gap<=.055?2:gap<=catchRatio(r)?1:0;
+  }else accuracy=r.answer===r.queue[r.i]%4?1:0;
+  catchDrone(p,r,accuracy);ring(accuracy>0)
  }else if(cmd==='power'){
   powerUp(k,p,r,ctx.s);ring(true)
  }else if(cmd==='act'){

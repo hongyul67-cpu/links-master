@@ -55,7 +55,7 @@ const questionMode=r=>r.review?r.formats?.[r.queue[r.i]]||0:r.mode||0;
 function pick(r){
  const answer=r.queue[r.i]%4;
  r.order=mix([answer,...mix([0,1,2,3].filter(x=>x!==answer)).slice(0,r.d===0||questionMode(r)===2||questionMode(r)===3&&r.queue[r.i]<4?1:3)]);
- r.answer=-1;r.acted=false;r.used=false;r.burst=0;r.reward=0;r.log='';
+ r.answer=-1;r.acted=false;r.used=false;r.burst=0;r.shot=-1;r.counter=0;r.dmg=0;r.reward=0;r.log='';
 }
 function start(p,k,u,review,d,s,mode=0){
  if(review)mode=0;
@@ -66,6 +66,15 @@ function start(p,k,u,review,d,s,mode=0){
  const r={queue,mode,focus:0,i:0,d,s,review,points:0,combo:0,peak:0,hits:0,hp:k==='forge'?5:100,max,foe:max,charge:2+(['forge','pulse'].includes(k)?inventory(p).rank[2]:0),guard:0,cool:0,pet:p.pet,enemy:Math.floor(Math.random()*3),active:0,towers:[1,0,0],cards:mix([0,1,2,3,4,5]).slice(0,3)};
  if(review)r.formats={...t.wrongMode};
  pick(r);p.d=d;p.s=s;p.last=u.id;p.runs[u.id]=r;
+}
+// 일찍 쓰러진 적 뒤에는 드론이 등장한다. 본 전투의 승패와 분리한다.
+const bonusRound=r=>!r.acted&&(!r.hp||!r.foe);
+function catchDrone(p,r,accuracy){
+ if(!bonusRound(r)||r.answer<0||![0,1,2].includes(accuracy))return;
+ const loot=[1,3,6][accuracy];
+ inventory(p).metal+=loot;
+ r.bonusTotal=(r.bonusTotal||0)+loot;r.catches=(r.catches||0)+Number(accuracy>0);
+ r.acted=true;r.shot=accuracy;r.log=['고철 회수','드론 포획!','정중앙 포획!'][accuracy]+' · 보너스 부품 +'+loot;
 }
 function mark(p,k,u,n){
  const r=p.runs[u.id],t=p.stats[u.id];
@@ -85,7 +94,7 @@ function mark(p,k,u,n){
  p.xp+=r.reward;
  r.charge=Math.min(9,r.charge+(ok?3:1));
  if(k==='fab')p.coins+=ok?35:5;
- if(!r.hp||!r.foe){r.acted=true;r.log='전투 종료 · 남은 문제로 경험치를 쌓아요.'}
+ r.shot=-1;
 }
 function finishOrNext(p,id){
  const r=p.runs[id],t=p.stats[id];if(!r?.acted)return;
@@ -117,6 +126,7 @@ const controls=(k,p,r)=>{
 };
 function action(p,k,r,n){
  if(r.answer<0||r.acted)return;
+ if(bonusRound(r))return catchDrone(p,r,0);
  const option=controls(k,p,r)[n];
  if(!option||option[2]>r.charge||k==='port'&&n===2&&r.cool)return;
  r.charge-=option[2];r.acted=true;
@@ -125,7 +135,7 @@ function action(p,k,r,n){
   if(n===3)r.hp=Math.min(5,r.hp+1+mods[1]);else r.towers[n]++;
   const capacity=fort(r)+Math.ceil(power/2)+mods[0]+(r.burst||0),needed=swarm(r),leak=Math.max(0,needed-capacity);
   const loss=Math.min(2,leak);
-  r.hp=Math.max(0,r.hp-loss);r.hits+=!leak?1:0;
+  r.counter=loss;r.dmg=capacity;r.hp=Math.max(0,r.hp-loss);r.hits+=!leak?1:0;
   r.log=`공격 ${capacity} / 적 장갑 ${needed} · ${leak?'기지 체력 −'+loss:'방어 성공!'}`;
   if(r.i===r.queue.length-1&&r.hp)r.foe=0;
   return
@@ -158,6 +168,6 @@ function action(p,k,r,n){
  }
  dmg+=power+(r.burst||0);r.foe=Math.max(0,r.foe-dmg);
  const hit=r.foe?Math.max(0,incoming(r)-shield):0;
- r.hp=Math.max(0,r.hp-hit);
+ r.counter=hit;r.dmg=dmg;r.hp=Math.max(0,r.hp-hit);
  r.log=bonus+`피해 ${dmg} · ${!r.foe?'승리!':!r.hp?'전투 종료':'받은 피해 '+hit}`;
 }
