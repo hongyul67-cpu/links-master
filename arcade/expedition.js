@@ -177,7 +177,9 @@ function fieldPage(){
  const e=list.find(x=>x.sid===param&&x.scope===k);
  if(!e)return fieldMenu(list);
  const pack=so.pack=fieldPack(so,e);
- const assigned=typeof location!=='undefined'&&new URLSearchParams(location.search).get('task')===fieldPath(k,param).slice(1);
+ const query=typeof location!=='undefined'?new URLSearchParams(location.search):null;
+ const thisScene=query?.get('task')===fieldPath(k,param).slice(1);
+ const assigned=thisScene&&query.get('play')!=='choose';
  const r=so.fieldResult=[f.run,...(f.recent||[])].find(v=>v?.sid===e.sid&&v.ver===pack.ver&&v.count===pack.pairs.length+2*v.map);
  const stored=r!==f.run;
  const n=f.selected,x=f.levels[n];
@@ -185,7 +187,7 @@ function fieldPage(){
   return `<div class="sectionTitle"><h2>${esc(pack.title)}</h2>${taskButton()}</div>
   ${so.lev==='select'&&r?tag('진행 중인 복습 게임으로 돌아가기',k+'/field/'+e.sid):''}
   <section class="sCard"><div class="row"><b>먼저 배우기 · ${esc(pack.name)}</b>${e.pack?'':outLink('설명 보기',e.row[1])}</div><div>${studyTable(pack.pairs)}</div>
-  <small>한 게임만 마치면 이 장을 완주합니다. 과제는 첫 답을 채점해요.</small></section>
+  <small>${thisScene&&!assigned?'조작 게임 또는 복습 게임 하나를 마친 뒤 선생님께 과제를 제출하세요.':'한 게임만 마치면 이 장을 완주합니다. 과제는 첫 답을 채점해요.'}</small></section>
   ${assigned?'<b class="sGold">선생님이 지정한 복습 게임 중 하나를 선택하세요.</b>':retroPicker(pack)+activityStrip(e)+'<h2>복습 게임</h2>'}<div class="fPaths">${fieldTitle.map((title,i)=>{
    const world=landscapes[2*a+i],won=f.medals[e.sid]&1<<i;
    return `<article>${fieldScene(a,i,n,x)}<div><small>${world[0]} · ${i?'체력 4칸':'횟수 제한 없음'} · ${pack.pairs.length+i*2}문제</small><h3>${won?'★ ':''}${title}</h3><p>${world[6]}</p>${soloButton('f-begin',i,(i?'☾ 대결':'☀ 복구')+' 시작',i?'':'prime')}</div></article>`

@@ -50,16 +50,20 @@ function makeTask(routeOverride,heading){
  }
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-task="make"]'))makeTask()});
-function taskMatch(target,route){
+function taskMatch(target,route,choose=false){
  if(!target)return true;
  if(!taskRoute('#'+target))return false;
- return '#'+target===route
+ if('#'+target===route)return true;
+ // 오늘 수업은 선택한 한 장 안에서만 조작 게임과 복습 게임 중 하나를 허용한다.
+ if(!choose||!taskRoute(route))return false;
+ const [kind,subject,page,sid]=target.split('/');
+ return kind==='solo'&&page==='field'&&route.startsWith('#solo/'+subject+'/retro/'+sid+'/')
 }
 function attachTask(route,course,unit,title,record){
  const el=$('#taskStatus');if(!el)return;
  const collector=window.ResultCollector,query=new URLSearchParams(location.search),addr=query.get('rc'),target=query.get('task');
  const error=s=>{el.textContent=s;const b=document.createElement('button');b.type='button';b.textContent='과제 제출 안내';b.onclick=()=>alert(s);el.after(b)};
- if(!taskMatch(target,route)){
+ if(!taskMatch(target,route,query.get('play')==='choose')){
   error('지정받은 게임과 달라요. 선생님의 과제 링크에서 해당 게임을 마치세요.');return
  }
  if(!collector?.supportsWorksheet)return error('제출 도구를 불러오지 못했어요. 인터넷 연결을 확인한 뒤 다시 열어 주세요.');

@@ -18,13 +18,10 @@ window.installTeacherDesk=({rows,byId:$,esc,goKind,openToolQR,refresh,fav,grid,h
  if(teacher){
   const manage=node('button','deskManage','교사 관리'),tasks=node('div','deskTasks');
   nav.append(manage);manage.setAttribute('aria-controls','teacherFold');
-  const code=node('details','deskCodes','<summary>주간 · 학기 코드 보기</summary>');
-  code.append($('wkbox'));fold.append(code);
   tasks.append(fold.querySelector('a.go-course'),$('teacherShareBtn'),$('vaultBtn'));
   fold.querySelector('summary').after(tasks);finder.before(fold);
-  const sync=()=>{manage.setAttribute('aria-expanded',String(fold.open));if(!fold.open)code.open=false};
+  const sync=()=>manage.setAttribute('aria-expanded',String(fold.open));
   fold.addEventListener('toggle',sync);sync();manage.onclick=()=>{fold.open=!fold.open};
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)code.open=false});
  }
  const fast=node('div','deskBar');search.before(fast);
  fast.append(search,short.querySelector('[data-kind=fav]'),short.querySelector('[data-kind=picked]'));

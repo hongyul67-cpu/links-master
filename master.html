@@ -151,7 +151,7 @@
   .verbox button.pwreset{background:var(--card2);color:var(--tx);border:1px solid var(--line);border-radius:999px;
     padding:4px 11px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
   .verbox button.pwreset:hover{border-color:var(--warn);color:var(--warn)}
-/* 주간 학생 코드 카드 (페이지 맨 아래) — 허브 어두운 배경에 맞춘다 */
+/* 교사 화면의 코드 카드 — 허브 어두운 배경에 맞춘다 */
   .wkbox{max-width:960px;margin:22px auto 10px;padding:16px 18px;
     background:var(--card);border:1px solid var(--line);border-radius:13px}
   .wkbox.off{display:none}
@@ -320,7 +320,7 @@
 
 </style>
 <link rel="stylesheet" href="teach/share.css?v=1218c">
-<link rel="stylesheet" href="desk.css?v=2">
+<link rel="stylesheet" href="desk.css?v=3">
 </head>
 <body>
 <div class="wrap">
@@ -459,10 +459,10 @@
   </div>
   </details>
 </div>
-<details class="hubFold" id="teacherFold"><summary>교사 도구 <span>게임 과제 · 파일 채점 · 코드 관리</span></summary>
+<details class="hubFold" id="teacherFold"><summary>교사 도구 <span>게임 과제 · 파일 채점 · 공유</span></summary>
   <a class="go-course" href="arcade/#assign" target="_blank" rel="noopener noreferrer">🎮 전 과목 게임 과제 만들기 · 결과수집 ↗</a>
   <div id="fileWork" hidden><strong>교사 채점</strong><nav id="fileGrades" aria-label="교사 파일 채점"></nav></div>
-<!-- 주간 학생 코드 (배포용) — 잠금이 풀린 뒤 아래쪽에서 언제든 다시 본다 -->
+<!-- 잠금을 연 뒤 교사 화면에서만 주간·학기 카드에 연결 -->
 <div class="wkbox" id="wkbox">
   <div class="wkhead">
     <div>
@@ -472,18 +472,18 @@
     <div class="wkcode" id="wkcode">– – – –</div>
   </div>
   <div class="wkrow">
-    <button id="wkcopy">코드 복사</button>
+    <button id="wkcopy">학생 코드 복사</button>
     <button class="ghost" id="wkmore">3개월치 보기</button>
   </div>
-  <p class="wknote">이 8자리 하나로 <b>공업일반 · 이 허브 · 반도체 · NCS</b> 가 모두 열립니다.
-    그 주 월요일부터 <b>7일</b>만 통합니다. 교사용 암호를 알려 주면 기간 제한 없이 열리니 주의하세요.</p>
+  <p class="wknote">학생에게는 이번 주 8자리만 알려 주세요.
+    월요일부터 일요일까지 사용할 수 있습니다. 3개월치 목록은 선생님이 수업을 준비할 때 확인하세요.</p>
   <div class="smbox off" id="smbox">
     <div class="wkttl">🧑‍🏫 학기 교사 코드 <span style="font-weight:500;font-size:12.5px;color:var(--dim)">— 동료 선생님께는 마스터 암호 대신 이것을</span></div>
     <div id="smrows"></div>
     <div class="wkrow"><button class="ghost" id="smmore" type="button">더보기 (마지막 학기까지)</button></div>
-    <p class="wknote">이 8자리로 잠금 도구를 열면 <b>선생님 화면</b>(이번 주 학생 코드·시험지 PDF)이 열립니다. 그 학기 동안만 통하고(시작 2주 전부터), 한 번 넣은 기기는 그 학기 동안 모든 도구가 선생님으로 열립니다.
-      새어도 그 학기로 끝나고, 이 코드로는 다음 학기 코드를 만들 수 없습니다. 이 허브(마스터)도 이 코드로 열리지만, 이 「학기 교사 코드」 칸은 마스터 암호로 열었을 때만 보입니다.<br>
-      ※ 학기 교사 코드를 아직 받지 않는 도구는 그 도구 빌드를 다시 돌려야 통합니다(작업지시-학기교사코드.md).</p>
+    <p class="wknote">이 코드는 동료 교사에게만 전달하세요. 학기 시작 2주 전부터 학기 마지막 날까지 교사 화면을 엽니다.
+      학생에게는 상단의 학생용 코드만 알려 주세요.
+      학기 교사 코드 목록은 마스터 암호로 열었을 때만 보입니다.</p>
   </div>
 </div>
 
@@ -588,9 +588,9 @@
 <script src="game-art.js?v=1221p1"></script>
 <script src="game-shelf.js?v=1221h"></script>
 <script src="arcade/hub.js?v=5"></script>
-<script src="today-links.js?v=1"></script>
+<script src="today-links.js?v=2"></script>
 <script src="today-teacher.js?v=1"></script>
-<script src="desk.js?v=2"></script>
+<script src="desk.js?v=3"></script>
 <script type="text/plain" id="hubsrc">
 const GH_USER = "hongyul67-cpu";
 const VIEWER  = "https://hongyul67-cpu.github.io/links/s.html";   // 공유 모음 뷰어(공개 저장소)
@@ -1976,7 +1976,7 @@ if (typeof HubLock === "undefined") {
   document.getElementById("teacherShareBtn").hidden = HubLock.role() !== "teacher";
   document.querySelector('[data-d="교사"]').hidden = HubLock.role() !== "teacher";
   if (HubLock.hasVault?.()) setupVault();
-  wkFill();                       // 아래쪽 주간 코드 카드 채우기
+  wkFill();                       // 교사 화면 상단에 학생용·학기 코드 버튼 연결
   verFill();                      // 버전·점검 정보 채우기
 });
 
@@ -1996,52 +1996,93 @@ function verFill(){
 }
 
 
-/* 주간 학생 코드 카드 — 교사용으로 열었을 때만 보인다.
-   학생 코드로 들어온 사람에게 다음 주 코드까지 보여 주면 안 되기 때문이다. */
+/* 상단에서 교사가 요청한 코드만 조회한다. 수업 링크와 저장한 묶음에는 포함하지 않는다. */
 function wkFill(){
-  var box = document.getElementById("wkbox");
-  HubLock.codes().then(function(c){
-    if(!c){ box.classList.add("off"); return; }      // 교사용이 아니면 감춘다
-    document.getElementById("wkcode").textContent = c.code;
-    document.getElementById("wkrange").textContent = c.from + " ~ " + c.to + " 까지";
-    document.getElementById("wkcopy").onclick = function(){
-      var b = this, old = b.textContent;
-      var done = function(){ b.textContent = "복사됨 ✓"; setTimeout(function(){ b.textContent = old; }, 1400); };
-      if(navigator.clipboard && navigator.clipboard.writeText)
-        navigator.clipboard.writeText(c.code.replace(/\s/g,"")).then(done, done);
-      else done();
-    };
-    document.getElementById("wkmore").onclick = function(){ HubLock.panel(); };
-    smFill();
-  }).catch(function(){ box.classList.add("off"); });
-}
-/* 학기 교사 코드 — 이번 학기 · 다음 학기. 시크릿이 있는 마스터 암호로 열었을 때만(HubLock.semCodes) */
-/* 「더보기」를 누르면 마지막 학기(학생 코드가 있는 끝, 지금은 2031-1)까지 전부, 다시 누르면 둘만 */
-var smAll = false;
-function smFill(){
-  var sb = document.getElementById("smbox");
-  if(!HubLock.semCodes){ return; }
-  HubLock.semCodes(smAll).then(function(list){
-    if(!list){ sb.classList.add("off"); return; }
-    var rows = document.getElementById("smrows");
-    var more = document.getElementById("smmore");
-    if(more){
-      more.textContent = smAll ? "접기 (이번·다음 학기만)" : "더보기 (마지막 학기까지)";
-      more.onclick = function(){ smAll = !smAll; smFill(); };
+  if(HubLock.role()!=='teacher')return;
+  const get=id=>document.getElementById(id),week=get('wkbox'),semester=get('smbox');
+  const nav=document.querySelector('.hubTop nav'),panel=document.createElement('section');
+  panel.id='hubCodes';panel.hidden=true;panel.setAttribute('aria-label','수업 코드');
+  panel.innerHTML='<div class="codeHeader"><b id="codeHeading"></b><button type="button" id="codeHide">코드 닫기</button></div><div role="status" id="codeStatus"></div>';
+  nav.closest('.hubTop').after(panel);
+  panel.append(week,semester);
+  const toggle=(id,label)=>{
+    const b=document.createElement('button');b.type='button';b.className='deskManage codeKey';b.id=id;
+    b.textContent=label;b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls',panel.id);
+    return b
+  };
+  const student=toggle('wkOpen','학생용 코드'),teacher=toggle('smOpen','학기 코드');
+  student.title='이번 주 학생용 코드와 3개월치 보기';
+  teacher.title='교사용 학기 코드 보기 · 마스터 암호로 연 경우';
+  nav.querySelector('a').after(student,teacher);
+  const status=get('codeStatus'),rows=get('smrows'),more=get('smmore');
+  let current=null,seq=0;
+  function hide(){
+    ++seq;current=null;panel.hidden=week.hidden=semester.hidden=true;
+    student.setAttribute('aria-expanded','false');teacher.setAttribute('aria-expanded','false');
+    get('wkcode').textContent='';get('wkcopy').onclick=null;
+    rows.replaceChildren();status.textContent='';more.onclick=null;
+  }
+  function close(){
+    const back=current;hide();back?.focus({preventScroll:true})
+  }
+  function wire(b,value){
+    b.onclick=async()=>{
+      try{
+        await navigator.clipboard.writeText(value);
+        if(!b.isConnected||panel.hidden)return;
+        const label=b.textContent;b.textContent='복사됨 ✓';b.disabled=true;
+        setTimeout(()=>{b.textContent=label;b.disabled=false},1300)
+      }catch{status.textContent='자동 복사를 사용할 수 없습니다. 화면의 숫자를 직접 선택해 복사하세요.'}
     }
-    rows.innerHTML = list.map(function(s, i){
-      return '<div class="smrow"><span class="smid">'+s.sem+'학기'+(s.now?' (지금)':(i===1?' (다음)':''))+'</span>'+
-        '<span class="smd">'+s.from+' ~ '+s.to+' 통함<br>학기 시작 '+s.start+'</span>'+
-        '<span class="smc">'+s.code+'</span><button type="button" data-c="'+s.raw+'">복사</button></div>';
-    }).join("");
-    Array.prototype.forEach.call(rows.querySelectorAll("button"), function(b){
-      b.onclick = function(){
-        var old = b.textContent, done = function(){ b.textContent = "복사됨 ✓"; setTimeout(function(){ b.textContent = old; }, 1400); };
-        if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(b.getAttribute("data-c")).then(done, done); else done();
-      };
-    });
-    sb.classList.remove("off");
-  }).catch(function(){ sb.classList.add("off"); });
+  }
+  async function show(key,all=false){
+    hide();const ticket=seq;
+    current=key;key.setAttribute('aria-expanded','true');panel.hidden=false;
+    get('codeHeading').textContent=key===student?'학생용 주간 코드':'학기 교사 코드 · 학생 공유 금지';
+    status.textContent='코드를 불러오는 중…';
+    try{
+      if(key===student){
+        const item=await HubLock.codes();
+        if(ticket!==seq)return;
+        if(!item){status.textContent='이번 주에 발급된 학생 코드가 없습니다. 학기 적용 기간을 확인하세요.';return}
+        get('wkcode').textContent=item.code;
+        get('wkrange').textContent=item.from+'부터 7일간 사용';
+        wire(get('wkcopy'),item.raw);
+        get('wkmore').onclick=()=>HubLock.panel();
+        week.classList.remove('off');week.hidden=false;
+      }else{
+        const list=await HubLock.semCodes?.(all);
+        if(ticket!==seq)return;
+        if(!list?.length){
+          status.textContent='학기 교사 코드는 마스터 암호로 허브를 열었을 때만 확인할 수 있습니다. 학기 코드로 들어온 선생님은 학생용 코드를 확인할 수 있습니다.';
+          return
+        }
+        for(const [i,item] of list.entries()){
+          const r=document.createElement('div');r.className='smrow';
+          const span=(cls,t)=>{const s=document.createElement('span');s.className=cls;s.textContent=t;r.append(s)};
+          span('smid',item.sem+'학기'+(item.now?' (지금)':i===1?' (다음)':''));
+          span('smd',item.from+' ~ '+item.to+' 사용 · 학기 시작 '+item.start);
+          span('smc',item.code);
+          const copy=document.createElement('button');copy.type='button';copy.textContent='복사';
+          copy.setAttribute('aria-label',item.sem+'학기 코드 복사');wire(copy,item.raw);r.append(copy);rows.append(r);
+        }
+        more.textContent=all?'이번·다음 학기만 보기':'전체 학기 보기';
+        more.onclick=()=>show(teacher,!all);
+        semester.classList.remove('off');semester.hidden=false;
+      }
+      status.textContent='';
+    }catch{if(ticket===seq)status.textContent='코드를 불러오지 못했습니다. 허브를 새로 열고 다시 시도하세요.'}
+  }
+  hide();
+  for(const b of [student,teacher])b.onclick=()=>current===b?close():show(b);
+  get('codeHide').onclick=close;
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&current&&!get('gimPanel'))close()});
+  document.addEventListener('click',e=>{
+    if(current&&!panel.contains(e.target)&&e.target!==current&&!e.target.closest('#gimPanel'))hide()
+  });
+  const conceal=()=>{hide();get('gimPanel')?.remove()};
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)conceal()});
+  window.addEventListener('pagehide',conceal);
 }
 </script>
 <script defer src="/links-master/teach/trail/connect.js?v=1221h"></script>

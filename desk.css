@@ -59,7 +59,7 @@
 .deskReady #tilesHub b i{margin-left:auto;background:#141e30}
 .deskGlyph{display:grid;place-items:center;height:34px;width:34px;color:var(--hue);background:color-mix(in srgb,var(--hue) 10%,transparent);border-radius:9px}
 .deskReady #tilesHub small{color:#bdcbe1}
-.deskGames>summary,.deskInfo>summary,.deskCodes>summary{font-size:14px;cursor:pointer;color:#bfd6f7;padding:10px 0}
+.deskGames>summary,.deskInfo>summary{font-size:14px;cursor:pointer;color:#bfd6f7;padding:10px 0}
 .deskGames{margin:0 0 10px}
 .deskReady .hubLine{margin:6px 0;padding:10px 0;justify-content:flex-start}
 .deskReady .hubLine #resultTitle{margin:0}
@@ -83,7 +83,29 @@
 .deskReady #teacherFold{max-width:none;margin:0 0 14px}
 .deskReady #teacherFold:not([open]){display:none}
 .deskTasks{padding:0 0 12px}.deskTasks .go-course{margin:0}
-.deskCodes{border-top:1px solid #3d4e64;padding:6px 0}
+.deskReady .hubTop .codeKey{color:#9bf1dc;border-color:#407a74;background:#173537}
+.deskReady .hubTop #smOpen{color:#ffe1ab;border-color:#765b39;background:#332b22}
+.deskReady .hubTop .codeKey[aria-expanded=true]{outline:2px solid currentColor;outline-offset:1px}
+#hubCodes{margin:0 0 16px;border-radius:14px;border:1px solid #48617c;background:#19273b;color:#e5f1ff;padding:14px 18px;line-height:1.55}
+#hubCodes [hidden],#hubCodes[hidden],#codeStatus:empty{display:none!important}
+#hubCodes .codeHeader{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+#codeHide{font:inherit;color:#edf3ff;background:#243751;border:1px solid #4c6686;border-radius:8px;padding:5px 11px;cursor:pointer;font-size:14px}
+#hubCodes #wkbox,#hubCodes #smbox{max-width:none;margin:10px 0 0;padding:13px;border:1px solid #38516d;background:#122033;border-radius:11px}
+#hubCodes #wkcode,#hubCodes .smc{user-select:all}
+#hubCodes #wkcode{color:#96f5d9}
+#hubCodes #smbox .wkttl{display:none}
+#hubCodes .wknote,#codeStatus{font-size:14px;color:#bcd0e7;line-height:1.7;margin:9px 0 0;word-break:keep-all;overflow-wrap:anywhere}
+#hubCodes .smrow .smd{min-width:120px}
+@media(max-width:650px){
+ .deskReady .hubTop nav:has(.codeKey){flex-basis:100%;display:grid;grid-template-columns:repeat(4,auto);gap:5px}
+ .deskReady .hubTop nav:has(.codeKey) :is(a,button){padding:7px 4px;line-height:1.4;font-size:12px}
+ #hubCodes{padding:10px}
+ #hubCodes #wkbox,#hubCodes #smbox{padding:10px}
+ #hubCodes .smrow .smd{min-width:100%;order:3}
+ #hubCodes .smrow .smid{flex-basis:100%}
+ #hubCodes .smrow{gap:6px 12px}
+}
+@media(max-width:345px){.deskReady .hubTop nav:has(.codeKey){grid-template-columns:1fr 1fr}}
 .deskReady .verbox{max-width:1136px}
 @media(max-width:920px){
  .deskReady .deskBrowse .paths{max-width:100%;flex-basis:100%}

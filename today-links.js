@@ -37,7 +37,10 @@ window.TodayLinks=(()=>{
    for(const name of ['rc','fixcls','sec','task','name'])url.searchParams.delete(name);
    if(opts.id){
     url.searchParams.set('rc',webapp(opts.id));
-    if(type==='g')url.searchParams.set('task',url.hash.slice(1));
+    if(type==='g'){
+     url.searchParams.set('task',url.hash.slice(1));
+     url.searchParams.set('play','choose')
+    }
     if(opts.cls)url.searchParams.set('fixcls',opts.cls)
    }
    return [type,url.href]
