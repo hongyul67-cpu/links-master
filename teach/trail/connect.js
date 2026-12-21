@@ -35,6 +35,43 @@
     return r.json();
   }
   let registry={},host,root,dlg,main,label,active,actor;
+  // 수업 주소와 단원만 전달한다. 학급 코드와 수업 중 입력한 값은 넘기지 않는다.
+  let unitMap;
+  function gameUnits(){
+    return unitMap ||= fetch('/links-master/arcade/lesson-map.json',{credentials:'omit'})
+      .then(r=>r.ok?r.json():{}).catch(()=>({}));
+  }
+  const lessonPage=path=>new URL(path,location.origin).pathname.replace(/\/index\.html$/,'/');
+  function gamesForSlide(id,title,unit,path,links){
+    gameUnits().then(map=>{
+      const list=map[id];
+      if(!links.isConnected||!Array.isArray(list))return;
+      const byPath=list.filter(item=>lessonPage(item[2])===lessonPage(path));
+      const byName=list.filter(item=>norm(title+' '+unit).includes(norm(item[0])));
+      const lines=id==='drafting'&&/선의 종류|선 읽기|선 판독|겹친 선|외형선|숨은선|중심선/.test(unit+' '+title);
+      const matches=lines?list.slice(0,1):byName.length?byName:byPath;
+      if(matches.length)for(const [name,url] of matches)links.append(anchor('공장섬 · '+name,url,'match'));
+      else links.append(anchor('공장섬 · 단원 선택',list[0][1].split('/').slice(0,-1).join('/'),'match'));
+    });
+  }
+  if(!here.startsWith('/links-master/')&&!loc.searchParams.has('paper')&&!loc.searchParams.has('hubPlay')){
+    gameUnits().then(map=>{
+      const matches=Object.values(map).flat().filter(item=>lessonPage(item[2])===lessonPage(here));
+      if(!matches.length)return;
+      function attach(){
+        const nav=document.querySelector('.lnav-unit');
+        if(!nav||nav.parentElement.querySelector('[data-arcade]'))return;
+        const group=el('span','','lnav-unit');group.dataset.arcade='1';
+        for(const [name,url] of matches)group.append(anchor('공장섬 · '+name,url,'lnav-game'));
+        nav.after(group);
+      }
+      attach();
+      if(!document.querySelector('[data-arcade]')){
+        const wait=new MutationObserver(()=>{attach();if(document.querySelector('[data-arcade]'))wait.disconnect()});
+        wait.observe(document.body,{childList:true,subtree:true});setTimeout(()=>wait.disconnect(),15000);
+      }
+    });
+  }
   function close(){
     dlg.close();
     actor?.focus({preventScroll:true});
@@ -93,6 +130,7 @@
     links.append(anchor('설명·복습',row[1],'explain'));
     links.append(anchor(row[3]?'PC 활동지':'PC·A4 활동지',row[2],'sheet'));
     if(row[3])links.append(anchor('A4 인쇄',row[3],'sheet print'));
+    gamesForSlide(course.id,row[0],unit,row[1],links);
     now.append(links);main.append(now);
     const moves=el('div','','nav');
     for (const step of [-1,1]){

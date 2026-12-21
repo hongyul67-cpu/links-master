@@ -293,6 +293,8 @@
   @media(max-width:355px){.paths button{font-size:12px}.paths #gameCount{font-size:11px;margin-left:2px}}
   body.game-view #wkbox{display:none!important}
   #gameShelf[hidden]{display:none!important}
+  #unitGames{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:12px 15px;margin-bottom:12px;color:#aaf4de;background:linear-gradient(110deg,#123942,#1b2a48);border-radius:12px;border:1px solid #35636f;font-weight:bold;text-decoration:none}
+  #unitGames[hidden]{display:none}#unitGames span{font-size:13px;color:#d0e0ee}#unitGames:hover{border-color:#8cebd3}
   #vaultBtn,#vault button{font:inherit;font-weight:650;font-size:14px;border:1px solid #49597a;background:#25324b;color:var(--tx);border-radius:9px;padding:8px 12px;cursor:pointer}
   #vaultBtn{font-size:13px;color:#d7caff;border-color:#67588b;background:#2d2843}
   #vaultBtn:hover,#vault button:hover,#vaultList a:hover{border-color:#c4adff}
@@ -345,6 +347,7 @@
     <nav id="labTiles" class="tilesHub" aria-label="전용 실습 선택" hidden></nav>
     <div id="labArea" hidden></div>
     <nav id="tilesHub" class="tilesHub" aria-label="분야별 찾기"></nav>
+    <a id="unitGames" href="arcade/" target="_blank" rel="noopener"><b>공장섬 · 단원별 수업 게임 ↗</b><span>4가지 게임 · 분야와 단원 선택 · 손님 가능</span></a>
     <div class="shortcuts">
       <button data-kind="fav" title="이 브라우저에서 저장한 도구">★ 즐겨찾기 <span id="favN">0</span></button>
       <button data-kind="picked">담은 도구 <span id="pickN">0</span></button>
@@ -575,7 +578,7 @@
 <script src="teach/materials.js?v=1221p1"></script>
 <script src="teach/share.js?v=1218c"></script>
 <script src="game-art.js?v=1221p1"></script>
-<script src="game-shelf.js?v=1217a"></script>
+<script src="game-shelf.js?v=1221b"></script>
 <script type="text/plain" id="hubsrc">
 const GH_USER = "hongyul67-cpu";
 const VIEWER  = "https://hongyul67-cpu.github.io/links/s.html";   // 공유 모음 뷰어(공개 저장소)
@@ -1168,6 +1171,12 @@ function applySearch(){
   if(showGames(tokens))return;
   const filtered=curDist!=='전체'||onlyLessons.checked;
   const k=q?'search':(kind==='home'&&filtered?'all':kind);
+  const pickGame={0:['forge','용광로 방어전'],1:['fab','졸라맨 팩토리'],6:['pulse','볼트 덱'],2:['port','파도섬 리그']}[k];
+  const jump=byId('unitGames');
+  jump.hidden=pathMode!=='subjects'||(!pickGame&&k!=='home'&&k!=='all');
+  jump.href='arcade/'+(pickGame?'#'+pickGame[0]:'');
+  jump.querySelector('b').textContent=pickGame?groupName(k)+' · '+pickGame[1]+' ↗':'공장섬 · 단원별 수업 게임 ↗';
+  jump.querySelector('span').textContent=pickGame?'분야와 단원을 골라 게임으로 복습':'4가지 게임 · 분야와 단원 선택 · 손님 가능';
   const route=paintPath(q,k,tokens);
   const certHits=q?certCards.filter(c=>tokens.every(x=>simple(c.label).includes(x))):[];
   const hit=o=>route.focus?!!route.cert?.match(o.t):k==='all'||k==='search'||(k==='fav'?fav.has(o.id):k==='picked'?o.box.checked:k===o.kind);

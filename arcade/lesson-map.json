@@ -1,0 +1,356 @@
+{
+ "drafting": [
+  [
+   "선 읽기",
+   "/links-master/arcade/#forge/drafting/lines",
+   "/domyeon-master/marks-lines.html"
+  ],
+  [
+   "척도와 도면 양식",
+   "/links-master/arcade/#forge/drafting/scale",
+   "/domyeon-master/scale-sheet.html"
+  ],
+  [
+   "치수 기입",
+   "/links-master/arcade/#forge/drafting/dims",
+   "/domyeon-master/dimension-ends.html"
+  ],
+  [
+   "기계요소 약도",
+   "/links-master/arcade/#forge/drafting/thread",
+   "/domyeon-master/fastener-sketch.html"
+  ]
+ ],
+ "projection": [
+  [
+   "제3각법",
+   "/links-master/arcade/#forge/projection/views",
+   "/tusang-master/three-view-place.html"
+  ],
+  [
+   "단면도",
+   "/links-master/arcade/#forge/projection/cut",
+   "/danmyeon-master/section-cut.html"
+  ]
+ ],
+ "drawing-symbols": [
+  [
+   "기하공차",
+   "/links-master/arcade/#forge/drawing-symbols/geo",
+   "/mechanical-drawing-symbols/symbol-locate.html"
+  ],
+  [
+   "용접 기호",
+   "/links-master/arcade/#forge/drawing-symbols/wmark",
+   "/weld-symbol-master/weld-order.html"
+  ]
+ ],
+ "cad": [
+  [
+   "좌표와 편집",
+   "/links-master/arcade/#forge/cad/cad2",
+   "/autocad-master/coord-layer.html"
+  ],
+  [
+   "입체 형상 만들기",
+   "/links-master/arcade/#forge/cad/cad3",
+   "/cad-3d-master/design-intent.html"
+  ]
+ ],
+ "3d-printing": [
+  [
+   "적층 방식",
+   "/links-master/arcade/#forge/3d-printing/print",
+   "/3dprinter-master/print-method.html"
+  ],
+  [
+   "출력 방향과 설정",
+   "/links-master/arcade/#forge/3d-printing/slice",
+   "/3dprinter-master/print-orient.html"
+  ]
+ ],
+ "materials": [
+  [
+   "경도 시험",
+   "/links-master/arcade/#forge/materials/hard",
+   "/metal-materials-master/hardness.html"
+  ],
+  [
+   "인장과 충격",
+   "/links-master/arcade/#forge/materials/test",
+   "/metal-materials-master/tensile-impact.html"
+  ]
+ ],
+ "heat-treatment": [
+  [
+   "열처리 목적",
+   "/links-master/arcade/#forge/heat-treatment/heat",
+   "/heat-treatment-master/heat-goal.html"
+  ]
+ ],
+ "assembly": [
+  [
+   "길이 측정",
+   "/links-master/arcade/#forge/assembly/measure",
+   "/manual-assembly-master/caliper-sheet.html"
+  ],
+  [
+   "끼워맞춤",
+   "/links-master/arcade/#forge/assembly/fit",
+   "/manual-assembly-master/fit-check.html"
+  ]
+ ],
+ "machine-elements": [
+  [
+   "결합 요소",
+   "/links-master/arcade/#forge/machine-elements/join",
+   "/machine-element-master/joint-select.html"
+  ],
+  [
+   "동력 전달",
+   "/links-master/arcade/#forge/machine-elements/drive",
+   "/machine-element-master/drive-layout.html"
+  ]
+ ],
+ "machining": [
+  [
+   "가공법 선택",
+   "/links-master/arcade/#forge/machining/tool",
+   "/machining-master/process-select.html"
+  ],
+  [
+   "절삭 조건",
+   "/links-master/arcade/#forge/machining/chip",
+   "/machining-master/chip-wear.html"
+  ]
+ ],
+ "cnc": [
+  [
+   "공작물 좌표",
+   "/links-master/arcade/#forge/cnc/coord",
+   "/cnc-master/work-coord.html"
+  ],
+  [
+   "공구 이동 지령",
+   "/links-master/arcade/#forge/cnc/path",
+   "/cnc-master/path-trace.html"
+  ]
+ ],
+ "welding": [
+  [
+   "이음 형태",
+   "/links-master/arcade/#forge/welding/weld",
+   "/welding-master/joint-read.html"
+  ],
+  [
+   "용접 방법",
+   "/links-master/arcade/#forge/welding/arc",
+   "/welding-master/process-compare.html"
+  ]
+ ],
+ "smart-factory": [
+  [
+   "센서",
+   "/links-master/arcade/#fab/smart-factory/sensor",
+   "/smart-factory-master/sensor-lab.html"
+  ],
+  [
+   "입출력 신호",
+   "/links-master/arcade/#fab/smart-factory/io",
+   "/smart-factory-master/io-check.html"
+  ],
+  [
+   "산업 통신",
+   "/links-master/arcade/#fab/smart-factory/network",
+   "/smart-factory-master/network-link.html"
+  ],
+  [
+   "생산 데이터",
+   "/links-master/arcade/#fab/smart-factory/factory",
+   "/smart-factory-master/data-route.html"
+  ]
+ ],
+ "automation": [
+  [
+   "PLC의 동작",
+   "/links-master/arcade/#fab/automation/plc",
+   "/sequence-plc-master/start-condition.html"
+  ],
+  [
+   "순차 제어",
+   "/links-master/arcade/#fab/automation/step",
+   "/automation-plc-exam/transition-sheet.html"
+  ]
+ ],
+ "sequence": [
+  [
+   "접점과 코일",
+   "/links-master/arcade/#fab/sequence/contact",
+   "/sequence-master/contact-state.html"
+  ],
+  [
+   "자기 유지",
+   "/links-master/arcade/#fab/sequence/hold",
+   "/sequence-master/hold-sheet.html"
+  ],
+  [
+   "인터록",
+   "/links-master/arcade/#fab/sequence/interlock",
+   "/sequence-master/interlock.html"
+  ],
+  [
+   "타이머",
+   "/links-master/arcade/#fab/sequence/timer",
+   "/sequence-master/hold-sheet.html"
+  ]
+ ],
+ "semiconductor": [
+  [
+   "웨이퍼 공정",
+   "/links-master/arcade/#fab/semiconductor/wafer",
+   "/semicon-maintenance-master/wafer-flow.html"
+  ],
+  [
+   "설비와 진공",
+   "/links-master/arcade/#fab/semiconductor/vacuum",
+   "/semicon-maintenance-master/equipment-check.html"
+  ]
+ ],
+ "fluid-power": [
+  [
+   "압력과 유량",
+   "/links-master/arcade/#fab/fluid-power/fluid",
+   "/pneumatic-master/pressure-flow.html"
+  ],
+  [
+   "밸브와 기호",
+   "/links-master/arcade/#fab/fluid-power/valve",
+   "/pneumatic-master/symbol-map.html"
+  ]
+ ],
+ "electrical": [
+  [
+   "직류 회로",
+   "/links-master/arcade/#pulse/electrical/ohm",
+   "/electrician-written-exam/circuit-units.html"
+  ],
+  [
+   "직렬과 병렬",
+   "/links-master/arcade/#pulse/electrical/net",
+   "/electrician-written-exam/circuit-units.html"
+  ],
+  [
+   "전기기기",
+   "/links-master/arcade/#pulse/electrical/device",
+   "/electrician-written-exam/device-choice.html"
+  ]
+ ],
+ "digital-logic": [
+  [
+   "논리 게이트",
+   "/links-master/arcade/#pulse/digital-logic/gate",
+   "/digital-logic-master/gate-switch.html"
+  ],
+  [
+   "진리표 읽기",
+   "/links-master/arcade/#pulse/digital-logic/truth",
+   "/digital-logic-master/circuit-trace.html"
+  ]
+ ],
+ "electronics": [
+  [
+   "전자 부품",
+   "/links-master/arcade/#pulse/electronics/part",
+   "/electronic-circuit-master/component-map.html"
+  ],
+  [
+   "정류와 평활",
+   "/links-master/arcade/#pulse/electronics/rect",
+   "/electronic-circuit-master/output-predict.html"
+  ]
+ ],
+ "electromechanics": [
+  [
+   "신호 흐름",
+   "/links-master/arcade/#pulse/electromechanics/signal",
+   "/jeonja-gigye-master/signal-chain.html"
+  ],
+  [
+   "모터와 위치 제어",
+   "/links-master/arcade/#pulse/electromechanics/motor",
+   "/jeonja-gigye-master/drive-select.html"
+  ]
+ ],
+ "renewable-energy": [
+  [
+   "태양광 발전",
+   "/links-master/arcade/#pulse/renewable-energy/solar",
+   "/sinjaesaeng-master/solar-flow.html"
+  ],
+  [
+   "발전량과 단위",
+   "/links-master/arcade/#pulse/renewable-energy/energy",
+   "/sinjaesaeng-master/output-review.html"
+  ]
+ ],
+ "hvac": [
+  [
+   "냉동 사이클",
+   "/links-master/arcade/#port/hvac/cool",
+   "/gongjo-master/refrigerant-path.html"
+  ],
+  [
+   "공기 흐름",
+   "/links-master/arcade/#port/hvac/air",
+   "/hvac-master/airflow-map.html"
+  ]
+ ],
+ "gas": [
+  [
+   "기체의 성질",
+   "/links-master/arcade/#port/gas/gas",
+   "/gas-craftsman-cbt/property-table.html"
+  ],
+  [
+   "설비 계기",
+   "/links-master/arcade/#port/gas/gauge",
+   "/gas-craftsman-master/equipment-label.html"
+  ]
+ ],
+ "drones": [
+  [
+   "드론 구성품",
+   "/links-master/arcade/#port/drones/drone",
+   "/drone-master/parts-map.html"
+  ],
+  [
+   "비행과 자세",
+   "/links-master/arcade/#port/drones/axis",
+   "/drone-master/gimbal-motion.html"
+  ]
+ ],
+ "airframe": [
+  [
+   "기체 구조",
+   "/links-master/arcade/#port/airframe/body",
+   "/aircraft-airframe-master/drawing-link.html"
+  ],
+  [
+   "리벳과 판재",
+   "/links-master/arcade/#port/airframe/rivet",
+   "/aircraft-airframe-master/rivet-tube.html"
+  ]
+ ],
+ "railway": [
+  [
+   "철도공학",
+   "/links-master/arcade/#port/railway/rail",
+   "/cheolgyoan-master/safety-engineering.html"
+  ],
+  [
+   "철도차량",
+   "/links-master/arcade/#port/railway/train",
+   "/cheolgyoan-master/safety-engineering.html"
+  ]
+ ]
+}

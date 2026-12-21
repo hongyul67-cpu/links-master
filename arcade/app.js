@@ -1,0 +1,225 @@
+'use strict';
+const $main=$('#main'),popup=$('#popup');
+let ctx={},noteTimer,sound=false;
+function toast(s){
+ clearTimeout(noteTimer);$('#toast').textContent=s;
+ noteTimer=setTimeout(()=>$('#toast').textContent='',3200)
+}
+function modal(s){
+ popup.innerHTML='<button class="close" data-cmd="close" aria-label="닫기">×</button>'+s;
+ if(!popup.open)popup.showModal()
+}
+function closeModal(){popup.close()}
+function ring(ok){
+ if(!sound)return;
+ try{
+ const ac=ring.ac??=new AudioContext();ac.resume();
+ (ok?[523,659,784]:[277,220]).forEach((hz,i)=>{
+  const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+.075*i;
+  o.frequency.value=hz;o.type='triangle';o.connect(g).connect(ac.destination);
+  g.gain.setValueAtTime(.09,t);g.gain.exponentialRampToValueAtTime(.0001,t+.25);o.start(t);o.stop(t+.27)
+ })
+ }catch{}
+}
+function stick(){
+ return `<svg class="stick" viewBox="0 0 115 122" aria-hidden="true">
+ <ellipse cx="55" cy="112" rx="38" ry="6" fill="#14394c99"/>
+ <g stroke="#101a2a" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M53 72L32 94 22 108H32M53 72L69 88 77 108H87M52 45L53 74M52 50L28 60 27 75"/>
+ <g class="arm"><path d="M51 52L72 69 94 53"/><path d="M85 36L104 76" stroke="#faf0ad"/><path d="M74 43L98 30" stroke="#53519b" stroke-width="16"/></g>
+ <circle cx="52" cy="27" r="20" fill="white" stroke-width="5"/><path d="M56 24v4m10-4v4" stroke-width="3"/>
+ <path d="M30 18Q46 -9 74 15L80 21 30 21Z" fill="#ffcb52" stroke-width="3"/>
+ <path d="M52 48Q33 45 19 36L3 41" stroke="#ff634d" stroke-width="6"/>
+ </g></svg>`
+}
+function hero(k,p){
+ if(k==='fab')return stick();
+ return sprite(k==='port'?p.pet:k==='pulse'?2:0)
+}
+function xp(p){
+ const lv=level(p),base=60*(lv-1)**2,range=60*lv**2-base;
+ return `<div class="xp"><strong>Lv.${lv}</strong><meter value="${p.xp-base}" min="0" max="${range}"></meter><small>${p.xp-base} / ${range} XP</small></div>`
+}
+function home(){
+ $main.innerHTML=`<section class="welcome"><div><p class="eyebrow">FACTORY ISLAND</p><h1>오늘은 어디로 갈까요?</h1></div><span>분야와 단원을 고르면 그 내용만 나와요.</span></section>
+ <section class="posters">${parts.map((k,i)=>{
+ const [name,title,type,desc,color]=WORLDS[k],p=profiles[k],u=allUnits.find(u=>u.id===p.last);
+ return `<article style="--tone:${color}">
+ <a class="poster" href="#${k}" aria-label="${name} · ${title}">${sky(k)}<div class="cast">${hero(k,p)}</div>
+ <div class="posterText"><small>0${i+1}　 ${name}</small><div><b>${type}</b><h2>${title}</h2><span>${desc}</span></div></div><i class="enter">↗</i></a>
+ <div class="row progress">${xp(p)}${u?`<a href="${pathOf(u.id)}${p.runs[u.id]?'/play':''}">${u.name} ${p.runs[u.id]?'이어서':'다시'} ›</a>`:`<a href="#${k}">분야 선택 ›</a>`}</div>
+ </article>`}).join('')}</section><footer>${user?'동기화 완료 후 다른 기기에서 같은 아이디로 로그인하세요.':'가입 없이 바로 시작해요. 손님 진도는 이 브라우저에만 남아요.'} <a href="../master.html">링크 허브 ↗</a></footer>`
+}
+function select(label,key,val,list){
+ return `<label><span>${label}</span><select id="${key}" aria-label="${label}">${list.map(([key,text])=>`<option value="${key}" ${String(val)===String(key)?'selected':''}>${text}</option>`).join('')}</select></label>`
+}
+function choices(k){return Object.entries(COURSES).filter(([_,c])=>c.part===k)}
+function top(){
+ const {k,p,s,c,u,playing}=ctx;
+ return `<nav class="crumbs">
+ ${select('게임','island',k,parts.map(id=>[id,WORLDS[id][0]]))}
+ ${select('분야','subject',s,[['','분야 선택'],...choices(k).map(([id,c])=>[id,c.title])])}
+ ${c?select('단원','unit',u?.id||'',[['','단원 선택'],...c.units.map(v=>[v.id,v.name])]):''}
+ <span class="spacer"></span>
+ ${playing?`<a class="chip" href="${pathOf(u.id)}">단원 설정</a><button data-cmd="sound" aria-label="효과음">소리 ${sound?'켬':'끔'}</button>`:'<a class="chip" href="#">전체 게임</a>'}
+ </nav>`
+}
+function library(){
+ const {k,p,s,c,u}=ctx,[name,title,type,desc]=WORLDS[k];
+ const choicesHere=choices(k);
+ const banner=`<div class="banner">${sky(k)}<div class="cast">${hero(k,p)}</div><div><b>${name}　/　${type}</b><h1>${title}</h1>${xp(p)}</div></div>`;
+ const list=c?c.units.map((v,i)=>{
+  const t=p.stats[v.id],r=p.runs[v.id];
+  return `<a href="${pathOf(v.id)}"><small>UNIT ${String(i+1).padStart(2,'0')}</small><h3>${v.name}　›</h3><span>${r?'진행 중 '+(r.i+1)+' / '+r.queue.length:t?.rounds?'최고 '+t.best+'/8 · '+t.rounds+'회 완료':'8문제'} ${t?.missed.length?' · 오답 '+t.missed.length:''}</span></a>`
+ }):choicesHere.map(([id,f])=>`<a href="#${k}/${id}"><small>${f.units.length}개 단원 · ${f.units.filter(q=>p.stats[q.id]?.rounds).length}개 완료</small><h3>${f.title}　›</h3><span>${f.units.map(q=>q.name).join(' · ')}</span></a>`);
+ const resume=p.last&&p.runs[p.last]?`<a href="${pathOf(p.last)}/play">${allUnits.find(t=>t.id===p.last).name} 이어서 ›</a>`:'';
+ return top()+banner+(u?lesson():`<div class="sectionTitle"><h2>${c?c.title+' · 단원 선택':'분야 선택'}</h2>${resume}</div><section class="options">${list.join('')}</section>`)
+}
+function lessonLink(u){return `<a class="chip" href="https://hongyul67-cpu.github.io${u.path}" target="_blank" rel="noopener noreferrer">수업 자료 ↗</a>`}
+function lesson(){
+ const {k,p,c,u,d,speed}=ctx,t=p.stats[u.id],r=p.runs[u.id];
+ return `<div class="sectionTitle"><h2>${u.name}</h2><div class="row">${lessonLink(u)}<button data-cmd="copy">수업 링크 복사</button></div></div>
+ <div class="setup">
+ <section class="panel"><p class="eyebrow">01　먼저 배우기</p>
+ ${u.pairs.map(([a,b],i)=>`<div class="fact"><strong>${a}${u.id==='lines'?sample(i):''}</strong><span>${b}</span></div>`).join('')}
+ <p class="sub">${u.id==='ohm'?'전압 = 전류 × 저항　·　직류 전력 = 전압 × 전류':u.id==='truth'?'AND는 두 입력 모두 1, OR는 하나 이상 1이면 1입니다. 반전은 0과 1을 바꿉니다.':u.id==='scale'?'그림 길이 = 실제 길이 × 척도 비율':'정답으로 경험치를 모으세요. 단원을 바꿔도 이 게임의 레벨은 이어집니다.'}</p></section>
+ <section class="panel settings"><p class="eyebrow">02　게임 수업</p><p>최고 ${t?.best||0}/8　·　완료 ${t?.rounds||0}회　·　오답 ${t?.missed.length||0}개</p>
+ ${r?`<a class="prime" href="${pathOf(u.id)}/play">${r.review?'오답 ':''}${difficulty[r.d]} ${r.i+1}/${r.queue.length} 이어서 →</a>`:''}
+ <div class="row">${select('난이도','diff',d,difficulty.map((x,i)=>[i,x]))}${select('성장 속도','speed',speed,speeds.map((x,i)=>[i,x]))}</div>
+ <small id="rules"></small>
+ ${k==='port'?select('첫 동료','pet',p.pet,names.map((n,i)=>[i,n+' · '+types[i]])):''}
+ <button data-cmd="start" class="${r?'':'prime'}">${r?'새로 시작':'8문제 시작 →'}</button>
+ ${t?.missed.length?`<button data-cmd="review">오답 ${t.missed.length}개만 복습</button>`:''}
+ <small>설정은 새로 시작하거나 복습할 때 적용됩니다.</small></section></div>`
+}
+function rules(){
+ const d=+$('#diff').value,s=+$('#speed').value;
+ $('#rules').textContent=['보기 2개 · 약한 적','보기 4개 · 보통 적','보기 4개 · 강한 적'][d]+' · 정답당 '+Math.ceil(gain[s]*[.75,1,1.4][d])+' XP + 연속 보너스'
+}
+function tower(i,n){
+ return `<div class="tower t${i} ${n?'built':''}"><b>${['속사','쌍열','파쇄'][i]} ${n}</b><svg viewBox="0 0 90 86"><g stroke="#1e2337" stroke-width="4" fill="${['#ffb341','#69f3ed','#ff8068'][i]}"><path d="M15 72L20 50 28 46H56L66 54 70 72Z"/><path d="M8 70H77V80H8Z" fill="#9e9cac"/><path d="M44 32L80 24 84 36 48 46Z"/>${i===1?'<path d="M41 22L78 12 82 23 48 32Z"/>':''}<path d="M17 48V32L28 23H48L58 32V48Z"/><circle cx="37" cy="37" r="8" fill="#fef6c7"/></g></svg></div>`
+}
+function arena(){
+ const {k,p,u}=ctx,r=p.runs[u.id],forge=k==='forge',fab=k==='fab',port=k==='port',pulse=k==='pulse';
+ const player=port?r.pet:2,enemy=port?r.enemy:3;
+ const heroName=port?names[player]:fab?'졸라맨 +'+p.gear:pulse?'볼트 덱':'기지';
+ const hp=(name,v,m)=>`<div class="life"><strong>${name}　${v}/${m}</strong><i><em style="width:${v/m*100}%"></em></i></div>`;
+ const ready=r.answer>=0&&!r.acted,hit=r.acted&&!!r.log&&!r.log.includes('남은 문제');
+ const info=forge?`${r.i%3===2?'중장갑':'일반'} 장갑 ${swarm(r)} · 방어력 ${fort(r)+Math.floor(boost(p)/2)}`:port?`${types[enemy]} · ${['불리','동일','유리'][1+advantage(r.pet,r.enemy)]} · 적 공격 ${incoming(r)}`:`적 공격 ${incoming(r)} · ${fab?'생산 중':r.active?'공진 +12':'이번 턴'}`;
+ const opts=controls(k,p,r);
+ return `<section class="battle ${k} ${hit?'hit':''}">
+ <div class="field">${sky(k)}
+ <div class="hud">${hp(heroName,r.hp,forge?5:100)}<b>${r.acted?r.hp?(r.foe?'턴 완료':'승리!'):'전투 종료':info}</b>${forge?`<div>웨이브 ${r.i+1} / ${r.queue.length}</div>`:hp(port?names[enemy]:'드릴 전차',r.foe,r.max)}</div>
+ ${forge?r.towers.map((n,i)=>tower(i,n)).join(''):`<div class="ally">${fab?stick():sprite(player)}</div>`}
+ <div class="rival ${r.foe?'':'gone'}">${sprite(enemy)}</div>
+ ${hit?'<div class="flash"></div>':''}
+ <div class="badge">Lv.${level(p)}　·　${p.xp} XP　·　⚡ ${r.charge}</div>
+ ${fab?`<button class="upgrade" data-cmd="gear"></button>`:''}
+ </div>
+ <div class="hint"><span>${difficulty[r.d]} · ${speeds[r.s]} 성장</span> <b>${r.acted?esc(r.log):ready?'기술을 골라 턴을 마치세요.':({forge:'문제를 풀고 포탑을 강화해 기지를 지키세요.',fab:'자동으로 코인을 모아요. 훈련하면 공격력이 올라가요.',pulse:'정답 +3 전력 · 카드를 한 장 고르세요.',port:'물결 → 불꽃 → 덩굴 → 물결 순으로 강해요.'})[k]}</b></div>
+ ${r.acted?'':`<div class="moves">${opts.map(([label,text,cost],i)=>`<button ${ready&&r.charge>=cost&&!(port&&i===2&&r.cool)?'':'disabled'} data-cmd="act" data-val="${i}">${pulse&&i<3?`<span class="art art${r.cards[i]}">${['ϟ','⊕','⬡','◎','✷','✚'][r.cards[i]]}</span>`:''}<strong>${label} <i>⚡${cost}</i></strong><small>${text}</small></button>`).join('')}</div>`}
+ </section>`
+}
+function quiz(){
+ const {p,u}=ctx,r=p.runs[u.id],n=r.queue[r.i],a=r.answer,key=n%4,q=question(u,n),correct=a===key;
+ return `<section class="quiz">
+ <div class="row"><b>${r.review?'오답 복습 · ':''}${u.name}　${r.i+1} / ${r.queue.length}</b><span>정답 ${r.points}　·　${r.combo} 연속</span></div>
+ <div class="question"><strong>${q.prompt}</strong>${q.art||''}</div>
+ ${a<0?`<div class="answers">${r.order.map((opt,i)=>`<button data-cmd="answer" data-val="${opt}"><i>${i+1}</i>${q.choices[opt]}</button>`).join('')}</div>`:
+ `<div class="feedback ${correct?'right':'wrong'}" role="status"><b>${correct?'정답!　+'+r.reward+' XP':'오답 · 내 선택　'+q.choices[a]}</b> <span>${q.ex}</span></div>
+ ${r.acted?`<button class="prime" data-cmd="next">${r.i+1<r.queue.length?'다음 문제 →':'결과 보기 →'}</button>`:'<div class="prompt">↑ 위에서 행동을 하나 선택하세요.</div>'}`}
+ </section><div class="row under"><a href="${pathOf(u.id)}">단원으로 나가기</a>${lessonLink(u)}</div>`
+}
+function refreshCoins(){
+ const b=$('.upgrade'),p=profiles.fab;
+ if(!b||!p)return;
+ const available=income(p)+p.coins;
+ b.textContent='● '+available+(p.gear===30?' · 최고 단계':'　훈련 ↑ '+cost(p));
+ b.disabled=p.gear>=30||available<cost(p);b.title='1초마다 코인 생산 · 자리를 비우면 최대 1시간 적립'
+}
+function draw(){
+ const {playing,u,p}=ctx;
+ $main.innerHTML=playing?top()+arena()+quiz():library();
+ if(playing)refreshCoins();else if(u)rules();
+}
+function route(){
+ if(loading)return;
+ ctx={};syncLabel();scrollTo(0,0);
+ const [k,s0,id,mode]=location.hash.slice(1).split('/');
+ const w=Object.hasOwn(WORLDS,k)?WORLDS[k]:null;
+ document.body.style.setProperty('--tone',w?w[4]:'#74f5d0');
+ document.title=(w?w[1]:'단원별 수업 게임')+' · 공장섬';
+ if(issue==='불러오기 실패'){$main.innerHTML='<h2>진도를 불러오지 못했어요.</h2><p>저장된 내용을 보호하기 위해 잠시 멈췄습니다.</p><button data-cmd="pull">다시 불러오기</button><button data-cmd="logout">손님으로 전환</button>';return}
+ if(!w)return home();
+ const p=profiles[k],s=COURSES[s0]?.part===k?s0:'',c=COURSES[s],u=c?.units.find(v=>v.id===id),settings=/^[012]-[012]$/.test(mode);
+ ctx={k,p,s,c,u,d:settings?+mode[0]:p.d,speed:settings?+mode[2]:p.s,playing:!!(u&&p.runs[u.id]&&mode==='play')};
+ if(u)document.title=u.name+' · '+w[1];
+ draw()
+}
+function result(r){
+ const {u,p,c,k}=ctx,t=p.stats[u.id],next=c.units[c.units.indexOf(u)+1];
+ $main.innerHTML=top()+`<section class="result panel"><div class="cast">${hero(k,p)}</div><p class="eyebrow">${r.hp&&!r.foe?'전투 승리':'학습 완료'}</p>
+ <h1>${u.name}　${r.points} / ${r.queue.length}</h1><p>최고 ${r.peak}연속 정답　·　단원 오답 ${t.missed.length}개</p>${xp(p)}
+ <div class="row">${t.missed.length?'<button class="prime" data-cmd="review">오답만 복습</button>':''}<a class="chip" href="${pathOf(u.id)}">다시 배우기</a>${next?`<a class="chip" href="${pathOf(next.id)}">다음 단원 · ${next.name} ›</a>`:`<a href="#${k}">다른 분야 ›</a>`}${lessonLink(u)}</div></section>`;
+ ring(true)
+}
+document.addEventListener('change',e=>{
+ const {k,s}=ctx;
+ switch(e.target.id){
+ case 'island':location.hash=e.target.value;break;
+ case 'subject':location.hash=k+'/'+e.target.value;break;
+ case 'unit':location.hash=k+'/'+s+'/'+e.target.value;break;
+ case 'diff':case 'speed':rules();break;
+ }
+});
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-cmd]');
+ if(!b||b.disabled||loading)return;
+ const cmd=b.dataset.cmd,v=b.dataset.val,{k,p,u}=ctx;
+ if(cmd==='account')return accountDialog();
+ if(cmd==='join')return accountDialog(true);
+ if(cmd==='close')return closeModal();
+ if(cmd==='status'){
+  if(!user)return modal('<h2>손님으로 이용 중</h2><p>이 기기에서만 이어집니다. 브라우저 기록을 지우면 진도도 사라질 수 있어요. 공용 기기에서는 다른 사람에게 손님 기록이 보일 수 있습니다.</p><button data-cmd="account">로그인 · 가입</button>');
+  if(issue==='기록 충돌')return modal('<h2>다른 기기에서 먼저 저장했어요.</h2><p>이 창의 변경은 아직 저장되지 않았습니다. 다른 기기의 기록을 불러와 계속하세요.</p><button data-cmd="pull">서버 기록 불러오기</button>');
+  return accountDialog()
+ }
+ if(cmd==='logout')return signOut();
+ if(cmd==='pull')return resync();
+ if(cmd==='import'){
+  if(!user||versions[v]||pending.has(v)||issue||!parts.includes(v))return;
+  if(!confirm(WORLDS[v][0]+' 손님 진도가 본인 기록인가요? 이 계정에 복사합니다.'))return;
+  profiles[v]=guest(v);save(v);closeModal();route();return
+ }
+ if(cmd==='sound'){sound=!sound;b.textContent='소리 '+(sound?'켬':'끔');ring(true);return}
+ if(cmd==='copy'){
+  const url=location.origin+location.pathname+pathOf(u.id)+'/'+$('#diff').value+'-'+$('#speed').value;
+  try{await navigator.clipboard.writeText(url);toast('단원과 난이도, 성장 속도가 담긴 주소를 복사했어요.')}
+  catch{modal(`<h2>수업 링크</h2><input aria-label="수업 주소" readonly value="${esc(url)}">`);popup.querySelector('input').select()}
+  return
+ }
+ if(!u)return;
+ const r=p.runs[u.id];
+ if(cmd==='start'||cmd==='review'){
+  if(r&&!confirm('이 단원의 진행 중인 판을 새로 시작할까요? 누적 경험치와 오답은 유지됩니다.'))return;
+  if($('#pet'))p.pet=+$('#pet').value;
+  start(p,k,u,cmd==='review',+($('#diff')?.value??p.d),+($('#speed')?.value??p.s));save(k);
+  const h=pathOf(u.id)+'/play';if(location.hash===h)route();else location.hash=h;return
+ }
+ if(!r)return;
+ if(cmd==='answer'){
+  const lv=level(p);mark(p,k,u,+v);ring(r.answer===r.queue[r.i]%4);
+  if(level(p)>lv)toast('레벨 업!　Lv.'+level(p)+'　공격력 상승')
+ }else if(cmd==='act'){
+  action(p,k,r,+v);ring(true)
+ }else if(cmd==='gear'){
+  collect(p);if(p.coins>=cost(p)&&p.gear<30){p.coins-=cost(p);p.gear++;toast('훈련 완료 · 공격력 +2')}
+ }else if(cmd==='next'){
+  const ended=finishOrNext(p,u.id);
+  if(ended){save(k);ctx.playing=false;result(ended);return}
+ }else return;
+ save(k);draw()
+});
+addEventListener('hashchange',()=>{if(!loading){closeModal();route()}});
+setInterval(refreshCoins,1000);
+initSync().then(route);

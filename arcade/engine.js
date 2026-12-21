@@ -1,0 +1,156 @@
+'use strict';
+const WORLDS = {
+ forge:['도면·가공','용광로 방어전','타워 디펜스','포탑을 키워 드릴 전차를 막아요.','#ffbc65',0],
+ fab:['자동화·반도체','졸라맨 팩토리','방치형 키우기','자동 생산과 훈련으로 로봇을 돌파해요.','#5ce8cc',1],
+ pulse:['전기·전자','볼트 덱','전략 카드 대전','전력을 모아 카드를 연계해요.','#c6adff',2],
+ port:['설비·운송','파도섬 리그','속성 기술 대전','동료를 교체하고 상성으로 승부해요.','#7dd9ff',3]
+};
+const parts=Object.keys(WORLDS), allUnits=Object.values(COURSES).flatMap(c=>c.units);
+const difficulty=['연습','표준','도전'], speeds=['차근차근','기본','빠르게'], gain=[6,12,24];
+const esc=s=>String(s).replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
+const natural=(n,max=1e8)=>Number.isInteger(n)&&n>=0&&n<=max;
+const level=p=>1+Math.floor(Math.sqrt(p.xp/60));
+const boost=p=>Math.min(8,level(p)-1);
+const mix=xs=>{
+ const a=xs.slice();
+ for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+ return a;
+};
+const findSubject=id=>Object.keys(COURSES).find(k=>COURSES[k].units.some(u=>u.id===id));
+const pathOf=id=>'#'+COURSES[findSubject(id)].part+'/'+findSubject(id)+'/'+id;
+const sprite=(n,cls='')=>`<i class="bot s${n} ${cls}" aria-hidden="true"></i>`;
+const sky=k=>`<i class="sky s${WORLDS[k][5]}"></i>`;
+const names=['화로게','물결가오리','새싹풍뎅이'], types=['불꽃','물결','덩굴'];
+const fresh=()=>({schema:1,xp:0,stats:{},runs:{},last:'',gear:0,stamp:Date.now(),coins:0,pet:0,d:1,s:1});
+function validProfile(p,k){
+ if(!p||p.schema!==1||!natural(p.xp)||!natural(p.gear,50)||!natural(p.stamp,1e14)||!natural(p.coins)||![p.d,p.s,p.pet].every(i=>natural(i,2))||!p.stats||!p.runs)return false;
+ const valid=id=>COURSES[findSubject(id)]?.part===k, ns=(a,n)=>Array.isArray(a)&&a.length<=8&&a.every(i=>natural(i,n));
+ if(p.last!==''&&!valid(p.last))return false;
+ for(const [id,t] of Object.entries(p.stats))if(!valid(id)||!t||![t.play,t.correct,t.rounds,t.best].every(i=>natural(i))||!ns(t.missed,7))return false;
+ for(const [id,r] of Object.entries(p.runs)){
+  if(!valid(id)||!p.stats[id]||!r||!ns(r.queue,7)||!r.queue.length||!natural(r.i,r.queue.length-1)||!ns(r.order,3)||r.order.length<2||!r.order.includes(r.queue[r.i]%4)||!(r.answer===-1||natural(r.answer,3))||!ns(r.towers,9)||r.towers.length!==3||!ns(r.cards,5)||r.cards.length!==3||![r.d,r.s,r.pet,r.enemy].every(i=>natural(i,2)))return false;
+  if(![r.points,r.combo,r.hits,r.hp,r.foe,r.max,r.charge,r.guard,r.cool,r.peak,r.reward,r.active].every(i=>natural(i,9999))||typeof r.log!=='string'||r.log.length>300)return false;
+ }
+ return true;
+}
+function sample(i){
+ return `<svg class="sample" viewBox="0 0 200 26" aria-label="보기 선"><path d="M12 13H188" stroke="currentColor" stroke-width="${i?1.6:4}" stroke-dasharray="${['none','11 6','30 5 3 5','none'][i]}"/>${i===3?'<path d="M12 13l14 -4v8zM188 13l-14 -4v8z" fill="currentColor"/>':''}</svg>`;
+}
+function question(u,n){
+ const i=n%4,reverse=n>3,[word,def]=u.pairs[i],ex=word+' · '+def;
+ if(u.id==='lines'&&!reverse)return {prompt:'그림의 선은 무엇일까요?',art:sample(i),choices:u.pairs.map(p=>p[0]),ex};
+ const calc={
+  ohm:[['전류 2 A가 6 Ω의 저항을 통과합니다. 전압은?', '12 V','V = I × R = 2 × 6 = 12 V'],['12 V에 6 Ω을 연결하면 전류는?','2 A','I = V ÷ R = 12 ÷ 6 = 2 A'],['9 V에서 3 A가 흐르는 저항값은?','3 Ω','R = V ÷ I = 9 ÷ 3 = 3 Ω'],['직류 6 V에서 3 A를 쓰는 모터의 입력 전력은?','18 W','P = V × I = 6 × 3 = 18 W']],
+  truth:[['두 입력 A, B에 OR를 적용한 출력이 0인 조합은?','00','둘 다 0일 때만 OR 출력이 0입니다.'],['A를 반전한 뒤 B와 AND를 적용한 출력이 1인 조합은?','01','A가 0이고 B가 1이어야 합니다.'],['A와 B의 반전값을 AND로 연결했습니다. 출력이 1인 (A,B)는?','10','A가 1이고 B가 0이어야 합니다.'],['두 입력 A, B에 AND를 적용한 출력이 1인 조합은?','11','모든 입력이 1일 때만 AND 출력이 1입니다.']],
+  scale:[['실물 길이 60 mm를 현척으로 그린 길이는?','60 mm','현척은 1 대 1입니다.'],['실물 길이 60 mm를 2 대 1로 확대해 그린 길이는?','120 mm','배척은 여기서 60 × 2입니다.'],['실물 길이 60 mm를 1 대 2로 축소해 그린 길이는?','30 mm','축척은 여기서 60 ÷ 2입니다.'],['1 대 4 도면에서 실제 길이 60 mm인 선분의 그림 길이는?','15 mm','그림 길이 60 ÷ 4 = 15 mm입니다. 치수는 실물값을 씁니다.']]
+ }[u.id];
+ if(calc&&reverse){
+  const [prompt,answer,ex]=calc[i];
+  const choices=u.id==='ohm'?[12,2,3,18].map(x=>x+' '+answer.split(' ')[1]):calc.map(x=>x[1]);
+  return {prompt,choices,ex}
+ }
+ return {prompt:reverse?word+'에 맞는 설명은?':def+'에 해당하는 것은?',choices:u.pairs.map(p=>p[reverse?1:0]),ex};
+}
+function pick(r){
+ const answer=r.queue[r.i]%4;
+ r.order=mix([answer,...mix([0,1,2,3].filter(x=>x!==answer)).slice(0,r.d===0?1:3)]);
+ r.answer=-1;r.acted=false;r.reward=0;r.log='';
+}
+function start(p,k,u,review,d,s){
+ const t=p.stats[u.id]??={play:0,correct:0,rounds:0,best:0,missed:[]};
+ const queue=review?mix(t.missed):[...mix([0,1,2,3]),...mix([4,5,6,7])];
+ if(!queue.length)return;
+ const max=Math.ceil([10,150,114,126][WORLDS[k][5]]*[.72,1,1.2][d]*queue.length/8);
+ const r={queue,i:0,d,s,review,points:0,combo:0,peak:0,hits:0,hp:k==='forge'?5:100,max,foe:max,charge:2,guard:0,cool:0,pet:p.pet,enemy:Math.floor(Math.random()*3),active:0,towers:[1,0,0],cards:mix([0,1,2,3,4,5]).slice(0,3)};
+ pick(r);p.d=d;p.s=s;p.last=u.id;p.runs[u.id]=r;
+}
+function mark(p,k,u,n){
+ const r=p.runs[u.id],t=p.stats[u.id];
+ if(!r||r.answer!==-1||!r.order.includes(n))return;
+ const q=r.queue[r.i],ok=q%4===n;
+ r.answer=n;t.play++;p.last=u.id;
+ if(ok){
+  t.correct++;r.points++;r.combo++;r.peak=Math.max(r.peak,r.combo);
+  t.missed=t.missed.filter(x=>x!==q);
+ }else{
+  r.combo=0;
+  if(!t.missed.includes(q))t.missed.push(q);
+ }
+ r.reward=ok?Math.ceil(gain[r.s]*[.75,1,1.4][r.d])+Math.min(6,r.combo-1):0;
+ p.xp+=r.reward;
+ r.charge=Math.min(9,r.charge+(ok?3:1));
+ if(k==='fab')p.coins+=ok?35:5;
+ if(!r.hp||!r.foe){r.acted=true;r.log='전투 종료 · 남은 문제로 경험치를 쌓아요.'}
+}
+function finishOrNext(p,id){
+ const r=p.runs[id],t=p.stats[id];if(!r?.acted)return;
+ if(r.i+1<r.queue.length){r.i++;pick(r);return}
+ if(!r.review){t.rounds++;t.best=Math.max(t.best,r.points)}
+ delete p.runs[id];return r;
+}
+function income(p,now=Date.now()){
+ const dt=Math.max(0,Math.floor((now-p.stamp)/1000));
+ return Math.min(3600,dt)*(1+Math.floor(p.gear/4));
+}
+function collect(p){
+ const amount=income(p);
+ if(amount){p.coins=Math.min(999999,p.coins+amount);p.stamp=Date.now()}
+}
+const cost=p=>Math.ceil(22*1.35**Math.min(28,p.gear));
+const deck=[['낙뢰','피해 22',3,22,0],['축전','피해 10 · 충전 2',0,10,0],['차폐','피해 9 · 방어 20',2,9,20],['공진','피해 13 · 다음 공격 +12',2,13,0],['과부하','피해 37',5,37,0],['정비','피해 8 · 회복 16',1,8,0]];
+const incoming=r=>[10,20,12,24][r.i%4]+(r.d-1)*4;
+const swarm=r=>Math.max(2,Math.ceil((r.i+1)*[1.6,2.3,2.9][r.d]))+(r.i%3===2?2:0);
+const fort=r=>r.towers[0]+r.towers[1]*2+r.towers[2]*(r.i%3===2?4:1);
+const advantage=(a,b)=>a===b?0:(a-b+3)%3===1?1:-1;
+const controls=(k,p,r)=>{
+ const ok=r.answer===r.queue[r.i]%4;
+ if(k==='forge')return [['속사포','공격 +1',1],['쌍열포','공격 +2',2],['파쇄포','중장갑 +4 · 일반 +1',3],['긴급 수리','기지 +1',1]];
+ if(k==='fab')return [['자동 조립','피해 '+(12+p.gear*2)+' · 코인 +10',0],['연속 타격','피해 '+(22+p.gear*2),3],['과속 생산','피해 '+(36+p.gear*2),5]];
+ if(k==='pulse')return r.cards.map(n=>deck[n]).concat([['기본 전류','피해 7',0]]);
+ return [[types[r.pet]+'탄','기본 17 · 상성 적용',1],['강철 방어','피해 10 · 방어 20',0],['특수기',r.cool?'대기 '+r.cool+'턴':'기본 35 · 상성 적용',4],['동료 교체',names[(r.pet+1)%3]+' · 피해 9',0]];
+};
+function action(p,k,r,n){
+ if(r.answer<0||r.acted)return;
+ const option=controls(k,p,r)[n];
+ if(!option||option[2]>r.charge||k==='port'&&n===2&&r.cool)return;
+ r.charge-=option[2];r.acted=true;
+ const power=boost(p);
+ if(k==='forge'){
+  if(n===3)r.hp=Math.min(5,r.hp+1);else r.towers[n]++;
+  const capacity=fort(r)+Math.floor(power/2),needed=swarm(r),leak=Math.max(0,needed-capacity);
+  const loss=Math.min(2,leak);
+  r.hp=Math.max(0,r.hp-loss);r.hits+=!leak?1:0;
+  r.log=`공격 ${capacity} / 적 장갑 ${needed} · ${leak?'기지 체력 −'+loss:'방어 성공!'}`;
+  if(r.i===r.queue.length-1&&r.hp)r.foe=0;
+  return
+ }
+ let dmg=0,shield=0,bonus='';
+ if(k==='fab'){
+  dmg=[12,22,36][n]+p.gear*2;
+  if(!n)p.coins+=10;
+  if(r.combo>=3){dmg+=6;bonus='콤보 +6 · '}
+ }else if(k==='pulse'){
+  const card=r.cards[n],def=deck[card];
+  dmg=(def?.[3]||7)+r.active;shield=def?.[4]||0;
+  if(r.active)bonus='공진 +12 · ';
+  r.active=card===3?12:0;
+  if(card===1)r.charge=Math.min(9,r.charge+2);
+  if(card===5)r.hp=Math.min(100,r.hp+16);
+  if(n<3)r.cards[n]=mix([0,1,2,3,4,5].filter(x=>!r.cards.includes(x)))[0];
+ }else{
+  r.cool=Math.max(0,r.cool-1);
+  if(n===3){r.pet=(r.pet+1)%3;p.pet=r.pet;dmg=9}
+  else if(n===1){dmg=10;shield=20}
+  else{
+   const a=advantage(r.pet,r.enemy);
+   dmg=(n===0?17:35)+a*6;
+   bonus=['상성 불리 · ','','상성 유리 · '][1+a];
+   if(n===2)r.cool=2
+  }
+  if(r.i%3===2)r.enemy=(r.enemy+1)%3;
+ }
+ dmg+=power;r.foe=Math.max(0,r.foe-dmg);
+ const hit=r.foe?Math.max(0,incoming(r)-shield):0;
+ r.hp=Math.max(0,r.hp-hit);
+ r.log=bonus+`피해 ${dmg} · ${!r.foe?'승리!':!r.hp?'전투 종료':'받은 피해 '+hit}`;
+}

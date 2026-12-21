@@ -116,6 +116,7 @@ section{margin:17px 0 0}.sectionHead{margin-bottom:9px}.sectionHead h3{font-size
 <header><div class="frame">
 <div class="head"><div class="brand"><svg viewBox="0 0 28 24"><path d="M10 5h8c5 0 6 3 7 8l1 5c.6 4-3.3 5-6 1l-2-3h-8l-2 3c-2.7 4-6.6 3-6-1l1-5c1-5 2-8 7-8Zm4 0V2h3M7 11h5m-2.5-2.5v5M18 12h.4m2-3h.4"/></svg><h1>수업 게임</h1></div>
 <button class="original" id="leave">링크 허브 <svg viewBox="0 0 24 24"><path d="M5 19 18 6M7 6h11v11"/></svg></button></div>
+<a href="arcade/" target="_blank" rel="noopener" style="display:block;padding:11px 14px;border:1px solid #366578;border-radius:10px;color:#aaf4de;background:#15313f;font-weight:700;margin-bottom:12px">공장섬 · 단원별 성장 게임 4종 ↗　<small>분야와 단원 선택 · 로그인 없이도 가능</small></a>
 <div class="tools">
 <nav class="switch" aria-label="게임 분류" id="tabs"><button id="course">과목 게임 <span id="cn"></span></button><button id="mission">현장 미션 <span id="mn"></span></button></nav>
 <div class="shortcuts" id="crumb" hidden><button class="backlink" id="back"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>과목 목록</button><h2 id="picked" aria-live="polite"></h2></div>
