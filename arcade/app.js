@@ -54,7 +54,7 @@ function select(label,key,val,list){
  return `<label><span>${label}</span><select id="${key}" aria-label="${label}">${list.map(([key,text])=>`<option value="${key}" ${String(val)===String(key)?'selected':''}>${text}</option>`).join('')}</select></label>`
 }
 function choices(k){return Object.entries(COURSES).filter(([_,c])=>c.part===k)}
-function top(){
+function gameNav(){
  const {k,p,s,c,u,playing}=ctx;
  return `<nav class="crumbs">
  ${select('게임','island',k,parts.map(id=>[id,WORLDS[id][0]]))}
@@ -73,7 +73,7 @@ function library(){
   return `<a href="${pathOf(v.id)}"><small>UNIT ${String(i+1).padStart(2,'0')}</small><h3>${v.name}　›</h3><span>${r?'진행 중 '+(r.i+1)+' / '+r.queue.length:t?.rounds?'최고 '+t.best+'/8 · '+t.rounds+'회 완료':'8문제'} ${t?.missed.length?' · 오답 '+t.missed.length:''}</span></a>`
  }):choicesHere.map(([id,f])=>`<a href="#${k}/${id}"><small>${f.units.length}개 단원 · ${f.units.filter(q=>p.stats[q.id]?.rounds).length}개 완료</small><h3>${f.title}　›</h3><span>${f.units.map(q=>q.name).join(' · ')}</span></a>`);
  const resume=p.last&&p.runs[p.last]?`<a href="${pathOf(p.last)}/play">${allUnits.find(t=>t.id===p.last).name} 이어서 ›</a>`:'';
- return top()+banner+(u?lesson():`<div class="sectionTitle"><h2>${c?c.title+' · 단원 선택':'분야 선택'}</h2>${resume}</div><section class="options">${list.join('')}</section>`)
+ return gameNav()+banner+(u?lesson():`<div class="sectionTitle"><h2>${c?c.title+' · 단원 선택':'분야 선택'}</h2>${resume}</div><section class="options">${list.join('')}</section>`)
 }
 function lessonLink(u){return `<a class="chip" href="https://hongyul67-cpu.github.io${u.path}" target="_blank" rel="noopener noreferrer">수업 자료 ↗</a>`}
 function lesson(){
@@ -139,7 +139,7 @@ function refreshCoins(){
 }
 function draw(){
  const {playing,u,p}=ctx;
- $main.innerHTML=playing?top()+arena()+quiz():library();
+ $main.innerHTML=playing?gameNav()+arena()+quiz():library();
  if(playing)refreshCoins();else if(u)rules();
 }
 function route(){
@@ -158,7 +158,7 @@ function route(){
 }
 function result(r){
  const {u,p,c,k}=ctx,t=p.stats[u.id],next=c.units[c.units.indexOf(u)+1];
- $main.innerHTML=top()+`<section class="result panel"><div class="cast">${hero(k,p)}</div><p class="eyebrow">${r.hp&&!r.foe?'전투 승리':'학습 완료'}</p>
+ $main.innerHTML=gameNav()+`<section class="result panel"><div class="cast">${hero(k,p)}</div><p class="eyebrow">${r.hp&&!r.foe?'전투 승리':'학습 완료'}</p>
  <h1>${u.name}　${r.points} / ${r.queue.length}</h1><p>최고 ${r.peak}연속 정답　·　단원 오답 ${t.missed.length}개</p>${xp(p)}
  <div class="row">${t.missed.length?'<button class="prime" data-cmd="review">오답만 복습</button>':''}<a class="chip" href="${pathOf(u.id)}">다시 배우기</a>${next?`<a class="chip" href="${pathOf(next.id)}">다음 단원 · ${next.name} ›</a>`:`<a href="#${k}">다른 분야 ›</a>`}${lessonLink(u)}</div></section>`;
  ring(true)
