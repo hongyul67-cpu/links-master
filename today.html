@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ko">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta name="referrer" content="no-referrer">
+ <meta name="robots" content="noindex,nofollow">
+ <title>오늘 수업</title>
+ <link rel="stylesheet" href="today.css?v=1">
+ <script defer src="today-links.js?v=1"></script>
+ <script defer src="today.js?v=1"></script>
+</head>
+<body>
+ <main>
+  <header><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h4c2 0 4 1 5 3 1-2 3-3 5-3h4v15h-4q-3 0-5 2-2-2-5-2H3z M12 7v14"/></svg>오늘 수업</header>
+  <div id="error" role="status">수업 자료를 여는 중…</div>
+  <article hidden>
+   <div class="top"><span id="subject"></span><span id="receive"></span></div>
+   <h1 id="unit"></h1>
+   <div id="steps"><label for="choose">수업 순서</label><small id="position"></small><select id="choose"></select><progress></progress></div>
+   <div aria-live="polite"><h2 id="title"></h2><p id="sub"></p></div>
+   <section id="resources" aria-label="선생님이 보낸 자료"></section>
+   <nav aria-label="수업 순서 이동"><button id="prev">‹ 이전</button><button id="next">다음 ›</button></nav>
+  </article>
+  <footer id="help"></footer>
+ </main>
+</body>
+</html>

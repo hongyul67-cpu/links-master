@@ -1,0 +1,28 @@
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;color:#edf4ff;background:radial-gradient(ellipse at 90% 0%,#17344b,transparent 65%),#0e1726;font:16px/1.6 "Pretendard","Malgun Gothic",sans-serif;min-height:100dvh;word-break:keep-all;overflow-wrap:anywhere}
+main{width:min(700px,100%);margin:auto;padding:clamp(16px,5vh,56px) 16px}
+header,.top,nav,a,#steps{display:flex;align-items:center;gap:10px}
+header{color:#8cf1d9;font-weight:800;font-size:18px;margin:0 0 18px}
+article,#error{border:1px solid #374e68;border-radius:20px;background:#182539;padding:clamp(16px,4vw,32px)}
+.top,nav,#steps{justify-content:space-between;flex-wrap:wrap}
+#subject{font-size:15px;font-weight:650;color:#b4dbff}
+#receive{font-size:13px;background:#263a58;border-radius:30px;padding:4px 12px}
+#receive.assigned{color:#91fbd6;background:#13443e}
+h1{margin:8px 0 16px;font-size:clamp(21px,4.2vw,30px);line-height:1.45}
+#steps{border-top:1px solid #3b5067;padding-top:18px;color:#b5c7e3;font-size:14px}
+select,button{font:inherit;color:inherit;background:#102035;border:1px solid #49607b;border-radius:10px;padding:11px;cursor:pointer}
+select{color:#fff;width:100%;min-width:0;font-size:16px;text-overflow:ellipsis}
+progress{accent-color:#73efd3;width:100%;height:6px}
+h2{color:#e4edf9;font-size:21px;margin:15px 0 0}
+#sub{color:#c0d2ea;margin:5px 0}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(158px,100%),1fr));gap:10px;margin:20px 0 4px}
+a{border:1px solid #4f7599;background:#203f63;color:#deeeff;text-decoration:none;border-radius:12px;padding:17px 13px;font-size:16px;white-space:nowrap}
+a svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+a span{margin-left:auto}.type-w{background:#92e8d6;color:#0b3432;border-color:#92e8d6}.type-g{background:#3e3467;border-color:#796aae;color:#efe9ff}
+a:hover,button:not(:disabled):hover{filter:brightness(1.16)}
+:focus-visible{outline:3px solid #f8d584;outline-offset:3px}
+nav{margin-top:20px}button{padding:8px 20px;font-weight:bold;min-height:44px}
+#next{background:#31517e}button:disabled{opacity:.5;cursor:default}
+footer{color:#a9bed9;line-height:1.75;font-size:14px;padding:16px 5px}
+#error button{margin:10px}
+@media(max-width:490px){section{grid-template-columns:1fr}a{padding:13px 15px}}

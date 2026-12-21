@@ -42,8 +42,8 @@ window.installTeacherDesk=({rows,byId:$,esc,goKind,openToolQR,refresh,fav,grid,h
  const lesson=node('section','deskLesson',`<div class="deskRow"><h2>오늘 수업</h2><span id="dsLast"></span><button id="dsHide" aria-expanded="true">접기</button></div>
  <div id="dsPanel"><div class="deskPickers">
  <label>과목<select id="dsCourse"></select></label><label>단원<select id="dsUnit"></select></label>
- <label>수업 장면<select id="dsScene"></select></label></div>
- <div id="dsFull"></div><div id="dsLaunch" aria-live="polite"></div><div id="dsRecent"></div></div>`);
+ </div><details id="dsPosition"><summary id="dsCurrent">시작 장면 선택</summary><label>수업 장면<select id="dsScene"></select></label></details>
+ <div id="dsFull"></div><div id="dsLaunch" aria-live="polite"></div><section id="dsShare" hidden></section><div id="dsRecent"></div></div>`);
  const pinsBar=node('div','deskPins');
  tray.after(pinsBar);
  if(teacher)pinsBar.before(lesson);
@@ -129,25 +129,13 @@ window.installTeacherDesk=({rows,byId:$,esc,goKind,openToolQR,refresh,fav,grid,h
  };
 
  // Mirror the lesson IDs used by the independent games. desk-route-check covers every public chapter.
- function scopeOf(k,u,i){
- if(k==='basic-skills'&&u<3)return ['basic-kor','basic-eng','basic-math'][u];
- if(k==='career-ncs'){
-  const groups=['comm comm relation relation','math math problem problem','resource resource info info tech tech','self self org org ethic ethic','math math math math problem','info','comm math resource problem math math','self self self self self self','org org comm comm comm'];
-  const a=groups[u]?.split(' ')[i];if(a)return 'ncs-'+a
- }
- return k
-}
-
- function sceneId(url){
-  let n=17;
-  for(const c of url)n=(Math.imul(n,31)+c.charCodeAt(0))>>>0;
-  return 's'+n.toString(36)
- }
+ const {sceneId,scopeOf}=window.TodayLinks;
  const ids=new Set(rows.flatMap(o=>window.subjectArcade?.groups(o.t)||[]));
  const courses=(window.TeacherSubjects||[]).flatMap(g=>g.courses).filter(c=>ids.has(c.id)).sort((a,b)=>a.name.localeCompare(b.name,'ko'));
  let selected='',seq=0;
  if(teacher&&courses.length){
   const course=$('dsCourse'),unit=$('dsUnit'),scene=$('dsScene'),launch=$('dsLaunch'),recent=$('dsRecent'),cache=new Map();
+  const delivery=window.installUnitShare({panel:$('dsShare'),byId:$,openToolQR});
   const clean=s=>s.normalize('NFC').toLowerCase().replace(/[^가-힣a-z0-9]/g,'');
   const getUnits=async key=>{
    if(!cache.has(key)){
@@ -196,7 +184,7 @@ window.installTeacherDesk=({rows,byId:$,esc,goKind,openToolQR,refresh,fav,grid,h
    }
    for(const x of matches.slice(0,limit)){
     const b=node('button','deskSceneHit','<small>'+esc(x.sub)+'</small>'+esc(x.name));b.onclick=async()=>{
-     goKind('home');toggle(false);save('collapsed',false);await load(x.key,x.sid);
+     goKind('home');toggle(false);save('collapsed',false);await load(x.key,x.sid,false,true);
      if(course.value===x.key){lesson.scrollIntoView({block:'nearest'});launch.querySelector('a')?.focus({preventScroll:true})}
     };sceneSearch.append(b)
    }
@@ -221,10 +209,10 @@ window.installTeacherDesk=({rows,byId:$,esc,goKind,openToolQR,refresh,fav,grid,h
    const a=node('a',cls,esc(label)+' ↗');a.href=href;a.target='_blank';a.rel='noopener noreferrer';return a
   };
   const safe=s=>typeof s==='string'&&/^\/(?![\/\\])/.test(s)?new URL(s,location.origin).href:'';
-  function paintScene(remember=true){
+  function paintScene(remember=true,one=false){
    const u=unit.selectedIndex,i=scene.selectedIndex,row=chapters[u]?.[2][i],key=course.value;
    if(!row)return;
-   $('dsFull').textContent=course.selectedOptions[0].textContent+' · '+chapters[u][1]+' · '+row[0];
+   $('dsFull').textContent=chapters[u][2].length>1?(row[0].split(' — ').slice(1).join(' — ')):row[0];
    const sid=sceneId(row[1]),scope=scopeOf(key,u,i),game=new URL('arcade/#solo/'+scope+'/field/'+sid,location.href).href;
    const main=safe(row[1]),sheet=safe(row[2]),print=safe(row[3]);
    selected=key;
@@ -233,27 +221,29 @@ window.installTeacherDesk=({rows,byId:$,esc,goKind,openToolQR,refresh,fav,grid,h
    if(sheet)launch.append(open(row[3]?'PC 활동지':'활동지',sheet));
    if(print)launch.append(open('A4 인쇄',print));
    launch.append(open('단원 게임',game,'dsPlay'));
-   const qr=(name,url)=>{
-    const b=node('button','',name+' QR');
-    b.onclick=()=>openToolQR({name:row[0]+' · '+name,url,emoji:'▦'});return b
-   };
-   if(sheet)launch.append(qr('활동지',sheet));
-   launch.append(qr('게임',game));
+   const send=node('button','dsSend','학생 링크 · QR');
+   send.id='dsSend';send.setAttribute('aria-controls','dsShare');send.setAttribute('aria-expanded',String(!$('dsShare').hidden));
+   send.onclick=()=>{delivery.toggle($('dsShare').hidden);if(!$('dsShare').hidden)$('dsShare').scrollIntoView({block:'nearest'})};
+   launch.append(send);
+   $('dsPosition').hidden=chapters[u][2].length===1;
+   $('dsCurrent').textContent='시작 장면 변경　'+(i+1)+' / '+chapters[u][2].length+' · '+row[0].split(' — ')[0];
+   delivery.assign(key,u,chapters[u],i,one);
    if(remember){
     last=[{key,sid},...last.filter(x=>x.key!==key)].slice(0,4);
     $('dsLast').textContent=save('recent',last)?'이 기기에 선택 저장됨':'현재 창에서만 유지';
    }
    showRecent()
   }
-  function setUnit(i=0,remember=true){
+  function setUnit(i=0,remember=true,one=false){
    choose(scene,chapters[unit.selectedIndex][2].map((row,j)=>(j+1)+'. '+row[0]));
-   scene.selectedIndex=i;paintScene(remember)
+   scene.selectedIndex=i;$('dsPosition').open=false;paintScene(remember,one)
   }
-  async function load(key,sid,auto=false){
+  async function load(key,sid,auto=false,one=false){
    if(!courses.some(c=>c.id===key))return;
    const token=++seq;course.value=key;selected='';chapters=[];
    unit.disabled=scene.disabled=true;choose(unit,[]);choose(scene,[]);
    $('dsFull').textContent='';
+   delivery.reset();$('dsPosition').hidden=true;
    launch.textContent='단원 목록을 여는 중…';$('dsLast').textContent='';
    try{
     await getUnits(key);
@@ -263,7 +253,7 @@ window.installTeacherDesk=({rows,byId:$,esc,goKind,openToolQR,refresh,fav,grid,h
     choose(unit,chapters.map((x,j)=>(j+1)+'. '+x[1]+(chapters.some((t,a)=>a!==j&&t[1]===x[1])?' · '+x[2][0][0].split(' — ')[0]:'')));
     unit.selectedIndex=Math.max(found,0);
     unit.disabled=scene.disabled=false;
-    setUnit(found>=0?chapters[found][2].findIndex(r=>sceneId(r[1])===sid):0,!auto);
+    setUnit(found>=0?chapters[found][2].findIndex(r=>sceneId(r[1])===sid):0,!auto,one);
     if(auto&&found>=0)$('dsLast').textContent='마지막으로 선택한 수업';
    }catch{
     if(token!==seq)return;
@@ -276,7 +266,7 @@ window.installTeacherDesk=({rows,byId:$,esc,goKind,openToolQR,refresh,fav,grid,h
    save('recent',last);showRecent()
   }});
   course.onchange=()=>load(course.value,last.find(x=>x.key===course.value)?.sid);
-  unit.onchange=()=>setUnit();scene.onchange=()=>paintScene();
+  unit.onchange=()=>setUnit();scene.onchange=()=>{paintScene(true,true);$('dsPosition').open=false};
   const toggle=hide=>{
    $('dsPanel').hidden=hide;$('dsHide').textContent=hide?'펼치기':'접기';
    $('dsHide').setAttribute('aria-expanded',String(!hide))

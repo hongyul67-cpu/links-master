@@ -320,7 +320,7 @@
 
 </style>
 <link rel="stylesheet" href="teach/share.css?v=1218c">
-<link rel="stylesheet" href="desk.css?v=1">
+<link rel="stylesheet" href="desk.css?v=2">
 </head>
 <body>
 <div class="wrap">
@@ -507,7 +507,11 @@
     <div class="qrimg" id="qrimg"></div>
     <div class="mrow">
       <button id="mcopy">링크 복사</button>
+      <button id="mqrCopy" hidden>QR 복사</button>
+      <a id="mimage" hidden>QR 저장</a>
       <button class="pri" id="mclose">닫기</button>
+    </div>
+    <div id="mqResult" role="status" aria-live="polite">
     </div>
   </div>
 </div>
@@ -584,7 +588,9 @@
 <script src="game-art.js?v=1221p1"></script>
 <script src="game-shelf.js?v=1221h"></script>
 <script src="arcade/hub.js?v=5"></script>
-<script src="desk.js?v=1"></script>
+<script src="today-links.js?v=1"></script>
+<script src="today-teacher.js?v=1"></script>
+<script src="desk.js?v=2"></script>
 <script type="text/plain" id="hubsrc">
 const GH_USER = "hongyul67-cpu";
 const VIEWER  = "https://hongyul67-cpu.github.io/links/s.html";   // 공유 모음 뷰어(공개 저장소)
@@ -1316,13 +1322,39 @@ function openToolQR(t){
   document.getElementById("mttl").textContent = (t.emoji||"🔗")+" "+t.name;
   document.getElementById("murl").textContent = qrUrl;
   const box = document.getElementById("qrimg");
+  const save=document.getElementById("mimage");
+  const imageCopy=document.getElementById("mqrCopy"),feedback=document.getElementById("mqResult");
+  if(save.href.startsWith('blob:'))URL.revokeObjectURL(save.href);
+  imageCopy.hidden=true;imageCopy.onclick=null;feedback.textContent='';
+  save.onclick=()=>{feedback.textContent='내려받기가 안 되면 QR 그림을 길게 누르거나 마우스 오른쪽 단추로 저장하세요.'};
+  save.hidden=true; save.removeAttribute("href"); save.removeAttribute("download");
   if(typeof qrcode === "undefined"){
     box.innerHTML = '<div style="color:#dc2626;font-size:12px;padding:24px">QR 라이브러리를 못 불러왔어요(인터넷 확인).<br>링크 복사는 됩니다.</div>';
   } else {
     try{
-      const qr = qrcode(0,"M");            // 개별 도구 주소는 짧아 M 보정으로 선명하게
+      const qr = qrcode(0,t.lessonShare?"Q":"M");
       qr.addData(qrUrl); qr.make();
-      box.innerHTML = '<img src="'+qr.createDataURL(10,8)+'" alt="QR">';
+      const gif=qr.createDataURL(10,40);
+      box.innerHTML = '<img src="'+gif+'" alt="QR">';
+      const bytes=Uint8Array.from(atob(gif.split(',')[1]),c=>c.charCodeAt(0));
+      save.href=URL.createObjectURL(new Blob([bytes],{type:'image/gif'}));
+      save.download=(t.name||'수업').replace(/[\\/:*?"<>|]/g,'_').slice(0,80)+'_QR.gif';save.hidden=false;
+      if(window.ClipboardItem&&navigator.clipboard?.write){
+        imageCopy.hidden=false;
+        const img=box.querySelector('img');
+        imageCopy.onclick=async()=>{
+          try{
+            const png=img.decode().then(()=>{
+              const canvas=document.createElement('canvas');
+              canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
+              canvas.getContext('2d').drawImage(img,0,0);
+              return new Promise((ok,fail)=>canvas.toBlob(b=>b?ok(b):fail(),'image/png'))
+            });
+            await navigator.clipboard.write([new ClipboardItem({'image/png':png})]);
+            if(img.isConnected)feedback.textContent='QR 그림을 복사했습니다. 수업 자료에 붙여 넣으세요.'
+          }catch{if(img.isConnected)feedback.textContent='그림을 복사할 수 없습니다. QR 저장을 이용해 주세요.'}
+        }
+      }
     }catch(err){ box.innerHTML = '<div style="color:#dc2626;font-size:12px;padding:24px">QR 생성 실패</div>'; }
   }
   document.getElementById("modal").classList.add("on");

@@ -90,6 +90,68 @@
  .deskPickers{grid-template-columns:1fr 1.25fr}.deskPickers label:last-child{grid-column:span 2}
  .deskReady #dsLaunch button:first-of-type{margin-left:0}
 }
+.mbox{max-height:92dvh;overflow:auto}
+#modal .mbox{max-width:480px}
+#modal .qrimg{width:min(385px,68vw,56dvh);height:auto;aspect-ratio:1;padding:0;overflow:hidden}
+#modal #mimage:not([hidden]){display:flex;align-items:center;justify-content:center;flex:1;padding:8px 4px;text-decoration:none;border-radius:9px;color:#103433;background:#93eddb;font-size:13.5px;font-weight:700}
+#modal .mrow button{padding-inline:4px}
+#modal .mrow [hidden],#mqResult:empty{display:none!important}
+#mqResult{margin-top:8px;font-size:13px;line-height:1.55;color:#b1cbea;word-break:keep-all}
+@media(max-width:420px){#modal .mrow:has(#mqrCopy:not([hidden])){display:grid;grid-template-columns:1fr 1fr}}
+@media(max-width:400px){#modal .mbox{padding:12px}#modal .mrow{gap:5px}}
+/* 오늘 수업은 단원을 기본으로 열고, 필요한 경우에만 장면을 고른다. */
+.deskReady .deskPickers{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);margin-bottom:6px}
+.deskReady .deskPickers label:last-child{grid-column:auto}
+#dsPosition{margin-bottom:10px;color:#c2d8ea;font-size:14px;overflow-wrap:anywhere}
+#dsPosition summary,#tdSeparate summary{padding:8px 0;cursor:pointer;line-height:1.5;color:#acd7f6}
+#dsPosition select,#tdExec,#tdClass,#tdLink{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;font:inherit;font-size:15px;padding:10px 11px;border-radius:8px;background:#101e30;color:#fff;border:1px solid #476079;margin-top:5px;color-scheme:dark;text-overflow:ellipsis}
+#dsPosition select,#tdClass{cursor:pointer}
+#tdExec::placeholder{color:#a6b8d0}
+.deskReady .finder .deskLesson #dsSend{background:#273d65;color:#f2f6ff;border-color:#718fcb}
+.deskReady .finder .deskLesson #dsSend[aria-expanded=true]{background:#223851;color:#92f2d9;border-color:#70cdbb}
+#dsShare{background:#101d2fe6;border:1px solid #3c546c;border-radius:12px;margin-top:14px;padding:15px 18px;color:#e9effd;line-height:1.5;font-size:14px;overflow-wrap:anywhere}
+#dsShare :is(.tdHead,.tdOptions,.tdReceiver,.tdEach){display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#dsShare .tdHead{justify-content:space-between;font-size:16px}
+#dsShare #tdClose{background:transparent;border:none;color:#cadcf7;min-height:32px;padding:4px 8px}
+#dsShare fieldset{display:flex;flex-wrap:wrap;align-items:center;min-width:0;padding:0;margin:10px 0;border:0}
+#dsShare fieldset legend{float:left;min-width:90px;color:#d7e7ff;padding:0;font-weight:650}
+#dsShare .tdOptions label,#tdRows label{display:flex;align-items:center;gap:6px;cursor:pointer;border-radius:9px;border:1px solid #354964;padding:8px 12px;background:#18263d}
+#dsShare label:has(input:checked){border-color:#408573;background:#193936;color:#98f3d9}
+#dsShare input:is([type=checkbox],[type=radio]){flex:none;cursor:pointer;width:17px;height:17px;margin:0;accent-color:#7ae1c4}
+#dsShare small,#tdOne,#tdHint{font-size:13px;color:#b4c8de}
+#tdRows{overflow:auto;max-height:220px;overscroll-behavior:contain;margin:8px 0}
+#tdRows label{padding:8px 10px;border:1px solid transparent;margin-bottom:2px;text-align:left}
+#tdOne{margin:0 0 10px}
+#dsShare .tdReceiver{border-top:1px solid #344864;margin-top:14px;padding-top:12px;align-items:flex-end}
+#dsShare .tdReceiver label:first-child{flex:1 1 300px;min-width:0}
+#tdClassWrap{min-width:118px}
+#tdHint{display:block;margin-top:6px}
+#dsShare .tdOutput{margin-top:12px;padding-top:10px;border-top:1px solid #344864}
+#tdInfo{font-weight:650;margin-bottom:10px;color:#adf4e3}
+#tdInfo.tdError{color:#ffb9b6}
+#dsShare button:disabled{opacity:.45;cursor:default;filter:none}
+#dsShare #tdQR{background:#8debd3;border-color:#8debd3;color:#102d32}
+#dsShare a{display:inline-block;color:#afd6ff;text-decoration:underline;text-underline-offset:4px;padding:6px 4px}
+#tdCopyResult{margin:8px 0;color:#86edd2}
+#tdCopyResult:empty{display:none}
+#tdSeparate{margin-top:6px}
+#dsShare .tdEach{padding:6px 0;border-top:1px solid #2f435b}
+#dsShare .tdEach a{min-width:144px}
+#dsShare .tdEach button,#dsShare #tdPick button{padding:6px 10px;font-size:13px;min-height:34px}
+@media(max-width:650px){
+ .deskReady .deskPickers{grid-template-columns:minmax(0,1fr)}
+ #dsPosition{margin:0 0 5px;font-size:13px}
+ #dsFull{padding-bottom:2px}
+ #dsLaunch :last-child:nth-child(odd){grid-column:span 2}
+ #dsShare{padding:10px;margin-inline:-5px}
+ #dsShare fieldset legend{float:none;padding:0 0 6px}
+ #dsShare .tdOptions label{padding:8px;font-size:13px}
+ #dsShare .tdOptions{gap:6px}
+ #dsShare .tdEach a{flex-basis:100%}
+ #tdExec,#tdClass,#dsPosition select{font-size:16px}
+ #tdClassWrap{flex:1 1 125px}
+ #dsShare #tdPreview{flex-basis:100%}
+}
 @media(max-width:650px){
  .deskReady:not(.game-view){padding:12px 12px 30px}
  .deskReady .hubTop{gap:6px;margin-bottom:11px}
@@ -105,7 +167,7 @@
  .deskPickers select{font-size:14px;padding:8px;min-height:39px}
  #dsLaunch{display:grid;grid-template-columns:1fr 1fr;gap:6px}
  .deskReady #dsLaunch :is(a,button){font-size:13px;padding:7px;min-height:38px}
- #dsLaunch .dsPlay:nth-child(3){grid-column:span 2}
+ #dsLaunch .dsPlay:nth-child(3){grid-column:auto}
  .deskReady #tilesHub button{padding:12px 10px;min-height:104px;gap:7px}
  .deskReady #tilesHub b{font-size:14px;gap:5px}
  .deskGlyph{height:25px;width:25px}.deskGlyph svg{width:17px}
