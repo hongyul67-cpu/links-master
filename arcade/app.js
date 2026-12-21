@@ -150,10 +150,16 @@ function draw(){
  $main.innerHTML=playing?gameNav()+arena()+quiz():library();
  if(playing)refreshCoins();else if(u)rules();
 }
+window.addEventListener('pagehide',()=>{
+ if(unlockedSchool&&so?.pack?.tier==='book')$main.replaceChildren();
+ closeSchoolBook()
+});
+window.addEventListener('pageshow',e=>{if(e.persisted)route()});
 function route(){
  if(loading)return;
  ctx={};syncLabel();scrollTo(0,0);document.body.classList.toggle('calm',!useMotion);
  const [k,s0,id,mode]=location.hash.slice(1).split('/');
+ if(unlockedSchool&&(k!=='solo'||vaultCourse(s0)!==unlockedSchool.key))closeSchoolBook();
  const w=Object.hasOwn(WORLDS,k)?WORLDS[k]:null;
  document.body.style.setProperty('--tone',w?w[4]:'#74f5d0');
  document.title=(w?w[1]:'단원별 수업 게임')+' · 공장섬';
@@ -195,7 +201,7 @@ document.addEventListener('click',async e=>{
   if(issue==='기록 충돌')return modal('<h2>다른 기기에서 먼저 저장했어요.</h2><p>이 창의 변경은 아직 저장되지 않았습니다. 다른 기기의 기록을 불러와 계속하세요.</p><button data-cmd="pull">서버 기록 불러오기</button>');
   return accountDialog()
  }
- if(cmd==='logout')return signOut();
+ if(cmd==='logout'){closeSchoolBook();return signOut()}
  if(cmd==='pull')return resync();
  if(cmd==='import'){
   if(!user||versions[v]||pending.has(v)||issue||!saveKeys.includes(v))return;

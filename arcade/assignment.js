@@ -4,7 +4,7 @@ const taskButton=()=>'<button type="button" data-task="make" class="chip">교사
 const taskSlot=()=>'<section class="assignment"><b>과제 제출</b><small id="taskStatus" role="status">제출 창을 준비하고 있어요.</small></section>';
 const taskEndpoint=s=>/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec\/?(?:\?sec=[^#\s]+)?$/.test(s);
 function taskRoute(hash){
- return /^#(?:solo\/[a-z0-9-]+\/(?:retro\/[st][a-z0-9]+\/[0-5]-[1-5]|field\/[st][a-z0-9]+|map|drill\/\d+(?:\/s[a-z0-9]+)?|(?:play|s[a-z0-9]+)\/[a-z]+\/\d+)|(?:forge|fab|pulse|port)\/[a-z0-9-]+\/[a-z0-9-]+(?:\/[012]-[012]-[0-3])?)$/.test(hash)
+ return /^#(?:solo\/[a-z0-9-]+\/(?:retro\/[st][a-z0-9]+\/[0-5]-[1-5](?:-h[123]|-book)?|field\/[st][a-z0-9]+|map|drill\/\d+(?:\/s[a-z0-9]+)?|(?:play|s[a-z0-9]+)\/[a-z]+\/\d+)|(?:forge|fab|pulse|port)\/[a-z0-9-]+\/[a-z0-9-]+(?:\/[012]-[012]-[0-3])?)$/.test(hash)
 }
 function taskURL(page,addr,route,cls){
  if(!taskEndpoint(addr)||!taskRoute(route)||cls&&!/^(?:[1-9]|10)$/.test(cls))return '';
@@ -77,7 +77,7 @@ function soloTask(){
  if(!$('#taskStatus'))return;
  const {p,k,pack,run,lesson,hash,mode,param}=so,course=saveTitle(k);
  if(mode==='retro'){
-  const r=so.arc;attachTask(hash,course,pack.name,pack.title+' · '+cabinets[r.g][0]+' '+r.stage+'단계',retroScore(pack,r))
+  const r=so.arc;attachTask(hash,course,pack.name,pack.title+' · '+cabinets[r.g][0]+' '+r.stage+'단계 · '+tierName(r.tier),retroScore(pack,r))
  }else if(mode==='field'){
   const r=so.fieldResult||p.field.run;
   attachTask(hash,course,pack.name,pack.title+' · '+fieldTitle[r.map],fieldScore(pack,r))
@@ -106,6 +106,7 @@ async function assignmentPlanner(){
  <label>3　수업 장<select id="planSlide"></select></label>
  <label>4　게임<select id="planGame"><option value="">복습 게임 · 신호 복구 또는 수호자 대결</option>${cabinets.map(([name],i)=>`<option value="${i}">${name}</option>`).join('')}</select></label>
  <label id="planLevel" style="display:none">5　단계<select id="planStage">${ramp(5).map(i=>`<option value="${i+1}">${i+1}단계</option>`).join('')}</select></label>
+ <label id="planGrade" style="display:none">6　학습 난이도<select id="planTier">${Object.entries(levelsSchool).map(([value,title])=>`<option value="${value}">${title}</option>`).join('')}</select></label>
  <div id="planExample" aria-live="polite"></div></section>
  <section class="sCard taskHelp"><h3>결과는 어떻게 확인하나요?</h3>
  <p>‘과제 링크 만들기’에서 구글 시트 결과수집 주소와 반을 설정하고 생성된 링크나 QR코드를 학생에게 전달하세요. 제출 주소는 수업에 참여하는 학생에게만 알려 주세요.</p>
@@ -117,11 +118,15 @@ async function assignmentPlanner(){
   const e=list?.find(x=>x.sid===slide.value);if(!e)return;
   const pack=fieldPack(s,e),a=areaNumber(s.id);
   const game=$('#planGame').value,stage=+$('#planStage').value;
-  $('#planLevel').style.display=game===''?'none':'grid';
-  const link=game===''?fieldPath(e.scope,e.sid):retroPath(e.scope,e.sid,+game,stage);
-  const title=saveTitle(e.scope)+' · '+pack.title+(game===''?'':' · '+cabinets[+game][0]+' '+stage+'단계');
+  $('#planGrade').style.display=$('#planLevel').style.display=game===''?'none':'grid';
+  const picker=$('#planTier'),option=picker.querySelector('[value="book"]');
+  option.disabled=option.hidden=!vaultFor(e.scope);
+  if(picker.dataset.key!==e.scope){picker.dataset.key=e.scope;picker.value=schoolDefault(e.scope)}
+  const tier=picker.value;
+  const link=game===''?fieldPath(e.scope,e.sid):retroPath(e.scope,e.sid,+game,stage,tier);
+  const title=saveTitle(e.scope)+' · '+pack.title+(game===''?'':' · '+cabinets[+game][0]+' '+stage+'단계 · '+tierName(tier));
   box.innerHTML=`<div class="fIntro">${fieldScene(a,0,a*2,0)}<div><p class="eyebrow">${esc(saveTitle(e.scope))} · 과제 미리보기</p><h2>${esc(pack.title)}</h2>
-  ${game!==''?`<b>${cabinets[game][0]} ${stage}단계 · ${pack.pairs.length}문제</b><small>${cabinets[game][2]}</small>`:`<b>신호 복구 ${pack.pairs.length}문제 · 수호자 대결 ${pack.pairs.length+2}문제</b><small>학생이 두 게임 중 하나를 골라 제출해요.</small>`}</div></div>
+  ${game!==''?`<b>${cabinets[game][0]} ${stage}단계 · ${tierName(tier)} · ${pack.pairs.length}문제</b><small>${tier==='book'?'수업 코드는 학생에게 따로 알려 주세요. 링크에 포함되지 않습니다.':cabinets[game][2]}</small>`:`<b>신호 복구 ${pack.pairs.length}문제 · 수호자 대결 ${pack.pairs.length+2}문제</b><small>학생이 두 게임 중 하나를 골라 제출해요.</small>`}</div></div>
   <div class="row"><button class="prime" id="buildGameTask">과제 링크 만들기</button><a class="chip" target="_blank" rel="noopener noreferrer" href="${link}">학생 화면 미리보기 ↗</a>${e.pack?'':outLink('이 장 수업 자료',e.row[1])}</div>
   <details><summary>학습 개념과 정답 확인</summary>${studyTable(pack.pairs)}</details>`;
   $('#buildGameTask').onclick=()=>makeTask(link,title)
@@ -150,7 +155,7 @@ async function assignmentPlanner(){
    if(serial===token){box.innerHTML='<button id="planRetry">목차 다시 불러오기</button>';box.querySelector('button').onclick=load}
   }
  };
- course.onchange=load;unit.onchange=change;slide.onchange=show;$('#planGame').onchange=$('#planStage').onchange=show;
+ course.onchange=load;unit.onchange=change;slide.onchange=show;$('#planGame').onchange=$('#planStage').onchange=$('#planTier').onchange=show;
  await load()
 }
 function battleTask(c,u,k,r){

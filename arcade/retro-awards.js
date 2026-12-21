@@ -11,7 +11,7 @@ function retroHistory(k,p,list){
  return `<details class="sCard"><summary>조작 게임 완주 기록 · 다시 제출</summary><p>게임별 최근 다섯 판과 현재 판을 남겨요. 같은 장·단계는 가장 최근 결과로 바뀝니다.</p>
  <div class="sNav">${recent.map(r=>{
   const e=list.find(x=>x.sid===r.sid);
-  return e?tag(cabinets[r.g][0]+' '+r.stage+'단계 · '+e.row[0],retroPath(k,r.sid,r.g,r.stage).slice(6)):''
+  return e?tag(cabinets[r.g][0]+' '+r.stage+'단계 · '+e.row[0],retroPath(k,r.sid,r.g,r.stage,r.tier).slice(6)):''
  }).join('')}</div></details>`
 }
 function retroGallery(k,p,expanded=false){
@@ -23,7 +23,7 @@ function retroGallery(k,p,expanded=false){
  <div class="rGrid">${cabinets.map(([name,,,,icon,col],g)=>{
   const v=p.retro?.[g],r=v?.run,bits=retroStars(v),count=bits.reduce((a,b)=>a+b,0),stage=count===5?3:count>=3?2:count?1:0;
   const a=areaNumber(examTracks[k]?.parent||k),n=(a*2+g)%12;
-  const href=r?retroPath(k,r.sid,g,r.stage):fieldPath(k);
+  const href=r?retroPath(k,r.sid,g,r.stage,r.tier):fieldPath(k);
   return `<a class="rTicket rRank${stage}" href="${href}" style="--ink:${col}">${petArt(n,stage||1,'scout')}<span><small>${icon} ${name}</small><b>${count?retroRelics[g]:'미발견'}</b><small>${bits.map(x=>x?'★':'☆').join('')} ${count?stage+'단계':''}</small></span></a>`
  }).join('')}</div></details>`
 }

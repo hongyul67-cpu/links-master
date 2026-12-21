@@ -35,7 +35,7 @@ function validField(f){
 }
 function validFieldRound(f,r){
  const item=x=>natural(x,7);
- return fieldSid(r.sid)&&natural(r.ver,0xffffffff)&&natural(r.seed,0xffffffff)&&natural(r.map,1)&&natural(r.scout,11)&&f.levels[r.scout]>=0&&natural(r.hp,4)&&natural(r.power,3)&&natural(r.count,8)&&r.count>=3&&natural(r.turn)&&natural(r.mistakes)&&natural(r.combo)&&natural(r.peak)&&natural(r.start,1e14)&&natural(r.elapsed)&&natural(r.prize,50)&&natural(r.bonus,50)&&natural(r.before,3)&&natural(r.finalXp??0)&&natural(r.last,r.count-1)&&(r.pick===-1||natural(r.pick,3))&&Array.isArray(r.queue)&&r.queue.length<=r.count&&r.queue.every(i=>item(i)&&i<r.count)&&new Set(r.queue).size===r.queue.length&&Array.isArray(r.answers)&&r.answers.length===r.count&&r.answers.every(x=>x===-1||natural(x,3))&&(!r.prize||!r.queue.length)
+ return (r.applied==null||typeof r.applied==='boolean')&&fieldSid(r.sid)&&natural(r.ver,0xffffffff)&&natural(r.seed,0xffffffff)&&natural(r.map,1)&&natural(r.scout,11)&&f.levels[r.scout]>=0&&natural(r.hp,4)&&natural(r.power,3)&&natural(r.count,8)&&r.count>=3&&natural(r.turn)&&natural(r.mistakes)&&natural(r.combo)&&natural(r.peak)&&natural(r.start,1e14)&&natural(r.elapsed)&&natural(r.prize,50)&&natural(r.bonus,50)&&natural(r.before,3)&&natural(r.finalXp??0)&&natural(r.last,r.count-1)&&(r.pick===-1||natural(r.pick,3))&&Array.isArray(r.queue)&&r.queue.length<=r.count&&r.queue.every(i=>item(i)&&i<r.count)&&new Set(r.queue).size===r.queue.length&&Array.isArray(r.answers)&&r.answers.length===r.count&&r.answers.every(x=>x===-1||natural(x,3))&&(!r.prize||!r.queue.length)
 }
 async function fieldChapters(id,data){
  if(!chapterCache.has(id)){
@@ -69,9 +69,10 @@ function fieldBegin(p,a,pack,map){
  const f=p.field??=fieldSave(p,a),seed=Math.floor(Math.random()*4294967296),n=f.selected;
  if(f.run?.prize)f.recent=[f.run,...(f.recent||[]).filter(old=>old.sid!==f.run.sid)].slice(0,10);
  const count=fieldSequence(pack,seed,map).length;
- return f.run={sid:pack.e.sid,ver:pack.ver,seed,map,scout:n,hp:4,power:0,count,queue:ramp(count),turn:0,mistakes:0,combo:0,peak:0,answers:Array(count).fill(-1),start:Date.now(),elapsed:0,prize:0,bonus:0,before:scoutStage(f.levels[n]),pick:-1,last:0}
+ return f.run={applied:!!schoolNCS[pack.e.scope],sid:pack.e.sid,ver:pack.ver,seed,map,scout:n,hp:4,power:0,count,queue:ramp(count),turn:0,mistakes:0,combo:0,peak:0,answers:Array(count).fill(-1),start:Date.now(),elapsed:0,prize:0,bonus:0,before:scoutStage(f.levels[n]),pick:-1,last:0}
 }
 function fieldQuestion(pack,r,pos){
+ if(r.applied&&schoolNCS[pack.e.scope])return {...ncsFour(pack.e.scope,r.seed)[pos],order:ramp(4)};
  const ids=fieldSequence(pack,r.seed,r.map),i=ids[pos],pairs=pack.pairs,[term,def]=pairs[i];
  const reverse=r.map?pos<pairs.length:pos%2===1;
  const prompt=reverse?'‘'+term+'’에 맞는 설명은?':def;
@@ -81,7 +82,7 @@ function fieldQuestion(pack,r,pos){
 }
 // 틀린 문제는 끝에 다시 넣고 첫 답을 유지한다. 패배한 경우에도 한 문항씩 복습 가능.
 function fieldMark(p,pack,r,n){
- if(!r||r!==p.field?.run||r.ver!==pack.ver||r.sid!==pack.e.sid||r.pick>=0||!r.queue.length||!r.hp||!natural(n,pack.pairs.length-1))return false;
+ if(!r||r!==p.field?.run||r.ver!==pack.ver||r.sid!==pack.e.sid||r.pick>=0||!r.queue.length||!r.hp||!natural(n,r.applied&&schoolNCS[pack.e.scope]?3:pack.pairs.length-1))return false;
  const pos=r.queue[0],q=fieldQuestion(pack,r,pos),ok=n===q.answer,role=r.scout%3;
  if(r.answers[pos]<0)r.answers[pos]=n;
  r.last=r.queue.shift();r.pick=n;r.turn++;
@@ -159,7 +160,7 @@ function fieldMenu(list){
   ${gamePill(e.scope,e.sid,'게임 시작')}${e.pack?'':`<details><summary>수업 장 선택 · ${rows.length}장</summary>${rows.map(rowLink).join('')}</details>`}</article>`
  }).join('');
  return `<div class="sectionTitle"><h1>${saveTitle(k)} · ${t?'게임 연습':'소단원 게임'}</h1>${tag('과목으로',k)}</div>
- <div class="fIntro"><div>${fieldScene(a,0,f.selected,f.levels[f.selected])}</div><div><p class="eyebrow">${esc(incident(k)[0])}</p>
+ ${schoolEntry(k,list)}<div class="fIntro"><div>${fieldScene(a,0,f.selected,f.levels[f.selected])}</div><div><p class="eyebrow">${esc(incident(k)[0])}</p>
  <h2>어느 단원부터든 완주할 수 있어요</h2><p>단원을 열어 직접 조작하는 게임 6종이나 복습 게임 2종을 고르세요. 한 판을 끝내면 보상과 제출 버튼이 열려요.</p>
  ${r?`<a class="chip" href="${fieldPath(k,r.sid)}">${r.prize?'최근 결과 · 과제 제출':'진행 중인 게임으로'} ›</a>`:''}</div></div>
  ${retroGallery(k,p)}${retroResume(p,k)}${retroHistory(k,p,list)}${historyLinks(f,list,k)}
@@ -180,7 +181,7 @@ function fieldPage(){
  const r=so.fieldResult=[f.run,...(f.recent||[])].find(v=>v?.sid===e.sid&&v.ver===pack.ver&&v.count===pack.pairs.length+2*v.map);
  const stored=r!==f.run;
  const n=f.selected,x=f.levels[n];
- if(!r||so.prep||so.lev==='select'){
+ if(!r||so.prep||so.lev==='select'||Object.hasOwn(levelsSchool,so.lev)){
   return `<div class="sectionTitle"><h2>${esc(pack.title)}</h2>${taskButton()}</div>
   ${so.lev==='select'&&r?tag('진행 중인 복습 게임으로 돌아가기',k+'/field/'+e.sid):''}
   <section class="sCard"><div class="row"><b>먼저 배우기 · ${esc(pack.name)}</b>${e.pack?'':outLink('설명 보기',e.row[1])}</div><div>${studyTable(pack.pairs)}</div>
@@ -205,7 +206,7 @@ function fieldPage(){
  return `<section class="fPlay"><div class="row"><b>${world[0]}　·　${fieldTitle[r.map]}</b>${tag('다른 게임',k+'/field/'+pack.e.sid+'/select')}${tag('잠시 나가기',k+'/field')}</div>${scene}
  <div class="row"><b>${landscapes[r.scout][1]}　${r.map?'기력 '+'◆'.repeat(r.power)+'◇'.repeat(3-r.power):r.combo+'연속 정답'}</b><small>${r.map?'기력 2로 체력 1 회복':'신호 세 곳을 밝히세요'}</small></div>
  <section class="sCard"><p class="eyebrow">${picked?'결과 확인':redo?'오답 재도전':'문제 '+(r.queue[0]+1)+' / '+r.count}</p>
- <h2>${esc(q.prompt)}</h2>${drillButtons(q,q.order,r.pick,'f-pick')}
+ <h2>${esc(q.prompt)}</h2>${caseView(q)}${drillButtons(q,q.order,r.pick,'f-pick')}
  ${picked?`<div role="status" class="sReview"><b>${ok?r.map?'명중!':'신호 연결!':'다시 확인해요'}</b>　${esc(q.ex)}</div><div class="row">
  ${r.map&&r.power>=2&&r.hp<4?soloButton('f-heal',0,'체력 회복 후 진행'):''}${soloButton('f-next',0,redo?'오답 다시 풀기':'다음 문제 ›','prime')}</div>`:''}</section></section>`
 }
@@ -218,7 +219,7 @@ function fieldAction(cmd,i){
  if(!pack)return;
  if(cmd==='f-begin'&&natural(i,1)){
   if(r?.hp&&r.queue.length&&!confirm('이 과목에서 진행 중인 한 판을 새 게임으로 바꿀까요? 획득한 메달은 유지됩니다.'))return;
-  fieldBegin(p,a,pack,i);so.prep=false;if(so.lev==='select'){so.hash=fieldPath(k,pack.e.sid);so.lev='';history.replaceState(null,'',so.hash)}scrollTo(0,0)
+  fieldBegin(p,a,pack,i);so.prep=false;if(so.lev){so.hash=fieldPath(k,pack.e.sid);so.lev='';history.replaceState(null,'',so.hash)}scrollTo(0,0)
  }else if(cmd==='f-prepare'&&so.fieldResult&&(!so.fieldResult.hp||so.fieldResult.prize)){so.prep=true;scrollTo(0,0);paintSolo();return}
  else if(!r||r.sid!==pack.e.sid||r.ver!==pack.ver)return;
 

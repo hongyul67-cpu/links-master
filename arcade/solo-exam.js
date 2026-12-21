@@ -710,15 +710,16 @@ function examBank(k){
   const row=fieldCases[key];
   if(row&&!out.some(q=>q.prompt===row[0]))out.push({prompt:row[0],choices:row.slice(1,-1),answer:0,ex:row.at(-1),case:true})
  }
+ out.push(...labQuestions(labPages[k]||shopCases[k]?k:examTracks[k].parent),...(schoolNCS[k]||[]),...tradeCase(k));
  return out
 }
 function validExam(p,k){
  const x=p.cbt;
  if(x==null)return true;
  if(!Object.hasOwn(examTracks,k)||!natural(x.best,100)||!natural(x.rounds)||!natural(x.perfect)||!Array.isArray(x.miss))return false;
- const limit=examBank(k).length-1,list=a=>Array.isArray(a)&&a.length<=limit+1&&a.every(i=>natural(i,limit))&&new Set(a).size===a.length;
+ const bank=examBank(k),limit=bank.length-1,list=a=>Array.isArray(a)&&a.length<=limit+1&&a.every(i=>natural(i,limit))&&new Set(a).size===a.length;
  const a=x.run;
- return list(x.miss)&&list(x.mastered||[])&&(!a||(list(a.ids)&&natural(a.index,a.ids.length-1)&&natural(a.seed,0xffffffff)&&Array.isArray(a.picks)&&a.picks.length===a.ids.length&&a.picks.every(i=>i===-1||natural(i,3))&&list(a.flags)&&typeof a.done==='boolean'&&natural(a.score,a.ids.length)&&natural(a.reward)))
+ return list(x.miss)&&list(x.mastered||[])&&(!a||(list(a.ids)&&natural(a.index,a.ids.length-1)&&natural(a.seed,0xffffffff)&&Array.isArray(a.picks)&&a.picks.length===a.ids.length&&a.picks.every((i,j)=>i===-1||natural(i,bank[a.ids[j]].choices.length-1))&&list(a.flags)&&typeof a.done==='boolean'&&natural(a.score,a.ids.length)&&natural(a.reward)))
 }
 function startExam(k,p,n){
  const x=p.cbt??={best:0,rounds:0,perfect:0,miss:[]},bank=examBank(k);
@@ -726,7 +727,13 @@ function startExam(k,p,n){
  // 짧은 시험도 현장 사례와 여러 개념을 포함. 같은 쌍의 역방향은 뒤에서 연습한다.
  const start=practiceCases[k].length,cases=toss(ramp(bank.length).filter(i=>bank[i].case),roll),concepts=toss(ramp(examTracks[k].keys.length*4),roll).map(i=>Math.floor(i/4)*8+i%4+start+4*roll(2));
  const count=Math.min(cases.length,Math.ceil(n*.4));
- const ids=n===-1?toss(x.miss,roll):n===0?toss(ramp(bank.length),roll):toss([...cases.slice(0,count),...concepts,...cases.slice(count),...concepts.map(i=>i+((i-start)%8<4?4:-4))].slice(0,n),roll);
+ let ids=n===-1?toss(x.miss,roll):n===0?toss(ramp(bank.length),roll):toss([...cases.slice(0,count),...concepts,...cases.slice(count),...concepts.map(i=>i+((i-start)%8<4?4:-4))].slice(0,n),roll);
+ if(n>0){
+  const lab=cases.filter(i=>bank[i].lab).sort((i,j)=>Number(!!bank[j].trade)-Number(!!bank[i].trade));
+  const harder=cases.filter(i=>bank[i].fixed&&(bank[i].hard||bank[i].table||bank[i].cond?.length>50));
+  const pool=schoolNCS[k]?[...lab.slice(0,2),...harder,...cases,...ids]:[...lab.slice(0,1),...ids,...cases];
+  ids=toss([...new Set(pool)].slice(0,n),roll)
+ }
  if(!ids.length)return;
  x.run={ids,seed,picks:ids.map(()=>-1),index:0,flags:[],done:false,score:0,reward:0,retry:n===-1};
  p.last='#solo/'+k+'/cbt';
@@ -747,7 +754,7 @@ function gradeExam(k,p){
 function examControls(k,p){
  const x=p.cbt,r=x?.run,bank=examBank(k),t=examTracks[k],root='#solo/'+k;
  return `<section class="sCard practice"><p class="eyebrow">자체 제작 · 연습 CBT</p><h2>${t.title} 연습실</h2>
- <p>개념과 현장 사례 ${bank.length}문항 · 정식 시험과 문항 수, 범위가 달라요. 답은 제출 전까지 바꿀 수 있어요.</p>
+ ${skillCard(k)}<p>개념과 현장 사례 ${bank.length}문항 · 정식 시험과 문항 수, 범위가 달라요. 답은 제출 전까지 바꿀 수 있어요.</p>
  <div class="row"><a class="chip" href="${root}/learn">먼저 배우기</a>${outLink('기존 학습 자료', '/'+t.url)}</div>
  ${r?`<a class="prime" href="${root}/cbt">${r.done?'최근 채점표 보기':'이어서 풀기 · '+r.picks.filter(i=>i>=0).length+'/'+r.ids.length}</a>`:''}
  <div class="row">${[5,10,0].map(n=>soloButton('test',n,n?n+'문제':'전체 '+bank.length+'문제',!r&&n===5?'prime':'')).join('')}
@@ -759,14 +766,14 @@ function learnExam(k,p){
 }
 function testPage(k,p){
  const x=p.cbt,r=x?.run,bank=examBank(k),root='#solo/'+k;
- if(!r)return examControls(k,p);
+ if(!r)return schoolEntry(k,fieldRows(so))+examControls(k,p);
  const n=r.index,id=r.ids[n],q=bank[id],rest=r.picks.filter(x=>x===-1).length;
- const order=toss([0,1,2,3],rnd(intSeed(r.seed+'/'+id)));
+ const order=q.fixed?ramp(q.choices.length):toss(ramp(q.choices.length),rnd(intSeed(r.seed+'/'+id)));
  if(r.done)return `<section class="sCard"><p class="eyebrow">${r.retry?'오답 재도전':'연습 시험'} · 채점 완료</p><h1>${r.pct}점　${r.score} / ${r.ids.length}</h1><p>${partnerName(p)} · 과목 도감에 부품 ◆ ${r.reward}개가 쌓였어요.</p>
  <div class="row">${x.miss.length?soloButton('test',-1,'누적 오답 '+x.miss.length+'개 도전','prime'):''}<a class="chip" href="${root}">다른 시험</a><a class="chip" href="${root}/crew">개념 카드 확인</a>${tag("탐험으로",k+"/map")}<a class="chip" href="${root}/games">보너스 게임 ›</a></div>
- ${r.ids.map((j,i)=>{const item=bank[j],ok=r.picks[i]===item.answer;return `<div class="sReview ${ok?'':'wrong'}"><b>${ok?'정답':'오답'}　${i+1}. ${esc(item.prompt)}</b>${item.art||''}<p>내 답　${esc(item.choices[r.picks[i]])}</p>${ok?'':'<p>정답　'+esc(item.choices[item.answer])+'</p>'}<small>${esc(item.ex)}</small></div>`}).join('')}</section>`;
- return `<div class="sExam"><section class="sCard"><div class="row"><b>${n+1} / ${r.ids.length}　${q.case?'현장 적용':'개념 확인'}</b>${soloButton('flag',n,r.flags.includes(n)?'★ 표시 해제':'☆ 검토 표시')}</div><h2>${esc(q.prompt)}</h2>${q.art||''}
- ${order.map((val,i)=>soloButton('pick',val,'①②③④'[i]+'　'+esc(q.choices[val]),r.picks[n]===val?'sActive':'')).join('')}
+ ${r.ids.map((j,i)=>{const item=bank[j],ok=r.picks[i]===item.answer;return `<div class="sReview ${ok?'':'wrong'}"><b>${ok?'정답':'오답'}　${i+1}. ${esc(item.prompt)}</b>${caseView(item)}${item.art||''}<p>내 답　${esc(item.choices[r.picks[i]])}</p>${ok?'':'<p>정답　'+esc(item.choices[item.answer])+'</p>'}<small>${esc(item.ex)}</small></div>`}).join('')}</section>`;
+ return `<div class="sExam"><section class="sCard"><div class="row"><b>${n+1} / ${r.ids.length}　${q.case?'현장 적용':'개념 확인'}</b>${soloButton('flag',n,r.flags.includes(n)?'★ 표시 해제':'☆ 검토 표시')}</div><h2>${esc(q.prompt)}</h2>${caseView(q)}${q.art||''}
+ ${order.map((val,i)=>soloButton('pick',val,'①②③④⑤'[i]+'　'+esc(q.choices[val]),r.picks[n]===val?'sActive':'')).join('')}
  <div class="row">${soloButton('jump',n-1,'이전','',!n)}${soloButton('jump',n+1,'다음 →','prime',n===r.ids.length-1)}
  <a class="chip" href="${root}">중간 저장 후 나가기</a></div></section><section class="sCard"><h3>답안지 · ${rest}문제 남음</h3><div class="sSheet">
  ${r.ids.map((_,i)=>soloButton('jump',i,(r.flags.includes(i)?'★':'')+(i+1),(r.picks[i]>=0?'sAnswered ':'')+(n===i?'sCurrent':''))).join('')}</div>
@@ -781,7 +788,7 @@ function testAction(k,p,cmd,i){
  const a=p.cbt?.run;if(!a||a.done)return;
  if(cmd==='jump'&&natural(i,a.ids.length-1))a.index=i;
  else if(cmd==='flag')a.flags=a.flags.includes(i)?a.flags.filter(n=>n!==i):[...a.flags,i];
- else if(cmd==='pick'&&natural(i,3))a.picks[a.index]=i;
+ else if(cmd==='pick'&&natural(i,examBank(k)[a.ids[a.index]].choices.length-1))a.picks[a.index]=i;
  else if(cmd==='submit'&&gradeExam(k,p)){ring(true);scrollTo(0,0)}
  else return;
  p.last='#solo/'+k+'/cbt';save(k);paintSolo()

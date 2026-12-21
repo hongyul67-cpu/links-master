@@ -14,6 +14,7 @@ function guest(k){
  return blankFor(k)
 }
 function asGuest(){
+ closeSchoolBook();
  user=null;issue='';offline=false;versions={};pending.clear();
  for(const k of saveKeys)profiles[k]=guest(k);
 }
@@ -34,6 +35,7 @@ async function pull(){
  return {result,v};
 }
 async function connect(u){
+ closeSchoolBook();
  user=u;loading=true;syncLabel();
  try{
   const {result,v}=await pull();

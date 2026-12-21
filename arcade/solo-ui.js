@@ -85,10 +85,10 @@ function soloLobby(k,mode){
   const p=profiles[id],entry=soloBooks[id],t=examTracks[id];
   return `<article class="sCard fCourse"><a href="#solo/${id}" class="sPick"><span>${t?examBank(id).length+'문제 · 최고 '+(p.cbt?.best||0)+'점':entry[2]+'개 단원 · '+entry[3]+'장'}</span>
   <h3>${saveTitle(id)}</h3><small>${t?soloBooks[t.parent][1]:islandStory[id][0]}</small>
-  <div class="row">${partnerArt(p)}<b>도감 ${friendCount(p)}/12</b><small>${landmarks[voyageOf(p).stage]}</small> <b>›</b></div></a>${gamePill(id,null,t?'게임 연습':'소단원 게임')}</article>`
+  <div class="row">${partnerArt(p)}<b>도감 ${friendCount(p)}/12</b><small>${landmarks[voyageOf(p).stage]}</small> <b>›</b></div></a>${gamePill(id,null,vaultFor(id)?'실전 게임 · 🔒 원문':t?'게임 연습':'소단원 게임')}</article>`
  };
  const started=[...team,...Object.keys(examTracks),'solo'].filter(id=>profiles[id].last);
- let out=`<div class="sHero vista">${roomScene(current?k==='exams'?0:k==='basic'?4:5:group?Object.keys(soloGroups).indexOf(group):1)}<div><p class="eyebrow">공장섬　 /　 혼자 도전</p><h1>${current?current[2]:group?soloGroups[group]:'내 과목에서 키우는 동료'}</h1><p>${current?'과목마다 시험과 오답, 동료 도감이 따로 저장돼요.':'지도에서 과목을 고르세요. 한 과목만으로도 동료 12종을 모아 진화·합성할 수 있어요.'}</p></div>${petArt(current?6:11,3,'float')}</div>`;
+ let out=`<div class="sHero vista">${roomScene(current?k==='exams'?0:k==='basic'?4:5:group?Object.keys(soloGroups).indexOf(group):1)}<div><p class="eyebrow">공장섬　 /　 혼자 도전</p><h1>${current?current[2]:group?soloGroups[group]:'내 과목에서 키우는 동료'}</h1><p>${k==='ncs'?'영역별 고교 실전과 원문 게임을 고르세요. 수업 코드는 원문을 열 때만 필요해요.':current?'과목마다 시험과 오답, 동료 도감이 따로 저장돼요.':'지도에서 과목을 고르세요. 한 과목만으로도 동료 12종을 모아 진화·합성할 수 있어요.'}</p></div>${petArt(current?6:11,3,'float')}</div>`;
  if(current)return top+out+`<section class="sGrid">${Object.keys(examTracks).filter(id=>examTracks[id].type===current[1]).map(card).join('')}</section>`;
  if(started.length&&!group)out+=`<div class="sNav"><b>이어서 하기</b>${started.map(id=>`<a class="chip" href="${esc(profiles[id].last)}">${saveTitle(id)} ›</a>`).join('')}</div>`;
  out+=regionMenu(group);
@@ -120,7 +120,7 @@ function catalogue(){
   const done=rows.filter(x=>lessonWon(profiles[x.scope],x.sid)).length;
   return `<article class="sCard fUnit" data-filter="${esc([book,name,...rows.map(a=>a.row[0])].join(' '))}"><a href="${root}/u${u+1}"><small>${shortCode(u+1)}　 ${esc(book)}</small><h3>${esc(name)}</h3><span>${done} / ${rows.length}장 완료　›</span></a>${gamePill(rows[0].scope,rows[0].sid,'게임 시작')}</article>`
  }).join('');
- return storyPanel()+fieldEntry()+mapLink()+roomSceneHeader(k,p,id)+companionLinks(k,p)+`<div class="sNav">${p.last&&p.last!==root?`<a class="prime" href="${esc(p.last)}">이어서 하기 ›</a>`:''}${tag('동료 키우기',k+'/crew')}${tag('미니게임 10종',k+'/games')}
+ return schoolEntry(k,fieldRows(so))+storyPanel()+fieldEntry()+mapLink()+roomSceneHeader(k,p,id)+companionLinks(k,p)+`<div class="sNav">${p.last&&p.last!==root?`<a class="prime" href="${esc(p.last)}">이어서 하기 ›</a>`:''}${tag('동료 키우기',k+'/crew')}${tag('미니게임 10종',k+'/games')}
  ${!t&&COURSES[id]?`<a class="chip" href="#${COURSES[id].part}/${id}">단원 문제 · 전투 ›</a>`:''}
  ${t?tag('연결 과목 · '+saveTitle(id),id):related.map(x=>tag(saveTitle(x)+' 연습',x)).join('')}</div>`+
  (t?examControls(k,p):sideQuestLink(id,p))+
@@ -140,7 +140,7 @@ function lessonRoom(){
  const point=focused?practiceList(k).findIndex(x=>x.pairs===focused):recommended.length?c.units.indexOf(recommended[0]):-1;
  return `<section class="sCard mission"><div class="row">${tag(name,k+'/u'+(u+1))}${soloButton('share',0,'이 장 링크 복사')}</div>
  <p class="eyebrow">${activeChapter(k,id)[0]}　 /　 ${shortCode(i+1)}장</p><h1>${esc(row[0])}</h1><p>${activeChapter(k,id)[1]}</p>
- <div class="row">${gamePill(k,sid,'이 장 게임')}${tag(point>=0?'반복 훈련 · '+practiceList(k)[point].name+' → 실전':'과목 훈련 선택 → 실전',k+'/drill/'+(point>=0?point:'list')+'/'+sid)}${tag('과목 탐험',k+'/map')}${outLink('이 장 설명',row[1])}${outLink(row[3]?'PC 활동지':'활동지',row[2])}${outLink('A4 인쇄',row[3])}</div></section>
+ <div class="row">${gamePill(k,sid,'이 장 게임')}${vaultFor(k)?tag('🔒 원문 게임',retroPath(k,sid,schoolGame(k),1,'book').slice(6)):''}${tag(point>=0?'반복 훈련 · '+practiceList(k)[point].name+' → 실전':'과목 훈련 선택 → 실전',k+'/drill/'+(point>=0?point:'list')+'/'+sid)}${tag('과목 탐험',k+'/map')}${outLink('이 장 설명',row[1])}${outLink(row[3]?'PC 활동지':'활동지',row[2])}${outLink('A4 인쇄',row[3])}</div></section>
  <div class="sExam"><div class="sCard"><h2>${proof&1?'✓':'01'}　수업 기록 복원</h2><p>설명을 읽은 뒤 이 장의 제목 조각을 순서대로 모아 보세요.</p>
  <a class="prime" href="${root}/${sid}/restore/1">제목 복원하기 ›</a>
  ${recommended.length?'<small>관련 단원 전투</small>'+recommended.map(v=>`<a class="chip" href="${pathOf(v.id)}">${v.name} ›</a>`).join(''):c?`<a class="chip" href="#${c.part}/${id}">관련 단원 문제 선택</a>`:''}</div>
