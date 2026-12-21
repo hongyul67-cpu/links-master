@@ -1,0 +1,137 @@
+/* 수업 준비 화면. 기존 암호 입력, QR, 내보내기와 게임 화면을 분리한다. */
+.deskReady .wrap [hidden],.deskReady #teacherFold[hidden]{display:none!important}
+.deskReady:not(.game-view){background:#101723;color:#edf2fd;padding-top:24px}
+.deskReady .wrap{max-width:1136px}
+.deskReady .hubTop h1,.deskBrand,.deskBar,.deskBrowse,.deskRow,.deskPins,.deskActions,.deskTasks,.deskCrumb,.deskSetTitle,.dsSet,#dsLaunch,#dsRecent,#dsForm{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.deskReady .hubTop h1{gap:14px}
+.deskReady button.deskBrand{font:inherit;color:inherit;background:none;padding:0;border:0;cursor:pointer;letter-spacing:-.04em}
+.deskBrand svg{box-sizing:content-box;background:#83ead3;color:#143a3b;border-radius:10px;padding:8px}
+.deskReady .hubTop a,.deskManage,.deskReady .finder :is(.deskBar,.deskActions,.deskSaved,.deskLesson,.deskCrumb) button,.deskTasks :is(a,button),#dsLaunch a{
+ background:#202d43;border:1px solid #415471;color:#e2ebfc;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;font:inherit;font-size:14px;line-height:1.4;font-weight:650;min-height:38px;padding:8px 13px;text-decoration:none;word-break:keep-all}
+.deskReady .hubTop a,.deskManage{background:transparent}
+.deskReady .finder{padding:0;background:transparent;border:0;box-shadow:none}
+.deskReady .finder .deskBar .search{flex:1;min-width:200px;margin:0}
+.deskReady .finder .deskBar input#q{background:#192437;border-color:#40516c;color:#fff;min-height:48px}
+.deskReady .finder .deskBar button:not(.clr){min-height:46px}
+.deskReady .finder .deskBar .clr{position:absolute;border:0;background:none;padding:0 8px}
+.deskReady .finder .deskBar button[aria-pressed=true],.deskManage[aria-expanded=true]{background:#213f56;border-color:#72cfff;color:white}
+.deskReady .finder .deskBar button.hasPicks,#dsLaunch .dsPlay{border-color:#56b6a2;color:#90f5d9;background:#163a3c}
+.deskBar :is(#favN,#pickN){font-size:13px;color:#b0cbe9}
+.deskTray{position:relative}
+.deskActions{justify-content:flex-end;margin-top:9px}
+.deskActions:empty,.deskActions:not(:has(button:not([hidden]))){display:none}
+.deskReady .finder .deskActions button{font-size:13px;min-height:34px;padding:6px 11px}
+.deskReady .finder .deskActions .deskClear,.deskReady .finder .deskActions .deskSets{background:none;color:#c3d2ec}
+.deskReady .finder #goShare,#dsLaunch .dsPrimary{background:#8debd3;border-color:#8debd3;color:#102d32}
+.deskReady .finder .deskBar button:not(.clr):hover,.deskReady :is(.deskActions,.deskSaved,.deskLesson,.deskCrumb,.hubTop,.deskTasks) :is(a,button):hover{border-color:#88c8ff;filter:brightness(1.12)}
+.deskReady .deskSaved,.deskReady .deskLesson{border-radius:16px;padding:18px 22px;background:#1a263a;border:1px solid #344b65;margin:12px 0 18px}
+.deskReady .deskLesson{background:linear-gradient(110deg,#16383d,#182b40 55%,#1b2940);border-color:#34575f}
+.deskRow h2{font-weight:780;letter-spacing:-.04em;color:#f1fffb;font-size:20px;margin:0 5px 0 0}
+.deskRow span,.deskSaved small,.deskSaved p{font-size:13px;color:#b3cadf}
+.deskReady .finder .deskLesson #dsHide,.deskReady .finder .deskSaved #dsClose{margin-left:auto;min-height:28px;padding:3px 8px;background:none;border:0;font-size:13px;color:#bfd4e7}
+.deskPickers{display:grid;grid-template-columns:1.1fr 1.35fr 1.9fr;gap:10px;margin:13px 0}
+.deskPickers label{display:block;font-size:13px;color:#bdd2df;min-width:0}
+.deskPickers select,.deskSaved input{display:block;width:100%;min-width:0;max-width:100%;margin:5px 0 0;box-sizing:border-box;background:#101e30;color:#f3f7ff;padding:10px 11px;border-radius:8px;border:1px solid #476079;font:inherit;font-size:15px;text-overflow:ellipsis;color-scheme:dark;min-height:43px;cursor:pointer}
+.deskPickers select:focus-visible,.deskReady .wrap :focus-visible{outline:3px solid #9ed9ff;outline-offset:2px}
+#dsLaunch{min-height:40px}
+#dsLaunch a{background:#243952}
+.deskReady #dsLaunch button{background:none;color:#a1d7ff}
+.deskReady #dsLaunch button:first-of-type{margin-left:auto}
+.deskPins,#dsRecent{font-size:13px;color:#afd2de;margin:13px 0 0}
+.deskPins:empty,#dsRecent:empty,.deskCrumb:empty{display:none}
+.deskPins{padding:0 0 8px}.deskPins b{color:#ffda92}
+.deskPins a,.deskReady .finder #dsRecent button{color:#d0dfef;text-decoration:none;font-size:13px;max-width:230px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;border:none;background:#ffffff0a;padding:6px 10px;min-height:30px;border-radius:7px}
+.deskPins a:hover,.deskReady .finder #dsRecent button:hover{background:#334962}
+.deskSaved{overflow-wrap:anywhere}
+.dsSet{padding:8px 0;border-bottom:1px solid #435069}
+.deskReady .finder .dsSet button:first-child{flex:1;justify-content:flex-start;flex-wrap:wrap;color:#8debd3}
+.deskReady .finder .dsSet button:not(:first-child){font-size:13px;background:none;padding:6px}
+#dsForm{margin:10px 0}#dsForm input{width:min(360px,100%);margin:0;cursor:text}
+#dsList{margin-bottom:10px}
+.deskReady .finder .deskBrowse{justify-content:space-between;margin:14px 0 12px;gap:10px}
+.deskReady .deskBrowse .paths{margin:0;flex:1;max-width:610px;border-radius:11px;background:#182237}
+.deskReady .deskBrowse .shortcuts{margin:0;padding:0}
+.deskReady .deskBrowse .shortcuts button{background:transparent;color:#cad9ef}
+.deskReady #extraPanel{padding:12px 16px;margin:0 0 10px;background:#192437;border-radius:10px}
+.deskReady #tilesHub button{background:#1b273b;min-height:116px;gap:12px;padding:18px 16px;border-radius:14px}
+.deskReady #tilesHub button:hover{background:#233249;border-color:var(--hue)}
+.deskReady #tilesHub b{justify-content:flex-start;gap:8px;font-size:16px}
+.deskReady #tilesHub b i{margin-left:auto;background:#141e30}
+.deskGlyph{display:grid;place-items:center;height:34px;width:34px;color:var(--hue);background:color-mix(in srgb,var(--hue) 10%,transparent);border-radius:9px}
+.deskReady #tilesHub small{color:#bdcbe1}
+.deskGames>summary,.deskInfo>summary,.deskCodes>summary{font-size:14px;cursor:pointer;color:#bfd6f7;padding:10px 0}
+.deskGames{margin:0 0 10px}
+.deskReady .hubLine{margin:6px 0;padding:10px 0;justify-content:flex-start}
+.deskReady .hubLine #resultTitle{margin:0}
+.deskCrumb{margin:12px 0}
+.deskReady .deskCrumb button{font-size:13px;padding:6px 10px}
+.deskReady #list .cardgrid{grid-template-columns:repeat(auto-fill,minmax(min(310px,100%),1fr));gap:10px}
+.deskReady #list .item.card{background:#1b283e;cursor:default;position:relative;padding:15px;transition:none;transform:none;min-width:0}
+.deskReady #list .item.card:has(.deskPick input:checked){background:#153639;border-color:#59c6af}
+.deskPick{display:inline-flex;cursor:pointer;align-items:center;gap:5px;color:#cbdfed;position:absolute;right:12px;top:10px;font-size:13px;padding:4px}
+.deskReady #list .deskPick input{margin:0}
+.deskReady #list .cbody{width:100%;min-width:0;gap:7px;display:flex;flex-direction:column;align-items:flex-start}
+.deskReady #list a.nm{font-size:16px;line-height:1.5;padding-right:64px;overflow-wrap:anywhere}
+.deskReady #list .cbody>*{max-width:100%;min-width:0}
+.deskReady #list .cmeta,.deskReady #list .cacts{display:flex;flex-wrap:wrap;gap:5px;margin:0}
+.deskReady #list .deskInfo{order:10;border-top:1px solid #38485e;width:100%}
+.deskReady #list .deskInfo>summary{font-size:13px;padding:7px 0 2px}
+.deskReady #list .cdesc{display:block;line-height:1.65;margin-top:6px;font-size:13px}
+.deskReady #list .cacts button{font-size:13px;min-height:32px;margin:0}
+.deskReady #list .go-course{margin-top:3px}
+.deskReady #list .arcade-link{background:#273d65;color:#c4deff}
+.deskReady #teacherFold{max-width:none;margin:0 0 14px}
+.deskReady #teacherFold:not([open]){display:none}
+.deskTasks{padding:0 0 12px}.deskTasks .go-course{margin:0}
+.deskCodes{border-top:1px solid #3d4e64;padding:6px 0}
+.deskReady .verbox{max-width:1136px}
+@media(max-width:920px){
+ .deskReady .deskBrowse .paths{max-width:100%;flex-basis:100%}
+ .deskPickers{grid-template-columns:1fr 1.25fr}.deskPickers label:last-child{grid-column:span 2}
+ .deskReady #dsLaunch button:first-of-type{margin-left:0}
+}
+@media(max-width:650px){
+ .deskReady:not(.game-view){padding:12px 12px 30px}
+ .deskReady .hubTop{gap:6px;margin-bottom:11px}
+ .deskReady .hubTop h1{font-size:18px}.deskReady .hubTop #hubCount{display:none}
+ .deskBrand svg{padding:5px;width:19px;height:19px}
+ .deskReady .hubTop nav{gap:5px}.deskReady .hubTop a,.deskManage{font-size:12px;padding:6px 8px;min-height:35px}
+ .deskReady .finder .deskBar .search{flex-basis:100%}
+ .deskReady .finder .deskBar>button{flex:1;padding:7px 6px;font-size:13px;min-height:38px!important}
+ .deskBar{gap:6px}
+ .deskReady .deskLesson,.deskReady .deskSaved{padding:13px 12px;margin:10px 0 12px}
+ .deskRow h2{font-size:17px}.deskRow span{font-size:11px}
+ .deskPickers{gap:8px;margin:7px 0 11px;grid-template-columns:1fr 1fr}
+ .deskPickers select{font-size:14px;padding:8px;min-height:39px}
+ #dsLaunch{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+ .deskReady #dsLaunch :is(a,button){font-size:13px;padding:7px;min-height:38px}
+ #dsLaunch .dsPlay:nth-child(3){grid-column:span 2}
+ .deskReady #tilesHub button{padding:12px 10px;min-height:104px;gap:7px}
+ .deskReady #tilesHub b{font-size:14px;gap:5px}
+ .deskGlyph{height:25px;width:25px}.deskGlyph svg{width:17px}
+ .deskReady #tilesHub small{font-size:12px}
+ .deskReady #tilesHub i{padding:2px 4px;font-size:11px}
+ .deskReady .deskBrowse .shortcuts{width:100%}
+ .deskReady .deskBrowse .paths{width:100%;min-width:0}
+ .deskReady .dsSet button:first-child{flex-basis:100%!important}
+ .deskReady #list .item.card{padding:12px}
+}
+@media(max-width:375px){.deskGlyph{display:none}.deskReady .deskBrowse .paths small{display:none}.deskRow span{display:none}}
+.deskReady .deskBar .deskSets[aria-expanded=true]{border-color:#8ac4ff;background:#214265}
+.deskReady .deskTray:has(#goShare:not([hidden])){position:sticky;top:0;z-index:12;background:#101723;padding:5px 0}
+.deskReady .deskTray:has(.deskSaved:not([hidden])){position:static}
+.deskReady .deskActions{margin-top:0}
+.deskReady .deskBar + .deskTray:has(#goShare:not([hidden])){margin-top:7px}
+.deskSceneSearch:not(:empty){margin-top:12px;color:#bad5e4;font-size:14px}
+.deskSceneSearch button{margin-left:10px;font:inherit;cursor:pointer;color:#9de9da;border:1px solid #356161;background:#17373e;border-radius:8px;padding:8px 12px}
+.deskSceneSearch button:first-child{margin:0}
+.deskSceneSearch .deskSceneHit{display:block;color:white;text-align:left;background:#1a293c;width:100%;margin:6px 0;padding:9px 13px;line-height:1.55;border-color:#374b66;overflow-wrap:anywhere}
+.deskSceneHit small{display:block;color:#a0c3e9;font-size:12px}
+.deskSceneHit:hover,.deskSceneHit:focus-visible{border-color:#87dbc9}
+#dsFull{display:none}
+@media(max-width:850px){#dsFull{display:block;line-height:1.5;font-size:13px;color:#b2d9db;margin-bottom:10px;overflow-wrap:anywhere}}
+@media(max-width:650px){
+ .deskReady .finder .deskBar>button{font-size:12px;padding-inline:4px;gap:4px}
+ .deskReady .hubTop nav{width:auto;flex:0 1 auto}
+ .deskReady .hubTop nav :is(a,button){flex:none;min-height:34px;font-size:12px}
+}

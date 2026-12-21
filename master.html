@@ -320,6 +320,7 @@
 
 </style>
 <link rel="stylesheet" href="teach/share.css?v=1218c">
+<link rel="stylesheet" href="desk.css?v=1">
 </head>
 <body>
 <div class="wrap">
@@ -333,7 +334,7 @@
   <div class="panel finder">
     <div class="search">
       <span class="ico" aria-hidden="true"></span>
-      <input id="q" type="text" placeholder="과목 · 자격증 · 실습 번호 검색" aria-label="전체 도구 검색">
+      <input id="q" type="text" placeholder="과목, 도구, 자격증, 실습 번호로 검색" aria-label="전체 도구 검색">
       <button class="clr" id="qclr" aria-label="검색어 지우기" title="지우기">✕</button>
     </div>
     <nav class="paths" aria-label="자료 찾는 방법">
@@ -583,6 +584,7 @@
 <script src="game-art.js?v=1221p1"></script>
 <script src="game-shelf.js?v=1221g"></script>
 <script src="arcade/hub.js?v=4"></script>
+<script src="desk.js?v=1"></script>
 <script type="text/plain" id="hubsrc">
 const GH_USER = "hongyul67-cpu";
 const VIEWER  = "https://hongyul67-cpu.github.io/links/s.html";   // 공유 모음 뷰어(공개 저장소)
@@ -788,19 +790,20 @@ function itemHTML(o){
   const dist = t.dist ? `<span class="dist d-${esc(t.dist)}">${esc(t.dist)}</span>` : "";
   const cr = t.cr ? `<span class="flag" title="외부 기출·저작물 포함 — 공개 배포 금지, 개별 전달만">⚠️</span>` : "";
   const pv = t.pv ? `<span class="flag" title="교사 실명 등 개인정보 포함 — 공유 금지">🔒</span>` : "";
+  const detail=[t.desc?'<span class="cdesc">'+escDesc(t.desc)+'</span>':'',relatedTools(t),cardHasFiles(t)?cardLessons(t):''].join('');
   return `<div class="item card${(t.cr||t.pv)?" flagged":""}">
-      <input type="checkbox" data-i="${o.i}" title="공유 목록에 담기">
+      <label class="deskPick" title="공유 목록에 담기"><input type="checkbox" data-i="${o.i}" aria-label="${esc(t.name)} 담기">담기</label>
       <div class="cbody">
         <a class="nm" href="${esc(toolUrl(t))}" target="_blank" rel="noopener" title="프로그램 열기">${esc(t.emoji||"🔗")} ${esc(t.name)}</a>
-        ${t.desc?`<span class="cdesc">${escDesc(t.desc)}</span>`:""}
+
         <span class="cmeta">${dist}${cr}${pv}${tag}${rc}${cm}</span>
         <span class="cacts">
           <button class="favstar" type="button"></button>
           <button type="button" data-copy="${esc(toolUrl(t))}" title="이 도구 주소만 복사">📋 복사</button>
           <button type="button" data-qr="${o.i}" title="이 도구 QR (수업 중 화면 띄우기)">📱 QR</button>
         </span>
-        ${relatedTools(t)}
-        ${cardHasFiles(t)?cardLessons(t):""}
+
+        ${detail?`<details class="deskInfo"><summary>${cardHasFiles(t)?"설명 · 과제 자료":"설명 · 관련 자료"}</summary>${detail}</details>`:""}
         <div>${openClass(cardCourses(t))} ${window.subjectArcade?.card(t)||''}</div>
 
       </div></div>`;
@@ -878,6 +881,7 @@ function refreshCounts(){
 }
 function refresh(){
   const n = picked().length;
+  desk?.count(n);
   byId('pickN').textContent=n;
   byId('shareN').textContent=n?n+'개 담음 · 링크, QR, 파일':'링크, QR, 파일';
   byId('goShare').hidden=!n;
@@ -893,17 +897,7 @@ function refresh(){
 }
 boxes.forEach(b => b.addEventListener("change", refresh));
 
-/* 카드의 빈 곳을 눌러도 선택 토글 (이름 링크는 열기, 체크박스는 기본동작) */
-listEl.addEventListener("click", e => {
-  if(e.target.closest("a, summary, .card-lessons")) return;
-  if(e.target.closest("button")) return;          // 복사·QR 버튼은 선택 토글 안 함
-  if(e.target.matches('input[type=checkbox]')) return;
-  const card = e.target.closest(".item");
-  if(!card) return;
-  const cb = card.querySelector('input[type=checkbox]');
-  cb.checked = !cb.checked;
-  refresh();
-});
+
 
 /* 선택 버튼 — 검색 중이면 '보이는 것'에만 적용 */
 function visibleBoxes(){
@@ -973,6 +967,7 @@ const rows=boxes.map(box=>{
   const text=[t.name,t.desc,t.cat,CAT_AREA[t.cat],t.type,window.subjectArcade?.badge(t)?'게임 연습':'',aliases,lessons,(t.semesterPlans||[]).map(([name])=>name).join(' ')].join(' ');
   return {t,box,item,kind,id:favId(t),star,text:simple(text),lesson:!!item.querySelector('.card-lessons,.go-course')};
 });
+let desk=null;
 const grid=byId('tilesHub');
 // 분야를 모두 한 번씩 보여 주고, 기존 기타·관리 필터 키를 유지한다.
 [0,1,6,2,3,4,5,7].forEach(slot=>{
@@ -995,6 +990,7 @@ function updateFav(){
     o.star.title=memoryOnly?'현재 창에서만 유지합니다':'이 브라우저에 저장합니다';
   });
   byId('favN').textContent=rows.filter(o=>fav.has(o.id)).length;
+  desk?.pins();
 }
 /* 탐색 경로는 도구 원본과 독립적이다. 과목명은 잠금 해제 후의 도구 목록에서 구한다. */
 const labRows=Array.isArray(window.LAB_INDEX)?window.LAB_INDEX:[];
@@ -1140,7 +1136,7 @@ function paintPath(q,k,tokens){
  const focus=active!=='subjects';
  const cert=active==='cert'?certCards[certPick]:null;
  const labs=active==='lab';
- grid.hidden=searching||focus;
+ grid.hidden=searching||focus||!!desk&&k!=='home';
  certBand.hidden=certPanel.hidden=active!=='cert';
  [...certBand.children].forEach((b,i)=>pressed(b,i===currentBand));
  [...certPanel.children].forEach((b,i)=>b.hidden=bandOf(certCards[i])!==currentBand);labPanel.hidden=!labs;
@@ -1154,7 +1150,7 @@ function paintPath(q,k,tokens){
  if(searching){
   const certHits=certCards.filter(c=>tokens.every(word=>simple(c.label).includes(word)));
   links=labRows.filter(d=>tokens.every(word=>simple([d.id,d.title,d.cert,d.unit,labKinds[d.group]].join(' ')).includes(word))||certHits.some(c=>c.ids.includes(d.id)));
-  if(links.length)html='<details '+(links.length<=6?'open':'')+'><summary>전용 실습 '+links.length+'건 · 학생 PC와 A4</summary>'+renderLabs(links)+'</details>';
+  if(links.length)html='<details '+(links.length===1?'open':'')+'><summary>전용 실습 '+links.length+'건 · 학생 PC와 A4</summary>'+renderLabs(links)+'</details>';
  }else if(labs){
   links=labRows.filter(d=>d.group===labPick);
   html='<div class="bridge"><b>'+(labPick<0?'그림 관찰 → PC 기록 → 짝 확인 → 교대':esc(labKinds[labPick])+' · '+links.length+'건')+'</b>'+lessonRef('실습실 전체','home')+(labPick>=0?lessonRef('단원 형성평가','exam-'+labPick):lessonRef('수업 참고 자료','sources'))+'</div>'+renderLabs(links);
@@ -1202,7 +1198,7 @@ function applySearch(){
   for(const det of sections){
     const visible=[...det.querySelectorAll('.item')].some(it=>it.style.display!=='none');
     det.style.display=visible?'':'none';
-    const shortGroup=(k==='6'||k==='extra');
+    const shortGroup=(k==='6'||k==='extra'||!!desk&&total<=12);
     const primary=k==='1'&&det.classList.contains('shcat')&&det.querySelector(':scope > summary')?.textContent.includes('반도체');
     det.open=visible&&(expand||shortGroup||primary||k!=='all'&&det.classList.contains('solo'));
   }
@@ -1233,6 +1229,7 @@ function applySearch(){
   if(route.caption)byId('resultTitle').textContent=route.caption+(route.cert?.items.length?' · '+total+'개':'');
   if(q&&route.links.length)byId('resultTitle').textContent='기존 도구 '+total+'개 · 전용 실습 '+route.links.length+'건';
   for(const id of ['selAll','selNone','selRc','selCm','expAll','colAll'])byId(id).disabled=!total;
+  desk?.paint(k,route,home);
   refreshCounts();
 }
 function goKind(next,stay=false){
@@ -1276,6 +1273,7 @@ byId('dfilter').addEventListener('click',function(e){
   this.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
   applySearch();
 });
+try {desk=window.installTeacherDesk?.({rows,byId,esc,goKind,openToolQR,refresh,fav,grid,hubGroups})} catch(error){console.error('수업 바로가기 초기화',error)}
 updateFav();
 applySearch();
 if(location.hash==='#games'&&games.length)switchPath('games');
