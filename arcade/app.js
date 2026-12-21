@@ -48,7 +48,7 @@ function home(){
  <a class="poster" href="#${k}" aria-label="${name} · ${title}">${sky(k)}<div class="cast">${hero(k,p)}</div>
  <div class="posterText"><small>0${i+1}　 ${name}</small><div><b>${type}</b><h2>${title}</h2><span>${desc}</span></div></div><i class="enter">↗</i></a>
  <div class="row progress">${xp(p)}${u?`<a href="${pathOf(u.id)}${p.runs[u.id]?'/play':''}">${u.name} ${p.runs[u.id]?'이어서':'다시'} ›</a>`:`<a href="#${k}">분야 선택 ›</a>`}</div>
- </article>`}).join('')}</section><footer>${user?'동기화 완료 후 다른 기기에서 같은 아이디로 로그인하세요.':'가입 없이 바로 시작해요. 손님 진도는 이 브라우저에만 남아요.'} <a href="../master.html">링크 허브 ↗</a></footer>`
+ </article>`}).join('')}</section><footer>${user?'동기화 완료 후 다른 기기에서 같은 아이디로 로그인하세요.':'가입 없이 바로 시작해요. 손님 진도는 이 브라우저에만 남아요.'} <a href="class.html" target="_blank" rel="noopener">60개 단원 수업 링크표 ↗</a><a href="../master.html">링크 허브 ↗</a></footer>`
 }
 function select(label,key,val,list){
  return `<label><span>${label}</span><select id="${key}" aria-label="${label}">${list.map(([key,text])=>`<option value="${key}" ${String(val)===String(key)?'selected':''}>${text}</option>`).join('')}</select></label>`
