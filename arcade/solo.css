@@ -1,4 +1,44 @@
 .soloLaunch,.sNav,.sBadges,.sCard,.sHero,.sBoard,.sOrders,.sPuzzle,.sSheet,.sCrew,.sGrid,.sExam,.sCompare,.sPair,.sPair>div{display:grid;gap:12px}
+.vista,.atelier{position:relative;isolation:isolate;overflow:hidden}
+.vista.sHero{min-height:192px;text-shadow:0 1px 5px #040818,0 0 15px #040818}
+.vista>div{display:grid;gap:10px;justify-items:start;max-width:630px}
+.vista>div p:not(.eyebrow),.vista>div small{color:#e5edf8}
+.zoneArt{display:block;position:absolute;top:50%;left:50%;width:max(101%,780px);transform:translate(-50%,-50%);aspect-ratio:2.25;background:url(zones.png) var(--x) var(--y)/200% 300% no-repeat;z-index:-2;pointer-events:none}
+.vista:before,.atelier:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#081126fa 0%,#081126e6 29%,#08112633 78%,#08112666),linear-gradient(0deg,#061128a0,transparent 55%)}
+.vista>a{color:white;font-weight:900}.vista>a .sPet{filter:drop-shadow(0 2px 1px #051226) drop-shadow(0 0 15px #092236)}
+.sGame .row i.exhibit,.exhibit{display:inline-block;flex:none;vertical-align:middle;width:58px;aspect-ratio:1;height:auto;filter:drop-shadow(0 4px 3px #0007);background:url(treasures.png) no-repeat 0 0/400% 300%;border-radius:0}
+.roomBar{background:linear-gradient(120deg,#27516a55,#18283f);border:1px solid #324763;color:#fff;display:flex;align-items:center;gap:16px;margin:12px 0;border-radius:16px;padding:10px 20px}
+.roomBar strong{margin-left:auto;color:var(--tone)}.roomBar small{margin-left:14px}.roomBar .exhibit{width:38px;margin-right:9px}
+.routeNote{margin-top:14px}
+.atelier{width:100%;max-width:100%;aspect-ratio:2.24;min-height:265px;background:#162a46;border-radius:20px;border:1px solid #455479;display:flex;align-items:end}
+.atelier .zoneArt{width:max(101%,610px)}
+.atelier:before{background:linear-gradient(0deg,#10152ce6,transparent 43%)}
+.workSign{position:absolute;top:4%;left:2%;max-width:96%;font-size:15px;color:#fff6d0;font-weight:900;border-radius:10px;border:1px solid #ffffff55;background:#101e36e8;padding:8px 14px}
+.workbench{position:relative;display:flex;align-items:end;justify-content:center;gap:3%;margin:0 0 5%;width:100%}
+.workbench:after{content:"";position:absolute;left:6%;bottom:-5%;height:12%;min-height:14px;width:88%;z-index:-1;background:linear-gradient(#ffe390 9%,#c97645 11% 45%,#753b36 48% 80%,#421e27 83%);box-shadow:0 6px 12px #110c1280;border-radius:5px;border:2px solid #371827}
+.workbench>button{position:relative;border:2px dashed #fff9;background:#142e4a99;color:white;aspect-ratio:1;width:17%;padding:0;font-size:30px;display:grid;place-items:center}
+.workbench button.selected{border:3px solid #ffe58b;box-shadow:inset 0 0 24px #f8de6345,0 0 17px #ffe27199;background:#28202044}
+.workbench button .exhibit{width:83%}.workbench>a{width:21%;display:block}.workbench .sPet{width:100%;display:block;filter:drop-shadow(0 3px 6px #0c122caa)}
+.sOrders button .exhibit{width:clamp(36px,7vh,65px)}.sBoard button .exhibit{width:77%;position:absolute}.sBlind{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+.workbench button span{position:absolute;bottom:4%;background:#07132ae3;font-size:14px;border-radius:18px;padding:2px 8px}
+.decorations{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.decorations button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:15px 5px;font-size:14px;background:#172b45}
+.decorations button:disabled{opacity:.84}.decorations button:disabled .exhibit{filter:grayscale(1);opacity:.54}.decorations button b{flex:1}.decorations button small{font-size:12px}
+@media(prefers-reduced-motion:no-preference){
+ .workbench .selected .exhibit{animation:positionItem .32s ease-out}
+ @keyframes positionItem{from{transform:translateY(-20%) scale(.82)}70%{transform:translateY(5%) scale(1.02)}}
+ .decorations button:hover:not(:disabled) .exhibit{transform:translateY(-5px) rotate(-4deg)}
+}
+@media(max-width:770px){
+ .decorations{grid-template-columns:repeat(4,1fr)}.workbench button span{font-size:11px}.workSign{font-size:12px}
+ .roomBar{gap:9px;font-size:13px;padding:9px 10px}.roomBar small{display:block;margin:0}.roomBar .exhibit{width:30px;margin-right:3px}
+}
+@media(max-width:520px){
+ .vista:before{background:linear-gradient(90deg,#061126f2,#061126bf 55%,#06112633)}
+ .vista.sHero{grid-template-columns:minmax(0,1fr) 88px}.vista .zoneArt{width:920px}.workbench button span{font-size:0;width:0;overflow:hidden}
+ .workbench{margin:0 0 9%;gap:2%}.workbench button{width:19%}.workbench>a{width:23%}
+ .decorations{grid-template-columns:repeat(3,minmax(0,1fr))}.workbench:after{bottom:-12%}
+}
 .soloLaunch{grid-template-columns:1.65fr repeat(4,1fr);gap:8px;margin:0 0 16px}
 .soloLaunch a,.sCard,.sHero,.sBadges>span{border:1px solid #304362;background:linear-gradient(135deg,#192b46,#111e33);border-radius:16px}
 .soloLaunch a,.sNav .sBuddy{display:flex;align-items:center;gap:8px;justify-content:center}

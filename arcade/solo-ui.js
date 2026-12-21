@@ -60,12 +60,13 @@ async function soloRoute(){
   const seed=intSeed(k+'|'+mode+'|'+param+'|'+lev),stage=+lev;
   const bag=COURSES[id]?.units,topicText=(lesson?.name||'')+' '+(lesson?.row[0]||'');
   const unit=bag?.find(b=>b.id==='lines'&&/선의 종류|선 읽기|선 판독|겹친 선|외형선|숨은선|중심선/.test(topicText))||bag?.find(b=>topicText.includes(b.name))||bag?.find(b=>lesson?.row[1].split('?')[0]===b.path)||bag?.[seed%bag.length];
-  const pairs=t?topicPairs(t.keys[seed%t.keys.length]):unit?.pairs||quizPairs[id];
+  const focused=basicLesson(lesson?.row);
+  const pairs=focused|| (t?topicPairs(t.keys[seed%t.keys.length]):unit?.pairs||quizPairs[id]);
   let r=p.jobs[param],changed=false;
   if(!r||r.path!==hash){r=newRun(param,stage,seed,hash);changed=true}
   const m=design(r,{title:lesson?.row[0],pairs});
   try{gameState(r,m)}catch{r=newRun(param,stage,seed,hash);changed=true}
-  so.run=r;so.model=m;so.topic=t?saveTitle(k):unit?.name||saveTitle(k);
+  so.run=r;so.model=m;so.topic=focused?lesson.row[0].split(' — ')[0]:t?saveTitle(k):unit?.name||saveTitle(k);
   p.jobs[param]=r;
   if(changed||p.last!==hash){p.last=hash;save(k)}
  }
@@ -81,7 +82,7 @@ function soloLobby(k,mode){
   <div class="row">${petArt(p.active,personal(p))}<b>도감 ${friendCount(p)}/12</b><small>Lv.${level(p)}</small> <b>›</b></div></a>`
  };
  const started=[...team,...Object.keys(examTracks),'solo'].filter(id=>profiles[id].last);
- let out=`<div class="sHero"><div><p class="eyebrow">공장섬　 /　 혼자 도전</p><h1>${current?current[2]:group?soloGroups[group]:'내 과목에서 키우는 동료'}</h1><p>${current?'과목마다 시험과 오답, 동료 도감이 따로 저장돼요.':'한 과목만으로도 동료 12종을 모으고 세 단계까지 키울 수 있어요.'}</p></div>${petArt(current?6:11,3,'float')}</div>`;
+ let out=`<div class="sHero vista">${roomScene(current?k==='exams'?0:k==='basic'?4:5:group?Object.keys(soloGroups).indexOf(group):1)}<div><p class="eyebrow">공장섬　 /　 혼자 도전</p><h1>${current?current[2]:group?soloGroups[group]:'내 과목에서 키우는 동료'}</h1><p>${current?'과목마다 시험과 오답, 동료 도감이 따로 저장돼요.':'한 과목만으로도 동료 12종을 모으고 세 단계까지 키울 수 있어요.'}</p></div>${petArt(current?6:11,3,'float')}</div>`;
  if(current)return top+out+`<section class="sGrid">${Object.keys(examTracks).filter(id=>examTracks[id].type===current[1]).map(card).join('')}</section>`;
  if(started.length&&!group)out+=`<div class="sNav"><b>이어서 하기</b>${started.map(id=>`<a class="chip" href="${esc(profiles[id].last)}">${saveTitle(id)} ›</a>`).join('')}</div>`;
  out+=`<div class="sNav">${Object.entries(soloGroups).map(([key,value])=>tag(value,'area/'+key)).join('')}</div>`;
@@ -90,33 +91,33 @@ function soloLobby(k,mode){
 function soloNav(){
  const {k,t,area,p,root}=so;
  return `<div class="sNav">${tag('← 모험','')}${t?tag(practiceGroups[groupKey(k)][0],groupKey(k)):area?tag(soloGroups[area],'area/'+area):''}
- <a href="${root}" class="sName">${saveTitle(k)}</a>${tag('혼자 놀기',k+'/games')}<a class="chip sBuddy" href="${root}/crew">${petArt(p.active,personal(p))}도감 ${friendCount(p)}/12　◆ ${p.metal}</a></div>`
+ <a href="${root}" class="sName">${saveTitle(k)}</a>${tag('혼자 놀기',k+'/games')}${tag('작업실',k+'/room')}<a class="chip sBuddy" href="${root}/crew">${petArt(p.active,personal(p))}도감 ${friendCount(p)}/12　◆ ${p.metal}</a></div>`
 }
 function storyPanel(){
  const {k,id,p,root,t}=so,done=p.done.includes(id),next=team[team.indexOf(id)+1];
- const [title,mission,loot]=islandStory[id]||['자유 모험','매 판마다 부품을 모아 함께할 동료를 찾아보자.',''];
+ const [title,mission,loot]=activeChapter(k,id)||['자유 모험','매 판마다 부품을 모아 함께할 동료를 찾아보자.',''];
  const earned=t?p.cbt?.perfect:done;
- return `<div class="sHero"><div><p class="eyebrow">${t?t.title+'　 /　 연습실':k==='solo'?'자유 모험':chapterNames[trackIndex(id)]+'　 /　 '+saveTitle(k)}</p>
- <h1>${t?t.type==='basic'?['작업 일지 복구','해외 주문서 해독','출하량 검산'][['basic-kor','basic-eng','basic-math'].indexOf(k)]:t.title+' 도전':title}</h1>
- <p>${t?'한 번에 5문제부터 도전해요. 첫 만점으로 이 과목의 금빛 휘장을 완성하세요.':mission}</p>
- ${loot?`<b class="sGold">${earned?'★ 획득　':'☆ 목표　'}${t?t.title+' 휘장':loot}</b>`:''}
+ return `<div class="sHero vista">${roomScene(areaNumber(id))}<div><p class="eyebrow">${t?t.title+'　 /　 연습실':k==='solo'?'자유 모험':chapterNames[trackIndex(id)]+'　 /　 '+saveTitle(k)}</p>
+ <h1>${t?.type==='cert'?t.title+' 도전':title}</h1>
+ <p>${t?.type==='cert'?'5문제부터 도전해요. 첫 만점으로 이 과목의 금빛 휘장을 완성하세요.':mission}</p>
+ ${loot?`<b class="sGold">${earned?'★ 획득　':'☆ 목표　'}${t?t.title+' 휘장'+(earned?'':' · 만점 도전'):loot}</b>`:''}
  ${!t&&loot&&!done?'<small>같은 수업 장에서 기록 복원과 실습 한 판을 마치세요.</small>':''}
  ${!t&&done&&next?`<a href="#solo/${next}">다음 이야기 · ${islandStory[next][0]} →</a>`:''}
  ${xp(p)}</div><a href="${root}/crew">${petArt(p.active,personal(p),'float')}${crewNames[p.active]} · ${personal(p)}단계</a></div>`
 }
 function catalogue(){
  const {k,id,p,t,data,entries,root}=so;
- if(!data)return storyPanel()+gameMenu();
+ if(!data)return storyPanel()+roomSceneHeader(k,p,id)+gameMenu();
  const related=Object.keys(examTracks).filter(x=>examTracks[x].parent===id);
  const lessonList=data.units.map(([book,name],u)=>{
   const rows=entries.filter(x=>x.u===u);if(!rows.length)return '';
   const done=rows.filter(x=>profiles[x.scope]?.proof[x.sid]===3).length;
   return `<a class="sCard" data-filter="${esc([book,name,...rows.map(a=>a.row[0])].join(' '))}" href="${root}/u${u+1}"><small>${shortCode(u+1)}　 ${esc(book)}</small><h3>${esc(name)}</h3><span>${done} / ${rows.length}장 완료　›</span></a>`
  }).join('');
- return storyPanel()+`<div class="sNav">${p.last&&p.last!==root?`<a class="prime" href="${esc(p.last)}">이어서 하기 ›</a>`:''}${tag('동료 키우기',k+'/crew')}${tag('미니게임 9종',k+'/games')}
+ return storyPanel()+roomSceneHeader(k,p,id)+`<div class="sNav">${p.last&&p.last!==root?`<a class="prime" href="${esc(p.last)}">이어서 하기 ›</a>`:''}${tag('동료 키우기',k+'/crew')}${tag('미니게임 9종',k+'/games')}
  ${!t&&COURSES[id]?`<a class="chip" href="#${COURSES[id].part}/${id}">단원 문제 · 전투 ›</a>`:''}
  ${t?tag('연결 과목 · '+saveTitle(id),id):related.map(x=>tag(saveTitle(x)+' 연습',x)).join('')}</div>`+
- (t?examControls(k,p):'')+
+ (t?examControls(k,p):sideQuestLink(id,p))+
  (lessonList?`<div class="sectionTitle"><h2>수업 단원 선택</h2><input aria-label="단원 또는 장 검색" id="soloFilter" type="search" placeholder="단원 또는 장 검색"></div><section class="sGrid">${lessonList}</section><p hidden id="noSolo">일치하는 단원이 없습니다.</p>`:'')+
  (!t&&data.games?.length?`<details class="sCard"><summary>과목별 기존 실습 게임 ${data.games.length}개</summary><div class="sNav">${data.games.map(([name,url,hint])=>outLink(name+(hint?' · '+hint:''),url)).join('')}</div></details>`:'')
 }
@@ -129,9 +130,9 @@ function lessonRoom(){
  const {k,id,p,root,lesson:{row,name,u,i,sid},entries}=so,proof=p.proof[sid]||0;
  const next=entries[entries.findIndex(x=>x.sid===sid)+1],c=COURSES[id],first=so.t?({ 'basic-math':'scale','basic-eng':'memory','basic-kor':'match','ncs-resource':'shop','ncs-tech':'robot','ncs-info':'inspect' }[k]||'match'):soloBooks[id][4];
  const gameLink=(key,n)=>`<a class="${n?'chip':'prime'}" href="${root}/${sid}/${key}/${1+((i+u)%4)}">${soloTypes[key][0]} ›</a>`;
- const recommended=c?.units.filter(a=>a.path===row[1].split('?')[0]||row[0].includes(a.name))||[];
+ const recommended=c?.units.filter(a=>a.id==='lines'&&/ 선 읽기|선의 종류|선 판독|겹친 선|외형선|숨은선|중심선/.test(name+' '+row[0])||a.path===row[1].split('?')[0]||(name+' '+row[0]).includes(a.name))||[];
  return `<section class="sCard mission"><div class="row">${tag(name,k+'/u'+(u+1))}${soloButton('share',0,'이 장 링크 복사')}</div>
- <p class="eyebrow">${islandStory[id][0]}　 /　 ${shortCode(i+1)}장</p><h1>${esc(row[0])}</h1><p>${islandStory[id][1]}</p>
+ <p class="eyebrow">${activeChapter(k,id)[0]}　 /　 ${shortCode(i+1)}장</p><h1>${esc(row[0])}</h1><p>${activeChapter(k,id)[1]}</p>
  <div class="row">${outLink('이 장 설명',row[1])}${outLink(row[3]?'PC 활동지':'활동지',row[2])}${outLink('A4 인쇄',row[3])}</div></section>
  <div class="sExam"><div class="sCard"><h2>${proof&1?'✓':'01'}　수업 기록 복원</h2><p>설명을 읽은 뒤 이 장의 제목 조각을 순서대로 모아 보세요.</p>
  <a class="prime" href="${root}/${sid}/restore/1">제목 복원하기 ›</a>
@@ -150,14 +151,14 @@ function collectedLessons(){
  }).join(''):'';
  return `<div class="sectionTitle"><h2>${saveTitle(k)} 수집함</h2><small>${t?'시험에서 네 개념을 각각 맞히면 카드에 별이 붙어요.':'기록과 실습을 마친 장이 수업 카드가 됩니다.'}</small></div>
  ${topics?`<div class="sGrid">${topics}</div>`:''}
- ${p.done.includes(id)?`<section class="sCard"><b class="sGold">★ ${islandStory[id][2]}</b><p>${islandStory[id][1]}</p></section>`:''}
+ ${p.done.includes(id)?`<section class="sCard"><b class="sGold">★ ${activeChapter(k,id)[2]}</b><p>${activeChapter(k,id)[1]}</p></section>`:''}
  ${rows.length?`<details class="sCard" open><summary>완성한 수업 카드 ${rows.length}장</summary><div class="sGrid">${rows.map(e=>`<a class="sCard sActive" href="#solo/${k}/${e.sid}"><small>${esc(e.name)}</small><h3>${esc(e.row[0])}</h3><span>★ 다시 도전</span></a>`).join('')}</div></details>`:''}`
 }
 function crewRoom(){
  const {k,p,t,id}=so;
  const jobs=['클리어 부품 추가','함께 얻는 경험치 증가','동료 성장 가속','별 3개 판정 여유'];
  const achievements=[['첫 출동',p.wins,1],['숙련 기사',p.xp,100],['모험 원정대',friendCount(p),6],['동료 마스터',p.xpPet.filter(x=>x>=100).length,1],['별빛 상자',Object.values(p.stars).reduce((a,b)=>a+b,0),30],t?['만점 휘장',p.cbt?.perfect||0,1]:id==='solo'?['게임 탐험가',new Set(Object.keys(p.stars).map(a=>a.replace(/\d+/,''))).size,9]:[islandStory[id][2],+p.done.includes(id),1]];
- return storyPanel()+`<div class="sNav">${tag('과목으로',k)}${tag('부품 모으기',k+'/games')}<span>이 과목에서만 사용 · ◆ ${p.metal}개</span></div>
+ return storyPanel()+roomSceneHeader(k,p,id)+`<div class="sNav">${tag('과목으로',k)}${tag('부품 모으기',k+'/games')}<span>이 과목에서만 사용 · ◆ ${p.metal}개</span></div>
  <div class="sBadges">${achievements.map(([a,n,x])=>`<span class="${n>=x?'sGold':''}">${n>=x?'★':'☆'} ${a} ${Math.min(x,n)}/${x}</span>`).join('')}</div>
  <div class="sectionTitle"><h2>동료 도감　${friendCount(p)}/12</h2><small>함께하면 경험치 32 · 100에서 진화합니다. 특성은 미니게임에 적용돼요.</small></div>
  <div class="sCrew">${p.xpPet.map((x,i)=>{
@@ -173,7 +174,7 @@ function gameMenu(){
  return `<div class="sectionTitle"><h1>혼자 놀기</h1>${tag('동료 키우기',k+'/crew')}</div><p class="sub">단계를 자유롭게 고르세요. 각 게임은 마지막에 연 한 판을 이어서 할 수 있어요.</p>
  <div class="sGrid">${freeTypes.map(key=>{
  const [name,desc,icon,col]=soloTypes[key],r=p.jobs[key],next=ramp(12).find(i=>!p.stars[key+(i+1)]);
- return `<div class="sCard sGame" style="--accent:${col}"><div class="row"><i>${icon}</i><h2>${name}</h2></div><p>${desc}</p>
+ return `<div class="sCard sGame" style="--accent:${col}"><div class="row">${exhibit([3,4,2,5,8,0,6,11,10][freeTypes.indexOf(key)])}<h2>${name}</h2></div><p>${desc}</p>
  <a class="prime" href="${r&&!r.reward?esc(r.path):root+'/play/'+key+'/'+((next??0)+1)}">${r&&!r.reward?'이어서 하기':(next??0)+1+'단계 시작'} ›</a>
  <div class="sStages">${ramp(12).map(i=>`<a href="${root}/play/${key}/${i+1}">${i+1}<small>${'★'.repeat(p.stars[key+(i+1)]||0)||'·'}</small></a>`).join('')}</div></div>`
  }).join('')}</div>`
@@ -189,7 +190,7 @@ function boardGame(r,m){
   `<div class="orders">${q.map(i=>direction[i]).join(' ')||'방향을 눌러 이동 예약'}</div><div class="row">${direction.map((d,i)=>tile(i,d)).join('')}${soloButton('launch',0,'출발','prime',!q.length)}</div>`;
  case 'shop':
   return `<h2>${state.cash} / ${m.target}점　·　자재 ${state.left}개</h2><meter value="${state.cash}" max="${m.target}"></meter>`+(state.failed?'<p>근무일이 끝났어요. 수익이 큰 주문에 쓸 자재를 먼저 확보해 보세요.</p>':
-   `<b>${q.length+1}일차 / ${m.days}일</b><div class="sOrders">${m.orders[q.length].map(([need,cash],i)=>tile(i,'주문 '+(i+1)+'<br>자재 −'+need+'<br>이익 +'+cash,'',state.left<need)).join('')}</div>${tile(3,'오늘은 자재 입고 +'+m.supply)}`);
+   `<b>${q.length+1}일차 / ${m.days}일</b><div class="sOrders">${m.orders[q.length].map(([need,cash],i)=>tile(i,exhibit((q.length*3+i+r.seed)%12)+'<br>주문 '+(i+1)+'<br>자재 −'+need+'<br>이익 +'+cash,'',state.left<need)).join('')}</div>${tile(3,'오늘은 자재 입고 +'+m.supply)}`);
  case 'wire':
   return `<small>왼쪽 위 전원 → 오른쪽 아래 램프</small>`+grid(n,state.cells.map((mask,i)=>tile(i,`<svg viewBox="0 0 48 48" role="img" aria-label="${direction.filter((_,d)=>mask&1<<d).join(' ')}"><g fill="none" stroke="currentColor" stroke-width="6">${['24 0','48 24','24 48','0 24'].map((xy,d)=>mask&(1<<d)?`<path d="M24 24L${xy}"/>`:'').join('')}</g><circle cx="24" cy="24" r="5" fill="currentColor"/></svg>`,(state.on.has(i)?'lit ':'')+(i===0||i===n*n-1?'sCurrent':''))),'wireGrid');
  case 'press':return grid(n,state.cells.map((on,i)=>tile(i,on?'✦':'○',on?'lit':'')));
@@ -200,7 +201,7 @@ function boardGame(r,m){
  case 'inspect':
   return `<b>기준판　→　검사판　·　${q.length}/${m.solution.length}</b><div class="sCompare">`+grid(n,m.base.map(j=>`<i>${symbols[j]}</i>`))+grid(n,m.check.map((j,i)=>tile(i,symbols[j],q.includes(i)?'lit':'',q.includes(i))))+'</div>';
  case 'memory':
-  return grid(4,m.tiles.map((v,i)=>tile(i,state.found.includes(i)||state.selected===i||state.bad.includes(i)?symbols[v]:'?',state.found.includes(i)?'lit':state.bad.includes(i)?'bad':state.selected===i?'sActive':'',state.found.includes(i))));
+  return grid(4,m.tiles.map((v,i)=>tile(i,state.found.includes(i)||state.selected===i||state.bad.includes(i)?exhibit((v+r.seed)%12)+`<span class="sBlind">${exhibitNames[(v+r.seed)%12]}</span>`:'?',state.found.includes(i)?'lit':state.bad.includes(i)?'bad':state.selected===i?'sActive':'',state.found.includes(i))));
  case 'signal':
   return `<b>${q.length} / ${m.solution.length}　신호</b>${soloButton('replay',0,r.seen?'처음부터 신호 다시 보기':'신호 보기','prime')}`+grid(3,ramp(6).map(i=>tile(i,i+1,'',!r.seen)))+`<div class="orders">${q.map(x=>x+1).join('　')}</div>`;
  case 'restore':
@@ -217,7 +218,7 @@ function playRoom(){
   const evolved=r.before!==r.after;
   return `<section class="sCard sVictory">${petArt(r.pet,r.after,'float')}<p class="stars">${'★'.repeat(r.stars)}</p><h1>${evolved?crewNames[r.pet]+' 진화!':name+' 완료!'}</h1>
   <p>부품 ◆ +${r.reward}　경험치 +${r.xp}　·　${crewNames[r.pet]} ${r.after}단계</p>
-  ${r.promoted?`<h2>★ ${islandStory[so.id][2]} 획득</h2><p>${islandStory[so.id][0]} 임무를 완수했습니다.</p>`:''}
+  ${r.promoted?`<h2>★ ${activeChapter(k,so.id)[2]} 획득</h2><p>${activeChapter(k,so.id)[0]} 임무를 완수했습니다.</p>`:''}
   <div class="row">${lesson?`<a class="prime" href="${back}">${p.proof[lesson.sid]===3?'다음 수업 선택':'남은 임무 도전'} ›</a>`:r.stage<12?`<a class="prime" href="${root}/play/${r.kind}/${r.stage+1}">다음 단계 →</a>`:''}
   ${tag('동료 키우기',k+'/crew')}${soloButton('again',0,'한 판 더')}${lesson?'':leave}</div></section>`
  }
@@ -229,7 +230,7 @@ function playRoom(){
 function paintSolo(){
  const {p,k,hash,mode,run,t,data,lesson}=so;
  if(!p||p!==profiles[k]||hash!==location.hash)return;
- $main.innerHTML=soloNav()+(run?playRoom():mode==='crew'?crewRoom()+collectedLessons():mode==='games'?gameMenu():t&&mode==='cbt'?testPage(k,p):t&&mode==='learn'?learnExam(k,p):lesson?lessonRoom():data&&/^u\d+$/.test(mode)?unitMenu():catalogue())
+ $main.innerHTML=soloNav()+(run?playRoom():mode==='room'?atelier():mode==='crew'?crewRoom()+collectedLessons():mode==='games'?gameMenu():t&&mode==='cbt'?testPage(k,p):t&&mode==='learn'?learnExam(k,p):lesson?lessonRoom():data&&/^u\d+$/.test(mode)?unitMenu():catalogue())
 }
 async function animatePuzzle(run,model){
  const current=so,bot=run.kind==='robot',pause=ms=>new Promise(res=>setTimeout(res,ms)),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -255,6 +256,8 @@ document.addEventListener('click',async e=>{
  const {k,p,run:r,model:m,lesson,hash,id}=so,cmd=b.dataset.solo,i=+b.dataset.i;
  if(cmd==='reload')return route();
  if(!p||hash!==location.hash||profiles[k]!==p)return;
+ if(cmd==='place'&&natural(i,2)){so.place=i;paintSolo();return}
+ if(cmd==='decorate')return moveItem(i);
  if(cmd==='share'){
   try{await navigator.clipboard.writeText(location.href);toast('이 수업 장의 도전 링크를 복사했어요.')}
   catch{modal(`<h2>이 장 도전 링크</h2><input readonly value="${esc(location.href)}">`);popup.querySelector('input').select()}return

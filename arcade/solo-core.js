@@ -21,7 +21,7 @@ const personal=(s)=>stageOf(s.xpPet[s.active]);
 const heroPrice=i=>i===11?58:i>=8?34:i>=4?21:12;
 const validSolo=p=>{
  const o=x=>x&&typeof x==='object'&&!Array.isArray(x), small=a=>Array.isArray(a)&&a.length<=100&&a.every(i=>natural(i,4096));
- return o(p)&&p.schema===1&&p.solo===true&&Array.isArray(p.xpPet)&&p.xpPet.length===12&&p.xpPet.every(n=>natural(n)||n===-1)&&natural(p.active,11)&&p.xpPet[p.active]>=0&&[p.xp,p.metal,p.wins].every(n=>natural(n))&&Array.isArray(p.done)&&p.done.length<=43&&p.done.every(k=>team.includes(k))&&o(p.proof)&&Object.entries(p.proof).every(([key,n])=>/^s[a-z0-9]{1,8}$/.test(key)&&natural(n,3))&&o(p.stars)&&Object.entries(p.stars).every(([key,n])=>/^[a-z]+\d{1,2}$/.test(key)&&natural(n,3))&&o(p.jobs)&&Object.entries(p.jobs).every(([k,r])=>Object.hasOwn(soloTypes,k)&&o(r)&&r.kind===k&&typeof r.path==='string'&&/^#solo\/[a-z0-9/-]{1,105}$/.test(r.path)&&natural(r.stage,12)&&r.stage>0&&natural(r.seed,0xffffffff)&&natural(r.steps)&&natural(r.errors)&&natural(r.reward)&&natural(r.stars,3)&&(!r.reward||(natural(r.pet,11)&&natural(r.xp)&&natural(r.after,3)&&natural(r.before,3)))&&small(r.log))&&o(p.paid)&&Object.values(p.paid).every(n=>natural(n))&&typeof p.last==='string'&&(!p.last||/^#solo\/[a-z0-9/-]{1,105}$/.test(p.last));
+ return o(p)&&p.schema===1&&p.solo===true&&Array.isArray(p.xpPet)&&p.xpPet.length===12&&p.xpPet.every(n=>natural(n)||n===-1)&&natural(p.active,11)&&p.xpPet[p.active]>=0&&[p.xp,p.metal,p.wins].every(n=>natural(n))&&Array.isArray(p.done)&&p.done.length<=43&&p.done.every(k=>team.includes(k))&&(!p.room||Array.isArray(p.room)&&p.room.length===3&&p.room.every(i=>i===-1||natural(i,11)))&&o(p.proof)&&Object.entries(p.proof).every(([key,n])=>/^s[a-z0-9]{1,8}$/.test(key)&&natural(n,3))&&o(p.stars)&&Object.entries(p.stars).every(([key,n])=>/^[a-z]+\d{1,2}$/.test(key)&&natural(n,3))&&o(p.jobs)&&Object.entries(p.jobs).every(([k,r])=>Object.hasOwn(soloTypes,k)&&o(r)&&r.kind===k&&typeof r.path==='string'&&/^#solo\/[a-z0-9/-]{1,105}$/.test(r.path)&&natural(r.stage,12)&&r.stage>0&&natural(r.seed,0xffffffff)&&natural(r.steps)&&natural(r.errors)&&natural(r.reward)&&natural(r.stars,3)&&(!r.reward||(natural(r.pet,11)&&natural(r.xp)&&natural(r.after,3)&&natural(r.before,3)))&&small(r.log))&&o(p.paid)&&Object.values(p.paid).every(n=>natural(n))&&typeof p.last==='string'&&(!p.last||/^#solo\/[a-z0-9/-]{1,105}$/.test(p.last));
 };
 function intSeed(text){
  let n=17;
@@ -108,8 +108,8 @@ const quizPairs={
 };
 function pieces(title){
  const clean=title.trim().replace(/\s+/g,' ');
- let words=clean.split(' ');
- if(words.length<3)words=Array.from(clean.replace(/ /g,''));
+ let words=clean.split(' ').filter(a=>/[가-힣A-Za-z0-9ㄱ-ㅎ一-龥]/.test(a));
+ if(words.length<2)words=Array.from(clean.replace(/\s/g,''));
  if(words.length<2)return [clean,'완료'];
  const group=Math.ceil(words.length/8);
  return ramp(Math.ceil(words.length/group)).map(i=>words.slice(i*group,(i+1)*group).join(group>1?' ':''))
