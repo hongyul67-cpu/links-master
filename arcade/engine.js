@@ -21,14 +21,14 @@ const pathOf=id=>'#'+COURSES[findSubject(id)].part+'/'+findSubject(id)+'/'+id;
 const sprite=(n,cls='')=>`<i class="bot s${n} ${cls}" aria-hidden="true"></i>`;
 const sky=k=>`<i class="sky s${WORLDS[k][5]}"></i>`;
 const names=['화로게','물결가오리','새싹풍뎅이'], types=['불꽃','물결','덩굴'];
-const fresh=()=>({schema:1,xp:0,stats:{},runs:{},last:'',gear:0,stamp:Date.now(),coins:0,pet:0,d:1,s:1});
+const fresh=()=>({schema:1,xp:0,stats:{},runs:{},last:'',gear:0,stamp:Date.now(),coins:0,pet:1,d:1,s:1});
 function validProfile(p,k){
- if(!p||p.schema!==1||!natural(p.xp)||!natural(p.gear,50)||!natural(p.stamp,1e14)||!natural(p.coins)||![p.d,p.s,p.pet].every(i=>natural(i,2))||!p.stats||!p.runs)return false;
+ if(!p||!validInventory(p)||p.schema!==1||!natural(p.xp)||!natural(p.gear,50)||!natural(p.stamp,1e14)||!natural(p.coins)||![p.d,p.s,p.pet].every(i=>natural(i,2))||!p.stats||!p.runs)return false;
  const valid=id=>COURSES[findSubject(id)]?.part===k, ns=(a,n)=>Array.isArray(a)&&a.length<=8&&a.every(i=>natural(i,n));
  if(p.last!==''&&!valid(p.last))return false;
- for(const [id,t] of Object.entries(p.stats))if(!valid(id)||!t||![t.play,t.correct,t.rounds,t.best].every(i=>natural(i))||!ns(t.missed,7))return false;
+ for(const [id,t] of Object.entries(p.stats))if(!valid(id)||!t||!natural(t.oxBest??0,4)||!natural(t.best,8)||!natural(t.stars??0,3)||t.repair!=null&&(typeof t.repair!=="object"||Object.values(t.repair).some(n=>!natural(n,2)))||![t.play,t.correct,t.rounds,t.best].every(i=>natural(i))||!ns(t.missed,7))return false;
  for(const [id,r] of Object.entries(p.runs)){
-  if(!valid(id)||!p.stats[id]||!r||!ns(r.queue,7)||!r.queue.length||!natural(r.i,r.queue.length-1)||!ns(r.order,3)||r.order.length<2||!r.order.includes(r.queue[r.i]%4)||!(r.answer===-1||natural(r.answer,3))||!ns(r.towers,9)||r.towers.length!==3||!ns(r.cards,5)||r.cards.length!==3||![r.d,r.s,r.pet,r.enemy].every(i=>natural(i,2)))return false;
+  if(!valid(id)||!p.stats[id]||!r||!natural(r.mode??0,3)||!natural(r.focus??0,4)||!natural(r.burst??0,16)||!ns(r.queue,7)||!r.queue.length||!natural(r.i,r.queue.length-1)||!ns(r.order,3)||r.order.length<2||!r.order.includes(r.queue[r.i]%4)||!(r.answer===-1||natural(r.answer,3))||!ns(r.towers,9)||r.towers.length!==3||!ns(r.cards,5)||r.cards.length!==3||![r.d,r.s,r.pet,r.enemy].every(i=>natural(i,2)))return false;
   if(![r.points,r.combo,r.hits,r.hp,r.foe,r.max,r.charge,r.guard,r.cool,r.peak,r.reward,r.active].every(i=>natural(i,9999))||typeof r.log!=='string'||r.log.length>300)return false;
  }
  return true;
@@ -49,19 +49,22 @@ function question(u,n){
   const choices=u.id==='ohm'?[12,2,3,18].map(x=>x+' '+answer.split(' ')[1]):calc.map(x=>x[1]);
   return {prompt,choices,ex}
  }
- return {prompt:reverse?word+'에 맞는 설명은?':def+'에 해당하는 것은?',choices:u.pairs.map(p=>p[reverse?1:0]),ex};
+ return {prompt:reverse?'‘'+word+'’의 설명을 고르세요.':'무엇을 설명하나요?　'+def,choices:u.pairs.map(p=>p[reverse?1:0]),ex};
 }
+const questionMode=r=>r.review?r.formats?.[r.queue[r.i]]||0:r.mode||0;
 function pick(r){
  const answer=r.queue[r.i]%4;
- r.order=mix([answer,...mix([0,1,2,3].filter(x=>x!==answer)).slice(0,r.d===0?1:3)]);
- r.answer=-1;r.acted=false;r.reward=0;r.log='';
+ r.order=mix([answer,...mix([0,1,2,3].filter(x=>x!==answer)).slice(0,r.d===0||questionMode(r)===2||questionMode(r)===3&&r.queue[r.i]<4?1:3)]);
+ r.answer=-1;r.acted=false;r.used=false;r.burst=0;r.reward=0;r.log='';
 }
-function start(p,k,u,review,d,s){
+function start(p,k,u,review,d,s,mode=0){
+ if(review)mode=0;
  const t=p.stats[u.id]??={play:0,correct:0,rounds:0,best:0,missed:[]};
- const queue=review?mix(t.missed):[...mix([0,1,2,3]),...mix([4,5,6,7])];
+ const queue=review?mix(t.missed):mode===2?mix([0,1,2,3]):[...mix([0,1,2,3]),...mix([4,5,6,7])];
  if(!queue.length)return;
- const max=Math.ceil([10,150,114,126][WORLDS[k][5]]*[.72,1,1.2][d]*queue.length/8);
- const r={queue,i:0,d,s,review,points:0,combo:0,peak:0,hits:0,hp:k==='forge'?5:100,max,foe:max,charge:2,guard:0,cool:0,pet:p.pet,enemy:Math.floor(Math.random()*3),active:0,towers:[1,0,0],cards:mix([0,1,2,3,4,5]).slice(0,3)};
+ const max=Math.ceil([10,150,114,126][WORLDS[k][5]]*[.72,1,1.2][d]*queue.length/8*(mode===3?1.23:1));
+ const r={queue,mode,focus:0,i:0,d,s,review,points:0,combo:0,peak:0,hits:0,hp:k==='forge'?5:100,max,foe:max,charge:2+(['forge','pulse'].includes(k)?inventory(p).rank[2]:0),guard:0,cool:0,pet:p.pet,enemy:Math.floor(Math.random()*3),active:0,towers:[1,0,0],cards:mix([0,1,2,3,4,5]).slice(0,3)};
+ if(review)r.formats={...t.wrongMode};
  pick(r);p.d=d;p.s=s;p.last=u.id;p.runs[u.id]=r;
 }
 function mark(p,k,u,n){
@@ -71,12 +74,14 @@ function mark(p,k,u,n){
  r.answer=n;t.play++;p.last=u.id;
  if(ok){
   t.correct++;r.points++;r.combo++;r.peak=Math.max(r.peak,r.combo);
-  t.missed=t.missed.filter(x=>x!==q);
+
  }else{
   r.combo=0;
+  if(!r.review) (t.wrongMode??={})[q]=r.mode||0;
   if(!t.missed.includes(q))t.missed.push(q);
  }
  r.reward=ok?Math.ceil(gain[r.s]*[.75,1,1.4][r.d])+Math.min(6,r.combo-1):0;
+ earn(p,r,t,q,ok);
  p.xp+=r.reward;
  r.charge=Math.min(9,r.charge+(ok?3:1));
  if(k==='fab')p.coins+=ok?35:5;
@@ -85,12 +90,13 @@ function mark(p,k,u,n){
 function finishOrNext(p,id){
  const r=p.runs[id],t=p.stats[id];if(!r?.acted)return;
  if(r.i+1<r.queue.length){r.i++;pick(r);return}
- if(!r.review){t.rounds++;t.best=Math.max(t.best,r.points)}
+ award(p,r,t);
+ if(!r.review){t.rounds++;if(r.mode===2)t.oxBest=Math.max(t.oxBest||0,r.points);else t.best=Math.max(t.best,r.points)}
  delete p.runs[id];return r;
 }
 function income(p,now=Date.now()){
  const dt=Math.max(0,Math.floor((now-p.stamp)/1000));
- return Math.min(3600,dt)*(1+Math.floor(p.gear/4));
+ return Math.min(3600,dt)*(1+Math.floor(p.gear/4)+inventory(p).rank[1]);
 }
 function collect(p){
  const amount=income(p);
@@ -98,13 +104,13 @@ function collect(p){
 }
 const cost=p=>Math.ceil(22*1.35**Math.min(28,p.gear));
 const deck=[['낙뢰','피해 22',3,22,0],['축전','피해 10 · 충전 2',0,10,0],['차폐','피해 9 · 방어 20',2,9,20],['공진','피해 13 · 다음 공격 +12',2,13,0],['과부하','피해 37',5,37,0],['정비','피해 8 · 회복 16',1,8,0]];
-const incoming=r=>[10,20,12,24][r.i%4]+(r.d-1)*4;
-const swarm=r=>Math.max(2,Math.ceil((r.i+1)*[1.6,2.3,2.9][r.d]))+(r.i%3===2?2:0);
-const fort=r=>r.towers[0]+r.towers[1]*2+r.towers[2]*(r.i%3===2?4:1);
+const incoming=r=>(r.mode===3?3:0)+[10,20,12,24][r.i%4]+(r.d-1)*4;
+const swarm=r=>Math.max(2,Math.ceil((r.i+1)*[1.4,1.88,2.22][r.d]))+(r.i%3===2?2:0)+(r.mode===3?2:0);
+const fort=r=>r.towers[0]*(r.i%3===1?3:1)+r.towers[1]*2+r.towers[2]*(r.i%3===2?5:1);
 const advantage=(a,b)=>a===b?0:(a-b+3)%3===1?1:-1;
 const controls=(k,p,r)=>{
- const ok=r.answer===r.queue[r.i]%4;
- if(k==='forge')return [['속사포','공격 +1',1],['쌍열포','공격 +2',2],['파쇄포','중장갑 +4 · 일반 +1',3],['긴급 수리','기지 +1',1]];
+
+ if(k==='forge')return [['속사포','군집 +3 · 보통 +1',1],['쌍열포','공격 +2',2],['파쇄포','중장갑 +5 · 보통 +1',3],['긴급 수리','기지 +'+(1+inventory(p).rank[1]),1]];
  if(k==='fab')return [['자동 조립','피해 '+(12+p.gear*2)+' · 코인 +10',0],['연속 타격','피해 '+(22+p.gear*2),3],['과속 생산','피해 '+(36+p.gear*2),5]];
  if(k==='pulse')return r.cards.map(n=>deck[n]).concat([['기본 전류','피해 7',0]]);
  return [[types[r.pet]+'탄','기본 17 · 상성 적용',1],['강철 방어','피해 10 · 방어 20',0],['특수기',r.cool?'대기 '+r.cool+'턴':'기본 35 · 상성 적용',4],['동료 교체',names[(r.pet+1)%3]+' · 피해 9',0]];
@@ -114,10 +120,10 @@ function action(p,k,r,n){
  const option=controls(k,p,r)[n];
  if(!option||option[2]>r.charge||k==='port'&&n===2&&r.cool)return;
  r.charge-=option[2];r.acted=true;
- const power=boost(p);
+ const power=boost(p),mods=inventory(p).rank;
  if(k==='forge'){
-  if(n===3)r.hp=Math.min(5,r.hp+1);else r.towers[n]++;
-  const capacity=fort(r)+Math.floor(power/2),needed=swarm(r),leak=Math.max(0,needed-capacity);
+  if(n===3)r.hp=Math.min(5,r.hp+1+mods[1]);else r.towers[n]++;
+  const capacity=fort(r)+Math.ceil(power/2)+mods[0]+(r.burst||0),needed=swarm(r),leak=Math.max(0,needed-capacity);
   const loss=Math.min(2,leak);
   r.hp=Math.max(0,r.hp-loss);r.hits+=!leak?1:0;
   r.log=`공격 ${capacity} / 적 장갑 ${needed} · ${leak?'기지 체력 −'+loss:'방어 성공!'}`;
@@ -126,12 +132,12 @@ function action(p,k,r,n){
  }
  let dmg=0,shield=0,bonus='';
  if(k==='fab'){
-  dmg=[12,22,36][n]+p.gear*2;
+  dmg=[12,22,36][n]+p.gear*2+mods[0]*2;shield=mods[2];
   if(!n)p.coins+=10;
   if(r.combo>=3){dmg+=6;bonus='콤보 +6 · '}
  }else if(k==='pulse'){
   const card=r.cards[n],def=deck[card];
-  dmg=(def?.[3]||7)+r.active;shield=def?.[4]||0;
+  dmg=(def?.[3]||7)+r.active+(option[2]?mods[0]*2:0);shield=(def?.[4]||0)+mods[1];
   if(r.active)bonus='공진 +12 · ';
   r.active=card===3?12:0;
   if(card===1)r.charge=Math.min(9,r.charge+2);
@@ -139,17 +145,18 @@ function action(p,k,r,n){
   if(n<3)r.cards[n]=mix([0,1,2,3,4,5].filter(x=>!r.cards.includes(x)))[0];
  }else{
   r.cool=Math.max(0,r.cool-1);
-  if(n===3){r.pet=(r.pet+1)%3;p.pet=r.pet;dmg=9}
+  if(n===3){r.pet=(r.pet+1)%3;p.pet=r.pet;dmg=9;r.hp=Math.min(100,r.hp+4*mods[1])}
   else if(n===1){dmg=10;shield=20}
   else{
    const a=advantage(r.pet,r.enemy);
-   dmg=(n===0?17:35)+a*6;
+   dmg=(n===0?17:35)+a*6+(a>0?mods[0]*3:0);
    bonus=['상성 불리 · ','','상성 유리 · '][1+a];
    if(n===2)r.cool=2
   }
+  shield+=mods[2];
   if(r.i%3===2)r.enemy=(r.enemy+1)%3;
  }
- dmg+=power;r.foe=Math.max(0,r.foe-dmg);
+ dmg+=power+(r.burst||0);r.foe=Math.max(0,r.foe-dmg);
  const hit=r.foe?Math.max(0,incoming(r)-shield):0;
  r.hp=Math.max(0,r.hp-hit);
  r.log=bonus+`피해 ${dmg} · ${!r.foe?'승리!':!r.hp?'전투 종료':'받은 피해 '+hit}`;

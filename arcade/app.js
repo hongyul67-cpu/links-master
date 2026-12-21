@@ -60,7 +60,7 @@ function gameNav(){
  ${select('게임','island',k,parts.map(id=>[id,WORLDS[id][0]]))}
  ${select('분야','subject',s,[['','분야 선택'],...choices(k).map(([id,c])=>[id,c.title])])}
  ${c?select('단원','unit',u?.id||'',[['','단원 선택'],...c.units.map(v=>[v.id,v.name])]):''}
- <span class="spacer"></span>
+ <span class="spacer"></span><button data-cmd="shop">정비소 · 도감</button>
  ${playing?`<a class="chip" href="${pathOf(u.id)}">단원 설정</a><button data-cmd="sound" aria-label="효과음">소리 ${sound?'켬':'끔'}</button>`:'<a class="chip" href="#">전체 게임</a>'}
  </nav>`
 }
@@ -70,7 +70,7 @@ function library(){
  const banner=`<div class="banner">${sky(k)}<div class="cast">${hero(k,p)}</div><div><b>${name}　/　${type}</b><h1>${title}</h1>${xp(p)}</div></div>`;
  const list=c?c.units.map((v,i)=>{
   const t=p.stats[v.id],r=p.runs[v.id];
-  return `<a href="${pathOf(v.id)}"><small>UNIT ${String(i+1).padStart(2,'0')}</small><h3>${v.name}　›</h3><span>${r?'진행 중 '+(r.i+1)+' / '+r.queue.length:t?.rounds?'최고 '+t.best+'/8 · '+t.rounds+'회 완료':'8문제'} ${t?.missed.length?' · 오답 '+t.missed.length:''}</span></a>`
+  return `<a href="${pathOf(v.id)}"><small>UNIT ${String(i+1).padStart(2,'0')}</small><h3>${v.name}　›</h3><span>${r?'진행 중 '+(r.i+1)+' / '+r.queue.length:t?.rounds?'★ '+(t.stars||1)+' · '+t.rounds+'회 완료':'4~8문제'} ${t?.missed.length?' · 오답 '+t.missed.length:''}</span></a>`
  }):choicesHere.map(([id,f])=>`<a href="#${k}/${id}"><small>${f.units.length}개 단원 · ${f.units.filter(q=>p.stats[q.id]?.rounds).length}개 완료</small><h3>${f.title}　›</h3><span>${f.units.map(q=>q.name).join(' · ')}</span></a>`);
  const resume=p.last&&p.runs[p.last]?`<a href="${pathOf(p.last)}/play">${allUnits.find(t=>t.id===p.last).name} 이어서 ›</a>`:'';
  return gameNav()+banner+(u?lesson():`<div class="sectionTitle"><h2>${c?c.title+' · 단원 선택':'분야 선택'}</h2>${resume}</div><section class="options">${list.join('')}</section>`)
@@ -83,18 +83,22 @@ function lesson(){
  <section class="panel"><p class="eyebrow">01　먼저 배우기</p>
  ${u.pairs.map(([a,b],i)=>`<div class="fact"><strong>${a}${u.id==='lines'?sample(i):''}</strong><span>${b}</span></div>`).join('')}
  <p class="sub">${u.id==='ohm'?'전압 = 전류 × 저항　·　직류 전력 = 전압 × 전류':u.id==='truth'?'AND는 두 입력 모두 1, OR는 하나 이상 1이면 1입니다. 반전은 0과 1을 바꿉니다.':u.id==='scale'?'그림 길이 = 실제 길이 × 척도 비율':'정답으로 경험치를 모으세요. 단원을 바꿔도 이 게임의 레벨은 이어집니다.'}</p></section>
- <section class="panel settings"><p class="eyebrow">02　게임 수업</p><p>최고 ${t?.best||0}/8　·　완료 ${t?.rounds||0}회　·　오답 ${t?.missed.length||0}개</p>
+ <section class="panel settings"><p class="eyebrow">02　게임 수업</p><p>최고 ${t?.best||0}/8 · OX ${t?.oxBest||0}/4 · 완료 ${t?.rounds||0}회　·　오답 ${t?.missed.length||0}개</p>
  ${r?`<a class="prime" href="${pathOf(u.id)}/play">${r.review?'오답 ':''}${difficulty[r.d]} ${r.i+1}/${r.queue.length} 이어서 →</a>`:''}
+ ${select('플레이 방식','variant',ctx.variant,modeNames.map((x,i)=>[i,x]))}
+ <small id="modeHelp"></small>
  <div class="row">${select('난이도','diff',d,difficulty.map((x,i)=>[i,x]))}${select('성장 속도','speed',speed,speeds.map((x,i)=>[i,x]))}</div>
  <small id="rules"></small>
  ${k==='port'?select('첫 동료','pet',p.pet,names.map((n,i)=>[i,n+' · '+types[i]])):''}
  <button data-cmd="start" class="${r?'':'prime'}">${r?'새로 시작':'8문제 시작 →'}</button>
  ${t?.missed.length?`<button data-cmd="review">오답 ${t.missed.length}개만 복습</button>`:''}
- <small>설정은 새로 시작하거나 복습할 때 적용됩니다.</small></section></div>`
+ <small>설정은 새 판에 적용돼요. 오답은 두 번 맞히면 졸업합니다.${t?.missed.length?'　1회 성공 '+t.missed.filter(n=>t.repair?.[n]===1).length+'개':''}</small></section></div>`
 }
 function rules(){
- const d=+$('#diff').value,s=+$('#speed').value;
- $('#rules').textContent=['보기 2개 · 약한 적','보기 4개 · 보통 적','보기 4개 · 강한 적'][d]+' · 정답당 '+Math.ceil(gain[s]*[.75,1,1.4][d])+' XP + 연속 보너스'
+ const d=+$('#diff').value,s=+$('#speed').value,v=+$('#variant').value;
+ $('#modeHelp').textContent=['용어와 설명을 번갈아 연결합니다.','후반부에 현장 상황을 해결합니다.','두 항목이 맞게 연결됐는지 판정합니다.','OX와 현장 문제에 강한 적이 나옵니다. 6개 이상 맞히고 승리하면 트로피를 받아요.'][v]+' 과목 기술은 '+powerText(ctx.k,ctx.s)+'입니다.';
+ const launch=$('[data-cmd="start"]');if(launch)launch.textContent=(ctx.p.runs[ctx.u.id]?'새 판 · ':'')+(v===2?4:8)+'문제 시작 →';
+ $('#rules').textContent=(v===2?'OX · '+difficulty[d]:['보기 2개 · 약한 적','보기 4개 · 보통 적','보기 4개 · 강한 적'][d])+' · 정답당 '+Math.ceil(gain[s]*[.75,1,1.4][d])+' XP + 연속 보너스'
 }
 function tower(i,n){
  return `<div class="tower t${i} ${n?'built':''}"><b>${['속사','쌍열','파쇄'][i]} ${n}</b><svg viewBox="0 0 90 86"><g stroke="#1e2337" stroke-width="4" fill="${['#ffb341','#69f3ed','#ff8068'][i]}"><path d="M15 72L20 50 28 46H56L66 54 70 72Z"/><path d="M8 70H77V80H8Z" fill="#9e9cac"/><path d="M44 32L80 24 84 36 48 46Z"/>${i===1?'<path d="M41 22L78 12 82 23 48 32Z"/>':''}<path d="M17 48V32L28 23H48L58 32V48Z"/><circle cx="37" cy="37" r="8" fill="#fef6c7"/></g></svg></div>`
@@ -105,8 +109,8 @@ function arena(){
  const heroName=port?names[player]:fab?'졸라맨 +'+p.gear:pulse?'볼트 덱':'기지';
  const hp=(name,v,m)=>`<div class="life"><strong>${name}　${v}/${m}</strong><i><em style="width:${v/m*100}%"></em></i></div>`;
  const ready=r.answer>=0&&!r.acted,hit=r.acted&&!!r.log&&!r.log.includes('남은 문제');
- const info=forge?`${r.i%3===2?'중장갑':'일반'} 장갑 ${swarm(r)} · 방어력 ${fort(r)+Math.floor(boost(p)/2)}`:port?`${types[enemy]} · ${['불리','동일','유리'][1+advantage(r.pet,r.enemy)]} · 적 공격 ${incoming(r)}`:`적 공격 ${incoming(r)} · ${fab?'생산 중':r.active?'공진 +12':'이번 턴'}`;
- const opts=controls(k,p,r);
+ const info=forge?`${['일반','군집','중장갑'][r.i%3]} 장갑 ${swarm(r)} · 방어력 ${fort(r)+Math.ceil(boost(p)/2)+inventory(p).rank[0]+(r.burst||0)}`:port?`${types[enemy]} · ${['불리','동일','유리'][1+advantage(r.pet,r.enemy)]} · 적 공격 ${incoming(r)}`:`적 공격 ${incoming(r)} · ${fab?'생산 중':r.active?'공진 +12':'이번 턴'}`;
+ const opts=controls(k,p,r),power=powerText(k,ctx.s);
  return `<section class="battle ${k} ${hit?'hit':''}">
  <div class="field">${sky(k)}
  <div class="hud">${hp(heroName,r.hp,forge?5:100)}<b>${r.acted?r.hp?(r.foe?'턴 완료':'승리!'):'전투 종료':info}</b>${forge?`<div>웨이브 ${r.i+1} / ${r.queue.length}</div>`:hp(port?names[enemy]:'드릴 전차',r.foe,r.max)}</div>
@@ -116,17 +120,17 @@ function arena(){
  <div class="badge">Lv.${level(p)}　·　${p.xp} XP　·　⚡ ${r.charge}</div>
  ${fab?`<button class="upgrade" data-cmd="gear"></button>`:''}
  </div>
- <div class="hint"><span>${difficulty[r.d]} · ${speeds[r.s]} 성장</span> <b>${r.acted?esc(r.log):ready?'기술을 골라 턴을 마치세요.':({forge:'문제를 풀고 포탑을 강화해 기지를 지키세요.',fab:'자동으로 코인을 모아요. 훈련하면 공격력이 올라가요.',pulse:'정답 +3 전력 · 카드를 한 장 고르세요.',port:'물결 → 불꽃 → 덩굴 → 물결 순으로 강해요.'})[k]}</b></div>
+ <div class="hint"><span>${r.mode===3?'보스 · ':''}${difficulty[r.d]}</span> <b>${r.acted?esc(r.log):ready?'아래에서 행동을 고르세요.':({forge:'문제를 풀고 포탑을 강화해 기지를 지키세요.',fab:'자동으로 코인을 모아요. 훈련하면 공격력이 올라가요.',pulse:'정답 +3 전력 · 카드를 한 장 고르세요.',port:'물결 → 불꽃 → 덩굴 → 물결 순으로 강해요.'})[k]}</b>${!r.acted?`<button class="power" data-cmd="power" ${!ready||r.used||!(r.focus>=2)?'disabled':''}>${r.used?'사용 완료':'✦ '+Math.min(2,r.focus||0)+'/2'} ${power}</button>`:''}</div>
  ${r.acted?'':`<div class="moves">${opts.map(([label,text,cost],i)=>`<button ${ready&&r.charge>=cost&&!(port&&i===2&&r.cool)?'':'disabled'} data-cmd="act" data-val="${i}">${pulse&&i<3?`<span class="art art${r.cards[i]}">${['ϟ','⊕','⬡','◎','✷','✚'][r.cards[i]]}</span>`:''}<strong>${label} <i>⚡${cost}</i></strong><small>${text}</small></button>`).join('')}</div>`}
  </section>`
 }
 function quiz(){
- const {p,u}=ctx,r=p.runs[u.id],n=r.queue[r.i],a=r.answer,key=n%4,q=question(u,n),correct=a===key;
+ const {p,u}=ctx,r=p.runs[u.id],n=r.queue[r.i],a=r.answer,key=n%4,q=trialQuestion(u,r),correct=a===key;
  return `<section class="quiz">
- <div class="row"><b>${r.review?'오답 복습 · ':''}${u.name}　${r.i+1} / ${r.queue.length}</b><span>정답 ${r.points}　·　${r.combo} 연속</span></div>
+ <div class="row"><b>${r.review?'오답 복습 · ':['','현장 · ','OX · ','보스 · '][r.mode||0]}${u.name}　${r.i+1} / ${r.queue.length}</b><span>정답 ${r.points}　·　${r.combo} 연속</span></div>
  <div class="question"><strong>${q.prompt}</strong>${q.art||''}</div>
  ${a<0?`<div class="answers">${r.order.map((opt,i)=>`<button data-cmd="answer" data-val="${opt}"><i>${i+1}</i>${q.choices[opt]}</button>`).join('')}</div>`:
- `<div class="feedback ${correct?'right':'wrong'}" role="status"><b>${correct?'정답!　+'+r.reward+' XP':'오답 · 내 선택　'+q.choices[a]}</b> <span>${q.ex}</span></div>
+ `<div class="feedback ${correct?'right':'wrong'}" role="status"><b>${correct?'정답!　+'+r.reward+' XP　◆ +'+(r.combo===3?3:1):'오답 · 내 선택　'+q.choices[a]}</b> <span>${q.ex}</span></div>
  ${r.acted?`<button class="prime" data-cmd="next">${r.i+1<r.queue.length?'다음 문제 →':'결과 보기 →'}</button>`:'<div class="prompt">↑ 위에서 행동을 하나 선택하세요.</div>'}`}
  </section><div class="row under"><a href="${pathOf(u.id)}">단원으로 나가기</a>${lessonLink(u)}</div>`
 }
@@ -151,15 +155,15 @@ function route(){
  document.title=(w?w[1]:'단원별 수업 게임')+' · 공장섬';
  if(issue==='불러오기 실패'){$main.innerHTML='<h2>진도를 불러오지 못했어요.</h2><p>저장된 내용을 보호하기 위해 잠시 멈췄습니다.</p><button data-cmd="pull">다시 불러오기</button><button data-cmd="logout">손님으로 전환</button>';return}
  if(!w)return home();
- const p=profiles[k],s=COURSES[s0]?.part===k?s0:'',c=COURSES[s],u=c?.units.find(v=>v.id===id),settings=/^[012]-[012]$/.test(mode);
- ctx={k,p,s,c,u,d:settings?+mode[0]:p.d,speed:settings?+mode[2]:p.s,playing:!!(u&&p.runs[u.id]&&mode==='play')};
+ const p=profiles[k],s=COURSES[s0]?.part===k?s0:'',c=COURSES[s],u=c?.units.find(v=>v.id===id),settings=/^[012]-[012](-[0-3])?$/.test(mode);
+ ctx={k,p,s,c,u,variant:settings&&mode.length===5?+mode[4]:1,d:settings?+mode[0]:p.d,speed:settings?+mode[2]:p.s,playing:!!(u&&p.runs[u.id]&&mode==='play')};
  if(u)document.title=u.name+' · '+w[1];
  draw()
 }
 function result(r){
  const {u,p,c,k}=ctx,t=p.stats[u.id],next=c.units[c.units.indexOf(u)+1];
  $main.innerHTML=gameNav()+`<section class="result panel"><div class="cast">${hero(k,p)}</div><p class="eyebrow">${r.hp&&!r.foe?'전투 승리':'학습 완료'}</p>
- <h1>${u.name}　${r.points} / ${r.queue.length}</h1><p>최고 ${r.peak}연속 정답　·　단원 오답 ${t.missed.length}개</p>${xp(p)}
+ <h1>${u.name}　${r.points} / ${r.queue.length}</h1><p>최고 ${r.peak}연속 정답　·　단원 오답 ${t.missed.length}개</p><p class="loot">완주 부품 ◆ +${r.loot}　${'★'.repeat(t.stars||0)} ${t.boss?'🏆 보스 격파':''}</p>${t.missed.length?'<small>틀린 문항을 두 번 맞히면 오답 목록에서 졸업합니다.</small>':''}${xp(p)}
  <div class="row">${t.missed.length?'<button class="prime" data-cmd="review">오답만 복습</button>':''}<a class="chip" href="${pathOf(u.id)}">다시 배우기</a>${next?`<a class="chip" href="${pathOf(next.id)}">다음 단원 · ${next.name} ›</a>`:`<a href="#${k}">다른 분야 ›</a>`}${lessonLink(u)}</div></section>`;
  ring(true)
 }
@@ -169,16 +173,17 @@ document.addEventListener('change',e=>{
  case 'island':location.hash=e.target.value;break;
  case 'subject':location.hash=k+'/'+e.target.value;break;
  case 'unit':location.hash=k+'/'+s+'/'+e.target.value;break;
- case 'diff':case 'speed':rules();break;
+ case 'diff':case 'speed':case 'variant':rules();break;
  }
 });
 document.addEventListener('click',async e=>{
+ if(e.target.closest('.shelf a'))closeModal();
  const b=e.target.closest('[data-cmd]');
  if(!b||b.disabled||loading)return;
  const cmd=b.dataset.cmd,v=b.dataset.val,{k,p,u}=ctx;
  if(cmd==='account')return accountDialog();
  if(cmd==='join')return accountDialog(true);
- if(cmd==='close')return closeModal();
+ if(cmd==='close'){closeModal();if(ctx.playing)draw();return}
  if(cmd==='status'){
   if(!user)return modal('<h2>손님으로 이용 중</h2><p>이 기기에서만 이어집니다. 브라우저 기록을 지우면 진도도 사라질 수 있어요. 공용 기기에서는 다른 사람에게 손님 기록이 보일 수 있습니다.</p><button data-cmd="account">로그인 · 가입</button>');
   if(issue==='기록 충돌')return modal('<h2>다른 기기에서 먼저 저장했어요.</h2><p>이 창의 변경은 아직 저장되지 않았습니다. 다른 기기의 기록을 불러와 계속하세요.</p><button data-cmd="pull">서버 기록 불러오기</button>');
@@ -191,10 +196,12 @@ document.addEventListener('click',async e=>{
   if(!confirm(WORLDS[v][0]+' 손님 진도가 본인 기록인가요? 이 계정에 복사합니다.'))return;
   profiles[v]=guest(v);save(v);closeModal();route();return
  }
+ if(cmd==='shop')return workshop();
+ if(cmd==='claim'||cmd==='upgrade')return purchase(cmd,+v);
  if(cmd==='sound'){sound=!sound;b.textContent='소리 '+(sound?'켬':'끔');ring(true);return}
  if(cmd==='copy'){
-  const url=location.origin+location.pathname+pathOf(u.id)+'/'+$('#diff').value+'-'+$('#speed').value;
-  try{await navigator.clipboard.writeText(url);toast('단원과 난이도, 성장 속도가 담긴 주소를 복사했어요.')}
+  const url=location.origin+location.pathname+pathOf(u.id)+'/'+$('#diff').value+'-'+$('#speed').value+'-'+$('#variant').value;
+  try{await navigator.clipboard.writeText(url);toast('단원과 플레이 방식, 난이도, 성장 속도가 담긴 주소를 복사했어요.')}
   catch{modal(`<h2>수업 링크</h2><input aria-label="수업 주소" readonly value="${esc(url)}">`);popup.querySelector('input').select()}
   return
  }
@@ -203,13 +210,15 @@ document.addEventListener('click',async e=>{
  if(cmd==='start'||cmd==='review'){
   if(r&&!confirm('이 단원의 진행 중인 판을 새로 시작할까요? 누적 경험치와 오답은 유지됩니다.'))return;
   if($('#pet'))p.pet=+$('#pet').value;
-  start(p,k,u,cmd==='review',+($('#diff')?.value??p.d),+($('#speed')?.value??p.s));save(k);
+  start(p,k,u,cmd==='review',+($('#diff')?.value??p.d),+($('#speed')?.value??p.s),+($('#variant')?.value??0));save(k);
   const h=pathOf(u.id)+'/play';if(location.hash===h)route();else location.hash=h;return
  }
  if(!r)return;
  if(cmd==='answer'){
   const lv=level(p);mark(p,k,u,+v);ring(r.answer===r.queue[r.i]%4);
-  if(level(p)>lv)toast('레벨 업!　Lv.'+level(p)+'　공격력 상승')
+  if(level(p)>lv)toast('레벨 업!　Lv.'+level(p)+'　성장 완료!')
+ }else if(cmd==='power'){
+  powerUp(k,p,r,ctx.s);ring(true)
  }else if(cmd==='act'){
   action(p,k,r,+v);ring(true)
  }else if(cmd==='gear'){

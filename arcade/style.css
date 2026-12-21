@@ -68,3 +68,33 @@ dialog{color:white;background:#141f34;border:1px solid #435474;border-radius:19p
  .quiz{margin-top:8px;padding:12px}.quiz .row{font-size:13px}.answers{gap:5px}.answers button{font-size:14px;padding:8px 6px;gap:5px;line-height:1.35;min-height:48px}.answers i{min-width:20px;height:22px;font-size:11px}.feedback,.prompt{font-size:14px}.question{font-size:16px;gap:5px;margin:7px 0 10px}.question .sample{width:125px}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.flash{display:none}}
+.shopline,.shelf{display:grid;align-items:center;gap:9px;grid-template-columns:1fr auto;padding:8px 0;border-bottom:1px solid var(--border)}
+.shopline small,.shelf small{display:block}.shopline button{font-size:14px;padding:8px 11px}.shopline button:not(:disabled),.shelf small,.loot{color:#ffde8b}
+dialog h3{font-size:18px;color:var(--tone);margin-top:18px}.shelf{grid-template-columns:1fr 1fr;border:0;max-height:240px;overflow:auto}.shelf a{border:1px solid var(--border);border-radius:9px;padding:9px;font-size:14px}
+button.power{font-size:13px;padding:5px 10px;border-color:#7b6741;color:#ffde8b}button.power:not(:disabled){background:#ffda77;color:#271c10;box-shadow:0 0 14px #ffd67740}button.power:disabled{opacity:.83}
+.hint{padding:6px 10px}.hint .power{line-height:1.25}
+.battle .rival.gone{opacity:.2}.settings #modeHelp{font-size:14px}
+@media(max-width:850px){
+ .crumbs{justify-content:flex-end}.crumbs:has(#unit) .chip{margin-left:0}.hint{gap:4px;font-size:12px}.hint .power{padding:4px 6px;font-size:12px}
+ .crumbs label{flex:1}.crumbs select{min-width:0}.crumbs label span{display:none}
+}
+@media(max-height:660px) and (min-width:440px){
+ body:has(.battle) .bar{min-height:37px}
+ body:has(.battle) .crumbs{gap:4px;padding:5px 0}
+ body:has(.battle) .crumbs>*{flex:0 1 auto;white-space:nowrap}
+ body:has(.battle) .crumbs label{flex:1;min-width:0}
+ body:has(.battle) .crumbs select{width:100%;padding:5px 2px;font-size:12px}
+ body:has(.battle) .crumbs button,body:has(.battle) .chip,body:has(.battle) #account button{padding:4px;font-size:12px}
+ .battle .field{height:clamp(114px,24vh,154px)}
+ .hud{top:4px;font-size:11px}.hud>*{padding:3px 6px}.life i{margin:2px 0;height:4px}
+ .tower{bottom:13%;height:43%}.tower svg{height:76%}.badge,.upgrade{bottom:4px;padding:3px 6px;font-size:11px}
+ .hint{font-size:12px;padding:3px}.hint span{display:none}
+ .moves{padding:0 6px 6px;gap:4px}.moves button{padding:5px 2px;font-size:13px}.moves i{display:inline;font-size:11px}
+ .moves .art{display:none}.moves small{font-size:11px;margin-top:2px}
+ .quiz{margin-top:6px;padding:9px 12px}.quiz .row{font-size:12px}.question{font-size:15px;margin:5px 0 8px}.answers button{min-height:38px;font-size:14px;padding:5px 7px}
+ .answers{gap:5px}.feedback{padding:6px 10px;font-size:13px;margin:5px 0}.quiz .prime{padding:6px}
+}
+@media(max-width:439px){
+ .field{height:155px}.crumbs:has(#unit) label{flex:1 1 30%}.crumbs label select{min-width:0}.hint{gap:4px;padding:4px}
+ .quiz .answers button{min-height:45px;font-size:14px}.bar{min-height:47px}#account button{max-width:135px}
+}
