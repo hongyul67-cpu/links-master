@@ -113,6 +113,7 @@ a{color:#154f61}a:focus-visible,button:focus-visible,select:focus-visible{outlin
      if(next.origin!==new URL(sourceBase).origin)throw Error('공식 수업 주소를 확인하세요.');
      select.value=String(index);buttons.forEach((b,i)=>b.setAttribute('aria-current',String(i===index)));
      const lessonURL=classURL(next.href);
+     const placeholder=$('message');placeholder.replaceChildren();placeholder.textContent='교사용 수업 자료를 불러오는 중입니다.';
      frame.title=entry.name+' · 실제 수업과 활동지';frame.src=lessonURL;frame.hidden=false;
      $('separate').href=lessonURL;$('message').hidden=true;
      if(remember){const u=new URL(location.href);u.searchParams.set('source',String(index+1));history.replaceState(null,'',u.href);}
@@ -129,6 +130,16 @@ a{color:#154f61}a:focus-visible,button:focus-visible,select:focus-visible{outlin
      }
    }
    select.onchange=()=>pick(Number(select.value),true);
+   window.addEventListener('message',event=>{
+     if(event.origin!==location.origin||event.source!==frame.contentWindow||event.data?.type!=='lesson-order-exit')return;
+     const index=Number(select.value),entry=course.sources[index];
+     if(!entry||entry.kind!=='board')return;
+     frame.hidden=true;
+     const reopen=document.createElement('button');reopen.type='button';reopen.textContent=entry.name+' · 목차 다시 열기';
+     reopen.onclick=()=>pick(index,false);
+     const info=$('message');info.replaceChildren(reopen,document.createTextNode('  다른 수업은 자료 목록에서 선택하세요.'));info.hidden=false;
+     reopen.focus({preventScroll:true})
+   });
    const settings=$('submission-settings'),endpoint=$('submission-exec'),share=$('submission-link'),copy=$('submission-copy'),status=$('submission-status');
    const shareLabel=document.querySelector('label[for="submission-link"]');
    function showLink(link){

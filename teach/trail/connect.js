@@ -27,6 +27,7 @@
     if(u.pathname==='/links-master/arcade/'&&/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec\/?(?:\?sec=[^#\s]+)?$/.test(loc.searchParams.get('rc'))){
       for(const key of ['rc','sec','fixcls','cls','max','grade','dept','name'])if(loc.searchParams.has(key))u.searchParams.set(key,loc.searchParams.get(key));
     }
+    if(['bp-slide','bp-sheet','module-stage'].some(p=>u.searchParams.has(p)))u.searchParams.set('lesson-tab','1');
     n.href=u.href;n.target='_blank';n.rel='noopener noreferrer';
     return n;
   }

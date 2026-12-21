@@ -205,7 +205,12 @@ window.installTeacherDesk=({rows,byId:$,esc,goKind,openToolQR,refresh,fav,grid,h
   const open=(label,href,cls='')=>{
    const a=node('a',cls,esc(label)+' ↗');a.href=href;a.target='_blank';a.rel='noopener noreferrer';return a
   };
-  const safe=s=>typeof s==='string'&&/^\/(?![\/\\])/.test(s)?new URL(s,location.origin).href:'';
+  const safe=s=>{
+   if(typeof s!=='string'||!/^\/(?![\/\\])/.test(s))return '';
+   const u=new URL(s,location.origin);
+   if(['bp-slide','bp-sheet','module-stage'].some(p=>u.searchParams.has(p)))u.searchParams.set('lesson-tab','1');
+   return u.href
+  };
   function paintScene(remember=true,one=false){
    const u=unit.selectedIndex,i=scene.selectedIndex,row=chapters[u]?.[2][i],key=course.value;
    if(!row)return;

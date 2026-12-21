@@ -144,7 +144,18 @@
 #tdRows{overflow:auto;max-height:220px;overscroll-behavior:contain;margin:8px 0}
 #tdRows label{padding:8px 10px;border:1px solid transparent;margin-bottom:2px;text-align:left}
 #tdOne{margin:0 0 10px}
-#dsShare .tdReceiver{border-top:1px solid #344864;margin-top:14px;padding-top:12px;align-items:flex-end}
+#dsShare .tdCollect{border-top:1px solid #344864;padding-top:12px;margin-top:14px}
+#dsShare #tdEdit{background:transparent;border:none;font-size:13px;color:#a4d9ff;text-decoration:underline;text-underline-offset:4px;padding:5px 6px}
+#dsShare #tdSettings{background:#16283f;border:1px solid #364e68;padding:10px 12px;border-radius:10px;margin-bottom:10px}
+#dsShare .tdReceiver{align-items:flex-end;margin-bottom:6px}
+#dsShare #tdSave{background:#83e8cf;color:#102930}
+#dsShare #tdClear{color:#ffc9bf}
+#dsShare #tdReceiverStatus{gap:14px}
+#tdSaved,#tdNote{font-size:13px;color:#b8dae6}
+#tdNote{color:#ffdfa5;margin:6px 0}
+#tdNote:empty{display:none}
+#tdClassWrap{display:flex;align-items:center;gap:8px;white-space:nowrap}
+#tdClass{margin:0;padding:7px;min-width:128px}
 #dsShare .tdReceiver label:first-child{flex:1 1 300px;min-width:0}
 #tdClassWrap{min-width:118px}
 #tdHint{display:block;margin-top:6px}
@@ -171,7 +182,7 @@
  #dsShare .tdOptions{gap:6px}
  #dsShare .tdEach a{flex-basis:100%}
  #tdExec,#tdClass,#dsPosition select{font-size:16px}
- #tdClassWrap{flex:1 1 125px}
+ #tdClassWrap{flex-wrap:wrap}
  #dsShare #tdPreview{flex-basis:100%}
 }
 @media(max-width:650px){

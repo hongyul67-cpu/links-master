@@ -31,7 +31,7 @@
     const box=$('#resources');box.replaceChildren();
     for(const [t,name] of api.types){
      if(!c.flags.includes(t))continue;
-     const a=document.createElement('a');a.href=entry.links[t];a.target='_blank';a.rel='noopener noreferrer';
+     const a=document.createElement('a');const url=new URL(entry.links[t]);if(t!=='g')url.searchParams.set('lesson-tab','1');a.href=url.href;a.target='_blank';a.rel='noopener noreferrer';
      a.className='type-'+t;
      a.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+symbols[t]+'"/></svg><b>'+name+' 열기</b><span>↗</span>';
      box.append(a)

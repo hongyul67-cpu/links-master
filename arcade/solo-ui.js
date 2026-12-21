@@ -2,7 +2,12 @@
 const soloCache=new Map(),shortCode=n=>String(n).padStart(2,'0');
 let so={},pageSerial=0;
 const soloButton=(action,n,label,cls='',disabled=false)=>`<button type="button" data-solo="${action}" data-i="${n}" class="${cls}" ${disabled?'disabled':''}>${label}</button>`;
-const outLink=(name,url)=>/^\/(?!\/)/.test(url)?`<a class="chip" href="https://hongyul67-cpu.github.io${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(name)} ↗</a>`:'';
+const outLink=(name,url)=>{
+ if(!/^\/(?!\/)/.test(url))return '';
+ const dest=new URL(url,'https://hongyul67-cpu.github.io');
+ if(['bp-slide','bp-sheet','module-stage'].some(p=>dest.searchParams.has(p)))dest.searchParams.set('lesson-tab','1');
+ return `<a class="chip" href="${esc(dest.href)}" target="_blank" rel="noopener noreferrer">${esc(name)} ↗</a>`
+};
 const petArt=(i=0,stage=1,cls='')=>`<i aria-hidden="true" class="sPet phase${stage} ${cls}" style="background-position:${i%4*100/3}% ${Math.floor(i/4)*50}%"></i>`;
 const studyTable=pairs=>pairs.map(([a,b])=>`<div class="fact"><strong>${esc(a)}</strong><span>${esc(b)}</span></div>`).join('');
 const areaStyle=['#74f5d0','#ffcf67','#b7afff','#77d6ff','#ffacaa','#aff08b'];
