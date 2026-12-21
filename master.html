@@ -579,11 +579,11 @@
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="../links/subject-games.js?v=1221p1"></script>
 <script src="teach/courses.js?v=1218b"></script>
-<script src="teach/materials.js?v=1221p1"></script>
+<script src="teach/materials.js?v=1221p2"></script>
 <script src="teach/share.js?v=1218c"></script>
 <script src="game-art.js?v=1221p1"></script>
-<script src="game-shelf.js?v=1221g"></script>
-<script src="arcade/hub.js?v=4"></script>
+<script src="game-shelf.js?v=1221h"></script>
+<script src="arcade/hub.js?v=5"></script>
 <script src="desk.js?v=1"></script>
 <script type="text/plain" id="hubsrc">
 const GH_USER = "hongyul67-cpu";
@@ -1103,7 +1103,7 @@ const games=missionDefs.filter(([repo])=>gameSources.has(repo)).map(([repo,band,
   return {repo,band,name,activity,aliases,href:url.href};
 });
 const gamesTab=document.querySelector('.paths [data-path="games"]');
-byId('gameCount').textContent=courses.reduce((n,c)=>n+c.games.length,0)+games.length;
+byId('gameCount').textContent=(window.TeacherSubjects||[]).reduce((n,g)=>n+g.courses.length,0)+'과목';
 let resetGameShelf;
 function showGames(){
  const showing=pathMode==='games';
@@ -2012,6 +2012,6 @@ function smFill(){
   }).catch(function(){ sb.classList.add("off"); });
 }
 </script>
-<script defer src="/links-master/teach/trail/connect.js?v=1221g"></script>
+<script defer src="/links-master/teach/trail/connect.js?v=1221h"></script>
 </body>
 </html>

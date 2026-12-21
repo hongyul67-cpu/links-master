@@ -2,6 +2,10 @@
 // 기존 수업도구의 bank.enc를 그 자리에서 읽는다. 비밀번호와 원문은 저장소, 진도, 과제에 넣지 않는다.
 const courseVaults={
  'career-ncs':['ncs-practice','NCS 교재 실전','ncs'],
+ '3d-printing':['3dprinter-master','3D프린터 기출','round','exams.enc','past.html'],
+ 'fluid-power':['pneumatic-master','공유압 기출','round','past.enc','past.html'],
+ 'computer-skills-2':['comhwal2-cbt','컴활 2급 기출','com','past.enc'],
+ industry:['gongeop-ilban-master','공업 일반 직업탐구','suneung','bundle.enc'],
  electrical:['electrician-written-exam','전기기능사 기출','exams'],
  automation:['automation-equipment-exam','자동화설비 기출','exams'],
  'digital-logic':['digital-logic-master','디지털 논리회로','lessons'],
@@ -13,7 +17,7 @@ const courseVaults={
  'renewable-energy':['sinjaesaeng-master','신재생에너지','solar'],
  railway:['cheolgyoan-master','철도교통안전관리자','rail']
 };
-const vaultCourse=k=>({'cert-electric':'electrical','cert-auto':'automation','cert-semi':'semiconductor','cert-gas':'gas','cert-factory':'smart-factory','cert-renewable':'renewable-energy','cert-railway':'railway','cert-electronics':'electronics'})[k]||(examTracks[k]?.type==='ncs'?'career-ncs':k);
+const vaultCourse=k=>({'cert-printer':'3d-printing','cert-fluid':'fluid-power','cert-com2':'computer-skills-2','cert-electric':'electrical','cert-auto':'automation','cert-semi':'semiconductor','cert-gas':'gas','cert-factory':'smart-factory','cert-renewable':'renewable-energy','cert-railway':'railway','cert-electronics':'electronics'})[k]||(examTracks[k]?.type==='ncs'?'career-ncs':k);
 const vaultFor=k=>Object.hasOwn(courseVaults,vaultCourse(k))?courseVaults[vaultCourse(k)]:null;
 const schoolDate=()=>new Intl.DateTimeFormat('sv-SE',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'Asia/Seoul'}).format(new Date());
 function checkBookDate(info,ncs,now=schoolDate()){
@@ -39,28 +43,49 @@ async function readSchoolBook(m,pass,ncs){
  const raw=b64(m.data);
  const buf=await web.decrypt({name:'AES-GCM',iv:m.iv?b64(m.iv):raw.slice(0,12)},ck,m.iv?raw:raw.slice(12));
  const body=m.gz===false||m.gz===0||ncs&&!m.gz?dec.decode(buf):await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
- return {body,exp:info.exp||'',nbf:info.nbf||''}
+ return {body,ck,exp:info.exp||'',nbf:info.nbf||''}
 }
 function courseText(t){
  return String(t??'').replace(/<sup>(.*?)<\/sup>/gi,'^($1)').replace(/<sub>(.*?)<\/sub>/gi,'_($1)').replace(/<br\s*\/?>/gi,'\n').replace(/<\/?(?:b|span|p|div|em|u|strong|sup|sub|small|i|mark|li|ol|ul)\b[^>]*>/gi,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/&nbsp;/g,' ').trim()
 }
 function adaptSchoolRows(kind,bank,area){
  const out=[],seen=new Set();
- function add(q,choices,answer,ex,source){
-  if(!q||q.img||q.fig||q.pic||q.image||q.qImg||q.choicesImg||q.multi||!q.q||!Number.isInteger(answer)||!Array.isArray(choices)||choices.length<3||choices.length>5||!choices[answer])return;
+ function add(q,choices,answer,ex,source,figures=[]){
+  if(!q||(q.img||q.fig||q.setfig)&&!figures.length||q.pic||q.image||q.qImg||q.choicesImg||q.multi||!q.q||!Number.isInteger(answer)||!Array.isArray(choices)||choices.length<3||choices.length>5||!choices[answer])return;
   if(choices.some(c=>typeof c!=='string'||!courseText(c))||new Set(choices.map(courseText)).size!==choices.length)return;
-  if(/<img|<svg|<canvas|<table|다음 그림|그림과 같|그림에서|다음 도면/i.test([q.q,q.cond,...choices].join(' ')))return;
+  if(figures.some(f=>typeof f!=='string'||!/^[-_a-zA-Z0-9가-힣. ()]+\.(?:png|jpe?g|webp)$/i.test(f)))return;
+  const content=[q.q,q.cond,...choices].join(' ');
+  if(/<img|<svg|<canvas|<table/i.test(content)||!figures.length&&/다음 그림|그림과 같|그림에서|다음 도면/.test(content))return;
   const table=q.table&&Array.isArray(q.table.head)&&Array.isArray(q.table.rows)&&q.table.rows.every(Array.isArray)?q.table:null;
   if(q.table&&!table)return;
   const data={prompt:courseText(q.q),choices:choices.map(courseText),answer,ex:courseText(ex)||'정답과 선택한 근거를 비교해 보세요.',cond:courseText(q.cond||''),table,fixed:true,source:courseText(source||'')};
-  const id=JSON.stringify([data.prompt,data.cond,data.table,[...data.choices].sort()]);
+  if(figures.length)data.figures=figures;
+  const id=JSON.stringify([data.prompt,data.cond,data.table,figures,[...data.choices].sort()]);
   if(!seen.has(id)){seen.add(id);out.push(data)}
  }
  if(kind==='ncs'){
   const node=bank[area];if(!node)return [];
   for(const g of [...Object.values(node.games||{}),node.cbt])for(const lv of ['hard','basic'])for(const q of g?.[lv]||[])add(q,q.opts,q.answer,q.why,q.src||g.name);
  }else if(kind==='exams'){
-  for(const ex of bank.exams||[])for(const q of ex.questions||[])add(q,q.choices,q.answer-1,q.explain,ex.title)
+  for(const ex of bank.exams||[])for(const q of ex.questions||[]){
+   const name=typeof q.img==='string'?q.img.replace(/[\\/]/g,'__'):'';
+   add(q,q.choices,q.answer-1,q.explain,ex.title,name?[name]:[])
+  }
+ }else if(kind==='round'){
+  for(const ex of bank.exams||[])for(const q of ex.questions||[]){
+   if(q.tbl&&(!Array.isArray(q.tbl)||!q.tbl.every(Array.isArray)))continue;
+   const table=q.tbl?.length?{head:q.tbl[0],rows:q.tbl.slice(1)}:null;
+   add({...q,table,cond:q.box},q.c,q.a-1,q.e,ex.title,q.img?[q.img]:[])
+  }
+ }else if(kind==='com'){
+  for(const ex of bank.rounds||[])for(const q of ex.qs||[])add(q,q.o,q.a,q.ex,ex.name)
+ }else if(kind==='semiexam'){
+  for(const ex of bank)for(const q of ex.q||[])add(q,q.o,q.a,q.e,ex.title,q.img?[q.img]:[])
+ }else if(kind==='suneung'){
+  for(const ex of bank.SUNEUNG||[])for(const q of ex.items||[]){
+   const cond=[q.set,...(Array.isArray(q.box)?q.box:[q.box])].filter(Boolean).join('\n');
+   add({...q,cond},q.o,q.a,q.e,(ex.title||'직업탐구')+(q.no?' · '+q.no+'번':''),[q.setfig,q.fig].filter(Boolean))
+  }
  }else if(kind==='solar'){
   for(const ex of [...(bank.exam||[]),...(Array.isArray(bank)?bank:bank.bank||[])])for(const q of ex.qs||[ex])add(q,q.ch,q.a-1,q.ex,ex.title)
  }else{
@@ -90,6 +115,7 @@ function registerNCS(body){
 }
 let unlockedSchool=null,bookTimer=0;
 function closeSchoolBook(){
+ if(unlockedSchool?.pictures)for(const url of unlockedSchool.pictures.values())URL.revokeObjectURL(url);
  unlockedSchool=null;if(bookTimer){clearInterval(bookTimer);bookTimer=0}
  if(typeof so!=='undefined'&&so?.pack?.tier==='book'){so.pack=null;so.arc=null;so.machine=null}
 }
@@ -106,7 +132,7 @@ function schoolGate(k){
  <p>학생은 주간 코드를 입력하세요. 선생님은 개인 기기에서 학기 코드 또는 교사 코드를 사용할 수 있어요.</p>
  <form id="schoolUnlock" autocomplete="off"><label>수업 코드<input type="password" id="bookPass" autocomplete="off" maxlength="180" required placeholder="이 기기에서만 확인"></label><button class="prime" type="submit">원문 열기</button></form>
  <p id="bookMessage" role="status">다른 문제은행으로 이동하거나 새로고침하면 다시 입력하세요. 게임이나 과제 주소에 코드를 넣지 마세요.</p>
- ${tag('코드 없이 고교 실전',k+'/field')}${outLink('기존 자료 전체','/'+v[0]+'/'+(v[2]==='rail'?'past.html':''))}</section>`
+ ${tag('코드 없이 실전 게임',k+'/field')}${outLink('기존 자료 전체','/'+v[0]+'/'+(v[4]||(v[2]==='rail'?'past.html':'')))}</section>`
 }
 async function unlockSchool(event){
  const form=event.target;
@@ -117,15 +143,22 @@ async function unlockSchool(event){
  if(!pass||!v||button.disabled)return;
  button.disabled=true;status.textContent='수업 코드와 사용 기간을 확인하고 있어요…';
  try{
-  const res=await fetch('/'+v[0]+'/bank.enc',{cache:'no-store',credentials:'omit',redirect:'error'});
+  const res=await fetch('/'+v[0]+'/'+(v[3]||'bank.enc'),{cache:'no-store',credentials:'omit',redirect:'error'});
   if(!res.ok)throw Error('LOAD');
-  const {body,exp,nbf}=await readSchoolBook(await res.json(),pass,v[2]==='ncs');
+  const {body,exp,nbf,ck}=await readSchoolBook(await res.json(),pass,v[2]==='ncs');
   const bank=v[2]==='ncs'?await registerNCS(body):JSON.parse(body),groups={};
   if(v[2]==='ncs')for(const key of Object.keys(schoolNCS))groups[key]=adaptSchoolRows('ncs',bank,key.slice(4));
   else groups.base=adaptSchoolRows(v[2],bank);
+  if(vaultCourse(k)==='semiconductor'){
+   try{
+    const z=await schoolPayload(v[0],'exams.enc',ck);
+    const txt=await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+    groups.base=groups.base.concat(adaptSchoolRows('semiexam',JSON.parse(txt)))
+   }catch{ /* 보조 회차 파일을 읽지 못해도 기존 단원 연습은 유지한다. */ }
+  }
   if((groups[k]||groups.base||[]).length<3)throw Error('EMPTY');
   if(!form.isConnected||so.k!==k||so.hash!==location.hash)return;
-  closeSchoolBook();unlockedSchool={key:vaultCourse(k),kind:v[2],groups,nbf,exp};
+  closeSchoolBook();unlockedSchool={key:vaultCourse(k),kind:v[2],groups,nbf,exp,ck,pictures:new Map()};
   if(exp)bookTimer=setInterval(()=>{if(!openBookRows(k))route()},15000);
   paintSolo()
  }catch(err){
@@ -134,4 +167,56 @@ async function unlockSchool(event){
  }
 }
 document.addEventListener('submit',unlockSchool);
+// Only a current, unlocked question may load an encrypted figure.
+async function schoolPayload(repo,file,ck){
+ const res=await fetch('/'+repo+'/'+file,{cache:'no-store',credentials:'omit',redirect:'error'});
+ if(!res.ok)throw Error('LOAD');
+ const raw=new Uint8Array(await res.arrayBuffer());
+ return crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12)},ck,raw.slice(12))
+}
+function schoolFigures(q){
+ if(!q.figures?.length)return '';
+ const index=unlockedSchool?.groups?.base?.findIndex(x=>x.figures===q.figures);
+ if(!(index>=0))return '';
+ return '<div class="schoolFigures" data-drawing="'+index+'" role="status">문제 그림 준비 중…</div>'
+}
+async function hydrateSchoolPictures(){
+ const book=unlockedSchool;
+ if(!book?.ck)return;
+ const repo=courseVaults[book.key][0];
+ for(const host of document.querySelectorAll('[data-drawing]')){
+  if(!host.isConnected||book!==unlockedSchool)return;
+  const row=book.groups.base[+host.dataset.drawing];
+  if(!row?.figures||host.dataset.busy)continue;
+  host.dataset.busy='1';
+  const buttons=host.closest('.rQuiz')?.querySelectorAll('.drillAnswers button')||[];
+  for(const b of buttons)b.disabled=true;
+  try{
+   const images=[];
+   for(const name of row.figures){
+    if(!book.pictures.has(name)){
+     const raw=new Uint8Array(await schoolPayload(repo,'enc/'+encodeURIComponent(name)+'.enc',book.ck));
+     if(book!==unlockedSchool||!host.isConnected)return;
+     checkBookDate(book,false);
+     const mime=raw[0]===137&&raw[1]===80&&raw[2]===78&&raw[3]===71?'image/png':
+      raw[0]===255&&raw[1]===216?'image/jpeg':
+      String.fromCharCode(...raw.slice(0,4),...raw.slice(8,12))==='RIFFWEBP'?'image/webp':'';
+     if(!mime)throw Error('FORMAT');
+     book.pictures.set(name,URL.createObjectURL(new Blob([raw],{type:mime})))
+    }
+    const img=new Image();img.alt='문제 자료 '+(images.length+1);img.src=book.pictures.get(name);
+    await img.decode();images.push(img)
+   }
+   if(book!==unlockedSchool||!host.isConnected)return;
+   checkBookDate(book,false);host.replaceChildren(...images);
+   for(const b of buttons)b.disabled=false
+  }catch{
+   if(!host.isConnected||book!==unlockedSchool)return;
+   for(const name of row.figures)if(book.pictures.has(name)){URL.revokeObjectURL(book.pictures.get(name));book.pictures.delete(name)}
+   const retry=document.createElement('button');retry.type='button';retry.textContent='그림 다시 열기';
+   host.replaceChildren('그림을 읽지 못해 답안 선택을 잠시 멈췄어요. ',retry);
+   retry.onclick=()=>{delete host.dataset.busy;host.textContent='문제 그림 준비 중…';hydrateSchoolPictures()}
+  }
+ }
+}
 document.addEventListener('click',event=>{if(event.target.closest('[data-book-close]')){closeSchoolBook();route()}});

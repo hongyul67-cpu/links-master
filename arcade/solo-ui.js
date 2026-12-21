@@ -88,7 +88,7 @@ function soloLobby(k,mode){
   <div class="row">${partnerArt(p)}<b>도감 ${friendCount(p)}/12</b><small>${landmarks[voyageOf(p).stage]}</small> <b>›</b></div></a>${gamePill(id,null,vaultFor(id)?'실전 게임 · 🔒 원문':t?'게임 연습':'소단원 게임')}</article>`
  };
  const started=[...team,...Object.keys(examTracks),'solo'].filter(id=>profiles[id].last);
- let out=`<div class="sHero vista">${roomScene(current?k==='exams'?0:k==='basic'?4:5:group?Object.keys(soloGroups).indexOf(group):1)}<div><p class="eyebrow">공장섬　 /　 혼자 도전</p><h1>${current?current[2]:group?soloGroups[group]:'내 과목에서 키우는 동료'}</h1><p>${k==='ncs'?'영역별 고교 실전과 원문 게임을 고르세요. 수업 코드는 원문을 열 때만 필요해요.':current?'과목마다 시험과 오답, 동료 도감이 따로 저장돼요.':'지도에서 과목을 고르세요. 한 과목만으로도 동료 12종을 모아 진화·합성할 수 있어요.'}</p></div>${petArt(current?6:11,3,'float')}</div>`;
+ let out=`<div class="sHero vista">${roomScene(current?k==='exams'?0:k==='basic'?4:5:group?Object.keys(soloGroups).indexOf(group):1)}<div><p class="eyebrow">공장섬　 /　 혼자 도전</p><h1>${current?current[2]:group?soloGroups[group]:'내 과목에서 키우는 동료'}</h1><p>${k==='ncs'?'영역별 실전과 원문 게임을 고르세요. 수업 코드는 원문을 열 때만 필요해요.':current?'과목마다 시험과 오답, 동료 도감이 따로 저장돼요.':'지도에서 과목을 고르세요. 한 과목만으로도 동료 12종을 모아 진화·합성할 수 있어요.'}</p></div>${petArt(current?6:11,3,'float')}</div>`;
  if(current)return top+out+`<section class="sGrid">${Object.keys(examTracks).filter(id=>examTracks[id].type===current[1]).map(card).join('')}</section>`;
  if(started.length&&!group)out+=`<div class="sNav"><b>이어서 하기</b>${started.map(id=>`<a class="chip" href="${esc(profiles[id].last)}">${saveTitle(id)} ›</a>`).join('')}</div>`;
  out+=regionMenu(group);
@@ -125,7 +125,7 @@ function catalogue(){
  ${t?tag('연결 과목 · '+saveTitle(id),id):related.map(x=>tag(saveTitle(x)+' 연습',x)).join('')}</div>`+
  (t?examControls(k,p):sideQuestLink(id,p))+
  (lessonList?`<div class="sectionTitle"><h2>수업 단원 선택</h2><input aria-label="단원 또는 장 검색" id="soloFilter" type="search" placeholder="단원 또는 장 검색"></div><section class="sGrid">${lessonList}</section><p hidden id="noSolo">일치하는 단원이 없습니다.</p>`:'')+
- (!t&&data.games?.length?`<details class="sCard"><summary>과목별 기존 실습 게임 ${data.games.length}개</summary><div class="sNav">${data.games.map(([name,url,hint])=>outLink(name+(hint?' · '+hint:''),url)).join('')}</div></details>`:'')
+ activityStrip(null)
 }
 function unitMenu(){
  const {data,entries,mode,k}=so,u=Number(mode.slice(1))-1,rows=entries.filter(x=>x.u===u);
@@ -237,8 +237,8 @@ function playRoom(){
 function paintSolo(){
  const {p,k,hash,mode,run,t,data,lesson}=so;
  if(!p||p!==profiles[k]||hash!==location.hash)return;
- $main.innerHTML=soloNav()+((mode==='retro'&&data)?retroPage():(mode==='field'&&data)?fieldPage():run?playRoom():k!=='solo'&&mode==='map'?voyagePage():k!=='solo'&&mode==='drill'?drillPage():mode==='growth'?growthPage():mode==='fusion'?fusionPage():mode==='room'?atelier():mode==='crew'?crewRoom()+(k==='solo'||k==='career-ncs'?'':retroGallery(k,p,true))+treasureShelf()+rivalGuide(k,p)+collectedLessons():mode==='games'?gameMenu():t&&mode==='cbt'?testPage(k,p):t&&mode==='learn'?learnExam(k,p):lesson?lessonRoom():data&&/^u\d+$/.test(mode)?unitMenu():catalogue())
- soloTask();if(mode==='retro')retroMount()
+ $main.innerHTML=soloNav()+(mode==='workshop'&&data?activityRoom():(mode==='retro'&&data)?retroPage():(mode==='field'&&data)?fieldPage():run?playRoom():k!=='solo'&&mode==='map'?voyagePage():k!=='solo'&&mode==='drill'?drillPage():mode==='growth'?growthPage():mode==='fusion'?fusionPage():mode==='room'?atelier():mode==='crew'?crewRoom()+(k==='solo'||k==='career-ncs'?'':retroGallery(k,p,true))+treasureShelf()+rivalGuide(k,p)+collectedLessons():mode==='games'?gameMenu():t&&mode==='cbt'?testPage(k,p):t&&mode==='learn'?learnExam(k,p):lesson?lessonRoom():data&&/^u\d+$/.test(mode)?unitMenu():catalogue())
+ soloTask();if(mode==='retro'){if(so.pack?.tier==='book')hydrateSchoolPictures();retroMount()}
 }
 async function animatePuzzle(run,model){
  const current=so,bot=run.kind==='robot',pause=ms=>new Promise(res=>setTimeout(res,ms)),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -288,12 +288,12 @@ document.addEventListener('click',async e=>{
  else if(cmd==='undo')r.log.pop();
  else if(cmd==='tile'||cmd==='launch'||cmd==='replay'){
   if(cmd==='tile'){
-   const msg=applyPlay(r,m,i);if(msg){toast(msg);ring(false)}
+   const msg=applyPlay(r,m,i);if(msg){toast(msg);answerFlash(false,'puzzle')}
   }else{
    if(!await animatePuzzle(r,m))return;
-   if(cmd==='launch'&&!gameState(r,m).won){r.errors++;toast(gameState(r,m).crash?'벽에 닿았어요. 경로를 고쳐 보세요.':'깃발까지 경로를 더 입력하세요.')}
+   if(cmd==='launch'&&!gameState(r,m).won){r.errors++;answerFlash(false,'puzzle');toast(gameState(r,m).crash?'벽에 닿았어요. 경로를 고쳐 보세요.':'깃발까지 경로를 더 입력하세요.')}
   }
-  if((r.kind!=='robot'||cmd==='launch')&&awardGame(p,r,m,lesson&&{...lesson,id})){ring(true);scrollTo(0,0)}
+  if((r.kind!=='robot'||cmd==='launch')&&awardGame(p,r,m,lesson&&{...lesson,id})){answerFlash(true,'puzzle');scrollTo(0,0)}
  }else return;
  save(k);paintSolo()
 })

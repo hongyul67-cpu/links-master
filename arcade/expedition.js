@@ -163,7 +163,7 @@ function fieldMenu(list){
  ${schoolEntry(k,list)}<div class="fIntro"><div>${fieldScene(a,0,f.selected,f.levels[f.selected])}</div><div><p class="eyebrow">${esc(incident(k)[0])}</p>
  <h2>어느 단원부터든 완주할 수 있어요</h2><p>단원을 열어 직접 조작하는 게임 6종이나 복습 게임 2종을 고르세요. 한 판을 끝내면 보상과 제출 버튼이 열려요.</p>
  ${r?`<a class="chip" href="${fieldPath(k,r.sid)}">${r.prize?'최근 결과 · 과제 제출':'진행 중인 게임으로'} ›</a>`:''}</div></div>
- ${retroGallery(k,p)}${retroResume(p,k)}${retroHistory(k,p,list)}${historyLinks(f,list,k)}
+ ${activityStrip(null)}${retroGallery(k,p)}${retroResume(p,k)}${retroHistory(k,p,list)}${historyLinks(f,list,k)}
  ${scoutRoster(f,p)}<div class="sectionTitle"><h2>단원 ${groups.size}개</h2><input id="soloFilter" aria-label="단원 또는 장 검색" type="search" placeholder="단원 또는 장 검색"></div>
  <section class="sGrid">${cards}</section><p hidden id="noSolo">일치하는 단원이 없습니다.</p>`
 }
@@ -186,7 +186,7 @@ function fieldPage(){
   ${so.lev==='select'&&r?tag('진행 중인 복습 게임으로 돌아가기',k+'/field/'+e.sid):''}
   <section class="sCard"><div class="row"><b>먼저 배우기 · ${esc(pack.name)}</b>${e.pack?'':outLink('설명 보기',e.row[1])}</div><div>${studyTable(pack.pairs)}</div>
   <small>한 게임만 마치면 이 장을 완주합니다. 과제는 첫 답을 채점해요.</small></section>
-  ${assigned?'<b class="sGold">선생님이 지정한 복습 게임 중 하나를 선택하세요.</b>':retroPicker(pack)+'<h2>복습 게임</h2>'}<div class="fPaths">${fieldTitle.map((title,i)=>{
+  ${assigned?'<b class="sGold">선생님이 지정한 복습 게임 중 하나를 선택하세요.</b>':retroPicker(pack)+activityStrip(e)+'<h2>복습 게임</h2>'}<div class="fPaths">${fieldTitle.map((title,i)=>{
    const world=landscapes[2*a+i],won=f.medals[e.sid]&1<<i;
    return `<article>${fieldScene(a,i,n,x)}<div><small>${world[0]} · ${i?'체력 4칸':'횟수 제한 없음'} · ${pack.pairs.length+i*2}문제</small><h3>${won?'★ ':''}${title}</h3><p>${world[6]}</p>${soloButton('f-begin',i,(i?'☾ 대결':'☀ 복구')+' 시작',i?'':'prime')}</div></article>`
   }).join('')}</div>${scoutRoster(f,p)}${fieldLinks(pack)}`
@@ -207,7 +207,7 @@ function fieldPage(){
  <div class="row"><b>${landscapes[r.scout][1]}　${r.map?'기력 '+'◆'.repeat(r.power)+'◇'.repeat(3-r.power):r.combo+'연속 정답'}</b><small>${r.map?'기력 2로 체력 1 회복':'신호 세 곳을 밝히세요'}</small></div>
  <section class="sCard"><p class="eyebrow">${picked?'결과 확인':redo?'오답 재도전':'문제 '+(r.queue[0]+1)+' / '+r.count}</p>
  <h2>${esc(q.prompt)}</h2>${caseView(q)}${drillButtons(q,q.order,r.pick,'f-pick')}
- ${picked?`<div role="status" class="sReview"><b>${ok?r.map?'명중!':'신호 연결!':'다시 확인해요'}</b>　${esc(q.ex)}</div><div class="row">
+ ${picked?`${answerRecord(q,r.pick)}<div role="status" class="sReview"><b>${ok?r.map?'명중!':'신호 연결!':'다시 확인해요'}</b>　${esc(q.ex)}</div><div class="row">
  ${r.map&&r.power>=2&&r.hp<4?soloButton('f-heal',0,'체력 회복 후 진행'):''}${soloButton('f-next',0,redo?'오답 다시 풀기':'다음 문제 ›','prime')}</div>`:''}</section></section>`
 }
 function fieldAction(cmd,i){
@@ -223,7 +223,7 @@ function fieldAction(cmd,i){
  }else if(cmd==='f-prepare'&&so.fieldResult&&(!so.fieldResult.hp||so.fieldResult.prize)){so.prep=true;scrollTo(0,0);paintSolo();return}
  else if(!r||r.sid!==pack.e.sid||r.ver!==pack.ver)return;
 
- else if(cmd==='f-pick'&&fieldMark(p,pack,r,i)){ring(!!r.combo);if(r.prize||!r.hp)scrollTo(0,0)}
+ else if(cmd==='f-pick'&&fieldMark(p,pack,r,i)){answerFlash(!!r.combo);if(r.prize||!r.hp)scrollTo(0,0)}
  else if(!['f-next','f-heal'].includes(cmd)||!fieldNext(r,cmd==='f-heal'))return;
  p.last=so.hash;save(k);paintSolo()
 }

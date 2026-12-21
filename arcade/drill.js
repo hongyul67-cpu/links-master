@@ -24,12 +24,12 @@ function practiceList(k){
 }
 const drillKey=(k,n)=>'#solo/'+k+'/drill/'+n;
 const drillRank=d=>d?.rank.reduce((a,b)=>a+b,0)||0;
-const newDrill=()=>({rank:[0,0,0,0],wait:[0,0,0,0],errors:[0,0,0,0],cursor:Math.floor(Math.random()*4),turn:0,pick:-1,rounds:0,tests:0,step:0,testsThis:0,redo:0,exam:-1,seed:Math.floor(Math.random()*4294967296)});
+const newDrill=()=>({work:true,rank:[0,0,0,0],wait:[0,0,0,0],errors:[0,0,0,0],cursor:Math.floor(Math.random()*4),turn:0,pick:-1,rounds:0,tests:0,step:0,testsThis:0,redo:0,exam:-1,seed:Math.floor(Math.random()*4294967296)});
 function validStudy(p){
  if(p.studyFocus!=null&&!natural(p.studyFocus,31))return false;
  if(p.study==null)return true;
  const vector=(a,max)=>Array.isArray(a)&&a.length===4&&a.every(x=>natural(x,max));
- return typeof p.study==='object'&&Object.keys(p.study).length<=32&&Object.entries(p.study).every(([key,d])=>/^[a-z0-9-]{1,28}$/.test(key)&&d&&vector(d.rank,3)&&vector(d.wait)&&vector(d.errors)&&natural(d.cursor,3)&&natural(d.turn)&&natural(d.rounds)&&natural(d.tests)&&natural(d.testsThis)&&natural(d.step,2)&&natural(d.redo,7)&&natural(d.seed,0xffffffff)&&(d.pick===-1||natural(d.pick,3))&&(d.exam===-1||natural(d.exam,3)))
+ return typeof p.study==='object'&&Object.keys(p.study).length<=32&&Object.entries(p.study).every(([key,d])=>/^[a-z0-9-]{1,28}$/.test(key)&&d&&(d.work==null||typeof d.work==='boolean')&&vector(d.rank,3)&&vector(d.wait)&&vector(d.errors)&&natural(d.cursor,3)&&natural(d.turn)&&natural(d.rounds)&&natural(d.tests)&&natural(d.testsThis)&&natural(d.step,2)&&natural(d.redo,7)&&natural(d.seed,0xffffffff)&&(d.pick===-1||natural(d.pick,3))&&(d.exam===-1||natural(d.exam,3)))
 }
 function practiceQuestion(pack,i,stage,reverse=false){
  const {pairs,u,key}=pack,[name,def]=pairs[i];
@@ -45,6 +45,7 @@ function practiceQuestion(pack,i,stage,reverse=false){
  return {prompt:'‘'+name+'’에 알맞은 설명은?',choices:pairs.map(a=>a[1]),answer:i,ex:name+' · '+def}
 }
 function trialSet(pack,k,d){
+
  if(schoolNCS[k])return ncsFour(k,d.seed+d.rounds).slice(0,3);
  const track=pack.track,cases=[],include=q=>{if(q&&!cases.some(t=>t[0]===q[0]))cases.push(q)};
  include(fieldCases[pack.key]);
@@ -67,7 +68,12 @@ function trialSet(pack,k,d){
    include([q.prompt,q.choices[q.answer],...q.choices.filter((_,i)=>i!==q.answer),q.ex])
   }
  }
- return cases.slice(0,3).map(q=>({prompt:q[0],choices:q.slice(1,-1),answer:0,ex:q.at(-1)}))
+ const drills=cases.slice(0,3).map(q=>({prompt:q[0],choices:q.slice(1,-1),answer:0,ex:q.at(-1)}))
+ if(d.work&&hasMachine(k)){
+  const practice=toss(machinePapers(k),rnd(intSeed([k,pack.key,d.seed,d.rounds].join('/'))));
+  return [drills[0],...practice.slice(0,2)]
+ }
+ return drills
 }
 const examTrial=(pack,k,d)=>trialSet(pack,k,d)[d.step];
 function nextTrial(d,len){
@@ -155,7 +161,7 @@ function drillPage(){
  <div class="drillRanks">${d.rank.map((r,j)=>`<div><small>개념 ${j+1}</small><b>${'●'.repeat(r)}${'○'.repeat(3-r)}</b></div>`).join('')}</div>
  ${final?'<small>자체 제작한 연습 문제입니다. 실제 시험의 출제 범위와 다를 수 있어요.</small>':''}
  <h2>${esc(q.prompt)}</h2>${caseView(q)}${q.art||''}${drillButtons(q,order,pick,final?'d-test':'d-pick')}
- ${pick>=0?`<div class="sReview"><b>${pick===q.answer?'정답 · ◆ +'+(final?6:1):'다시 확인　'+esc(q.choices[q.answer])}</b><p>${esc(q.ex)}</p></div>
+ ${pick>=0?`${answerRecord(q,pick)}<div class="sReview"><b>${pick===q.answer?'정답 · ◆ +'+(final?6:1):'풀이 확인'}</b><p>${esc(q.ex)}</p></div>
  ${final?next!==-1?soloButton('d-more',next,d.testsThis>=set.length?'틀린 문제 다시 풀기':'다음 실전 문제 ›','prime'):`<div class="row"><b class="sGold">★ 실전 통과</b>${key?`<a class="prime" href="#solo/${key}">${title} 연습실 ›</a>${outLink('기존 학습 자료','/'+track.url)}`:''}${tag('탐험 지도',k+'/map')}${soloButton('d-reset',0,'한 바퀴 더')}</div>${taskSlot()}`:soloButton('d-next',0,drillRank(d)===12?'실전 문제 열기 ›':'다음 문제 ›','prime')}`:''}
  </div>`
 }
@@ -164,10 +170,10 @@ function drillAction(cmd,i){
  const records=p.study??={},d=records[pack.key];
  if(cmd==='d-start'&&!d)records[pack.key]=newDrill();
  else if(!d)return;
- else if(cmd==='d-pick'&&drillMark(p,d,i))ring(d.cursor===i);
+ else if(cmd==='d-pick'&&drillMark(p,d,i))answerFlash(d.cursor===i);
  else if(cmd==='d-next'&&d.pick>=0){d.pick=-1;requeue(d)}
  else if(cmd==='d-test'){
-  const q=examTrial(pack,k,d);if(!markTrial(p,d,i,q))return;ring(i===q.answer)
+  const q=examTrial(pack,k,d);if(!markTrial(p,d,i,q))return;answerFlash(i===q.answer)
  }else if(cmd==='d-more'&&d.exam>=0&&i>=0&&i===nextTrial(d,trialSet(pack,k,d).length)){d.step=i;d.exam=-1}
  else if(cmd==='d-reset'&&d.exam>=0&&nextTrial(d,trialSet(pack,k,d).length)===-1)records[pack.key]={...newDrill(),rounds:d.rounds,tests:d.tests};
  else return;

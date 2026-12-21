@@ -19,7 +19,7 @@ function retroGallery(k,p,expanded=false){
  if(!earned&&!expanded)return '';
  const chapter=activeChapter(k,examTracks[k]?.parent||k);
  return `<details class="sCard rCollection" ${expanded?'open':''}><summary>게임 전리품　${earned}/6 · ${esc(saveTitle(k))}</summary>
- <p>${esc(chapter[0])} · 어느 단원에서든 한 번 완주하면 그 게임의 장비를 얻어요. 서로 다른 단계 3개와 5개를 깨면 장비가 진화해요.</p>
+ ${machineAward(k,p)}<p>${esc(chapter[0])} · 어느 단원에서든 한 번 완주하면 그 게임의 장비를 얻어요. 서로 다른 단계 3개와 5개를 깨면 장비가 진화해요.</p>
  <div class="rGrid">${cabinets.map(([name,,,,icon,col],g)=>{
   const v=p.retro?.[g],r=v?.run,bits=retroStars(v),count=bits.reduce((a,b)=>a+b,0),stage=count===5?3:count>=3?2:count?1:0;
   const a=areaNumber(examTracks[k]?.parent||k),n=(a*2+g)%12;

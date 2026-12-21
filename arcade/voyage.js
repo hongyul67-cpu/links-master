@@ -192,9 +192,9 @@ function voyageAction(cmd,i){
   toast(lootName(a,+param-1,k)+' 발견!　◆ +4');ring(true);p.last=root+'/map';save(k);location.hash=p.last;return
  }
  if(cmd==='v-begin'){if(!beginGuard(p,k,so.areaTopic??(practiceList(k)[p.studyFocus]?p.studyFocus:0),i))return}
- else if(cmd==='v-clue'&&v.stage===1&&v.wrong<0)ring(!i);
+ else if(cmd==='v-clue'&&v.stage===1&&v.wrong<0)answerFlash(!i);
  if(cmd!=='v-begin'&&!guardStep(p,k,a,cmd,i)&&!mapProgress(p,cmd,i))return;
- if(cmd==='v-answer')ring(i===guardQuestion(k,v.battle).answer);
+ if(cmd==='v-answer')answerFlash(i===guardQuestion(k,v.battle).answer);
  if(cmd==='v-move'&&v.stage===4)ring(true);
  delete so.pinText;p.last=root+'/map';save(k);paintSolo();
  if(['v-begin','v-move','v-next'].includes(cmd))scrollTo(0,0)

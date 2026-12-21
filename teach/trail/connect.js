@@ -50,19 +50,9 @@
     for(const c of path)n=(Math.imul(n,31)+c.charCodeAt(0))>>>0;
     return '/links-master/arcade/#solo/'+id+'/s'+n.toString(36);
   }
-  function gamesForSlide(id,title,unit,path,links){
-    const target=challengePath(id,path);
-    links.append(anchor('🎮 이 장 게임 · 과제',target.replace('/'+id+'/s','/'+id+'/field/s'),'match'),anchor('장별 미니게임',target,'match'));
-    gameUnits().then(map=>{
-      const list=map[id];
-      if(!links.isConnected||!Array.isArray(list))return;
-      const byPath=list.filter(item=>lessonPage(item[2])===lessonPage(path));
-      const byName=list.filter(item=>norm(title+' '+unit).includes(norm(item[0])));
-      const lines=id==='drafting'&&/선의 종류|선 읽기|선 판독|겹친 선|외형선|숨은선|중심선/.test(unit+' '+title);
-      const matches=lines?list.slice(0,1):byName.length?byName:byPath;
-      if(matches.length)for(const [name,url] of matches)links.append(anchor('공장섬 · '+name,url,'match'));
-      else links.append(anchor('공장섬 · 단원 선택',list[0][1].split('/').slice(0,-1).join('/'),'match'));
-    });
+  function gamesForSlide(id,path,links){
+    const target=challengePath(id,path).replace('/'+id+'/s','/'+id+'/field/s');
+    links.append(anchor('🎮 이 장 게임 · 과제',target,'match'));
   }
   if(!here.startsWith('/links-master/')&&!loc.searchParams.has('paper')&&!loc.searchParams.has('hubPlay')){
     gameUnits().then(map=>{
@@ -72,7 +62,10 @@
         const nav=document.querySelector('.lnav-unit');
         if(!nav||nav.parentElement.querySelector('[data-arcade]'))return;
         const group=el('span','','lnav-unit');group.dataset.arcade='1';
-        for(const [name,url] of matches)group.append(anchor('🎮 '+name,url,'lnav-game'));
+        for(const k of Object.keys(map).filter(k=>map[k].some(x=>matches.includes(x)))){
+          const path='/links-master/arcade/#solo/'+k+'/field';
+          if(!nav.parentElement.querySelector('a[href*="#solo/'+k+'/field"]'))group.append(anchor('🎮 단원 게임',path,'lnav-game'))
+        }
         nav.after(group);
       }
       attach();
@@ -118,7 +111,7 @@
     return pick;
   }
   function render(course,ui,si){
-    const {units,games,extra}=course;
+    const {units,extra}=course;
     const [deck,unit,slides]=units[ui],row=slides[si];
     const field=el('div','','selectors');
     const group=el('select');group.id='trail-unit';group.setAttribute('aria-label','단원 또는 실습 고르기');
@@ -140,7 +133,7 @@
     links.append(anchor('설명·복습',row[1],'explain'));
     links.append(anchor(row[3]?'PC 활동지':'PC·A4 활동지',row[2],'sheet'));
     if(row[3])links.append(anchor('A4 인쇄',row[3],'sheet print'));
-    gamesForSlide(course.id,row[0],unit,row[1],links);
+    gamesForSlide(course.id,row[1],links);
     now.append(links);main.append(now);
     const moves=el('div','','nav');
     for (const step of [-1,1]){
@@ -156,11 +149,11 @@
     main.append(moves);
     const lab=units.filter(([book,name])=>book==='실습 모듈'&&name!==unit).map(([,name,list])=>[name,list[0][1]]);
     const title=row[0]+' '+unit;
-    const related=best(title,lab), game=best(title,games);
-    if(related||game){
+    const related=best(title,lab);
+    if(related){
       const block=el('section');block.append(el('h3','같은 개념으로 응용하기'));
       if (related)block.append(anchor('실습 · '+related[0],related[1],'lab'));
-      if (game)block.append(anchor('게임 · '+game[0],game[1],'match'));
+
       main.append(block);
     }
     function fold(name,items,cls){
@@ -173,7 +166,7 @@
       }
       det.append(box);main.append(det);
     }
-    fold('응용 실습',lab,'labs');fold('과목 게임',games,'play');
+    fold('응용 실습',lab,'labs');
     const tools=el('div','','tools');
     for(const [n,u]of extra)tools.append(anchor(n,u));
     main.append(tools,el('small','자료는 새 탭에서 열립니다. 이 창을 닫으면 보던 화면으로 돌아갑니다.','note'));

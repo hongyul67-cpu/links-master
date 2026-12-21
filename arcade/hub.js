@@ -11,6 +11,16 @@ window.subjectArcade=(()=>{
  const tidy=s=>s.replace(/[^가-힣a-z0-9]/gi,'').toLowerCase();
  return {
   groups,
+  activity(url,course){
+   const u=new URL(url,location.origin);
+   if(u.origin!==location.origin)return url;
+   if(u.pathname.endsWith('/line-mission.html'))u.searchParams.delete('v');
+   const s=u.pathname+u.search+u.hash;
+   const key=course||(s.includes('/cheolgyoan-master/timetable.html')?'railway-transfer':groups({url:s})[0]);
+   if(!allowed.has(key))return url;
+   let n=17;for(const c of s)n=(Math.imul(n,31)+c.charCodeAt(0))>>>0;
+   return '/links-master/arcade/#solo/'+key+'/workshop/all/g'+n.toString(36)
+  },
   badge(t){
    const keys=groups(t);if(!keys.length||t.type==='게임')return '';
    const practice=/cbt|exam|필기시험|모의시험|기출/i.test([t.name,t.repo,t.url].join(' '));

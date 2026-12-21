@@ -39,7 +39,7 @@
         }
       }
       unit=deck=parent=undefined;
-      for (const [title,link,hint] of games) add(3,title,hint,[link]);
+      for (const [title,link,hint] of games) add(3,title,hint,[window.subjectArcade?.activity?.(link,id)||link]);
     }
     return all=rows;
   }

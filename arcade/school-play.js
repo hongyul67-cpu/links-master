@@ -1,25 +1,25 @@
 'use strict';
-const levelsSchool={base:'개념 복습',h1:'고1 적용',h2:'고2 분석',h3:'고3 실전',book:'🔒 원문'};
+const levelsSchool={base:'개념 복습',h1:'기초',h2:'적용',h3:'심화',book:'🔒 원문'};
 const tierName=t=>levelsSchool[t||'base'];
 const schoolDefault=k=>schoolNCS[k]?'h3':'h2';
 function caseView(q){
  const table=q.table;
  const row=(r,tag)=>'<tr>'+r.map(x=>'<'+tag+'>'+esc(String(x))+'</'+tag+'>').join('')+'</tr>';
- return (q.cond?`<div class="schoolCond">${esc(q.cond)}</div>`:'')+(table?`<div class="schoolTable" tabindex="0"><table><thead>${row(table.head,'th')}</thead><tbody>${table.rows.map(x=>row(x,'td')).join('')}</tbody></table></div>`:'')
+ return (q.cond?`<div class="schoolCond">${esc(q.cond)}</div>`:'')+(table?`<div class="schoolTable" tabindex="0"><table><thead>${row(table.head,'th')}</thead><tbody>${table.rows.map(x=>row(x,'td')).join('')}</tbody></table></div>`:'')+schoolFigures(q)
 }
 function schoolNav(k,sid,tier,g,stage){
  const v=vaultFor(k);
  return `<section class="schoolNav"><b>학습 난이도</b><nav>${Object.entries(levelsSchool).filter(([key])=>key!=='book'||v).map(([key,title])=>{
   const hash=g==null?fieldPath(k,sid)+'/'+key:retroPath(k,sid,g,stage,key==='base'?'':key);
   return `<a href="${hash}" ${key===tier?'aria-current="page"':''}>${title}</a>`
- }).join('')}</nav><small>${tier==='book'?'원래 문제은행에서 게임에 맞는 단일정답 문항을 골라요.':tier==='base'?'이 장의 개념을 복습합니다.':'선택한 장에서 출발해 '+saveTitle(k)+' 전체의 현장 사례에 적용해요. 게임 단계와 따로 바꿀 수 있어요.'}</small></section>`
+ }).join('')}</nav><small>${tier==='book'?'원래 문제은행에서 게임에 맞는 단일정답 문항을 골라요.':tier==='base'?'이 장의 개념을 복습합니다.':'선택한 장에서 출발해 '+saveTitle(k)+' 전체의 현장 사례에 적용해요. '+({h1:'기초는 개념과 자료 읽기부터 시작해요.',h2:'적용은 두 가지 조건을 함께 봐요.',h3:'심화는 조건을 바꾸어 판단해요.'}[tier]||'')+''}</small></section>`
 }
 function schoolEntry(k,list){
  const e=list.find(x=>x.scope===k);
  if(!e&&k==='career-ncs')return `<section class="schoolEntry"><div><b>NCS · 10개 영역별 실전</b><small>각 영역에서 표와 지문을 읽고 업무 판단에 도전하세요. 원문은 수업 코드로 열어요.</small></div>${tag('영역 선택 · 🔒 원문','ncs')}</section>`;
  if(!e)return '';
  const v=vaultFor(k),n=schoolNCS[k],g=schoolGame(k);
- return `<div class="schoolEntry"><div><b>${n?'NCS 학년별 연습 · '+(n.length+3+newNCS(k).length)+'문항':'고교 실전 · '+cabinets[g][0]}</b><small>${n?'고3 실전은 표와 지문을 비교합니다. 계산·추론 문제를 가장 먼저 만납니다.':'현장 자료를 해석하고 계산과 조건 변경에 도전하세요.'}</small></div><div class="row">
+ return `<div class="schoolEntry"><div><b>${n?'NCS 단계별 연습 · '+(n.length+3+newNCS(k).length)+'문항':hasMachine(k)?esc(machineName(k))+' · 실전':'실전 게임 · '+cabinets[g][0]}</b><small>${n?'심화에서는 표와 지문을 비교합니다. 계산·추론 문제를 가장 먼저 만납니다.':'단원 문제와 두 가지 설정을 고르는 실습에 도전하세요.'}</small></div><div class="row">
  <a class="prime" href="${retroPath(k,e.sid,g,1,schoolDefault(k))}">실전 게임 시작</a>
  ${v?`<a class="chip" href="${retroPath(k,e.sid,g,1,'book')}">🔒 원문 문제 · 코드 입력</a>`:''}
  </div></div>`
@@ -58,6 +58,11 @@ function applySchoolPack(pack,k,tier){
 }
 const schoolCount=pack=>pack.tier==='book'?Math.min(pack.school.bank.length,pack.pairs.length):pack.pairs.length;
 function schoolProblem(pack,r,i){
+ if(r.lab&&hasMachine(pack.e.scope)&&pack.tier!=='book'){
+  const q=labSchedule(pack,r,i);
+  const order=q.fixed?ramp(q.choices.length):toss(ramp(q.choices.length),rnd(intSeed([r.seed,i,r.stage].join('/'))));
+  return {...q,order}
+ }
  const {tier,school:{data,bank}}=pack;
  const seed=r.seed,seq=toss(ramp(bank.length),rnd(seed)),len=r.count;
  let q;
@@ -79,7 +84,7 @@ function schoolGrade(pack,r){
  let correct=0;const fields=[],wrong=[];
  for(let i=0;i<r.count;i++){
   const q=retroQ(pack,r,i),pick=r.answers[i],ok=pick===q.answer;
-  const letter=n=>'①②③④⑤'[q.order.indexOf(n)]||'미응답';
+  const letter=n=>q.station?(q.choices[n]||'미응답'):'①②③④⑤'[q.order.indexOf(n)]||'미응답';
   const label=pack.tier==='book'?'원문 '+(i+1)+'번':(i+1)+'. '+q.prompt;
   const value=letter(pick)+(ok?' 정답':' → '+letter(q.answer));
   if(ok)correct++;else wrong.push((i+1)+'번 '+value);
@@ -110,5 +115,5 @@ function ncsFour(k,seed){
 }
 function skillCard(k){
  if(!schoolNCS[k])return '';
- return `<p class="sGold">단답형보다 조건 판단·계산을 우선 출제합니다. 고교 실전에서는 장비를 선택하고 보상도 얻을 수 있어요.</p>`
+ return `<p class="sGold">단답형보다 조건 판단·계산을 우선 출제합니다. 실전 게임에서는 장비를 선택하고 보상도 얻을 수 있어요.</p>`
 }

@@ -116,10 +116,10 @@ section{margin:17px 0 0}.sectionHead{margin-bottom:9px}.sectionHead h3{font-size
 <header><div class="frame">
 <div class="head"><div class="brand"><svg viewBox="0 0 28 24"><path d="M10 5h8c5 0 6 3 7 8l1 5c.6 4-3.3 5-6 1l-2-3h-8l-2 3c-2.7 4-6.6 3-6-1l1-5c1-5 2-8 7-8Zm4 0V2h3M7 11h5m-2.5-2.5v5M18 12h.4m2-3h.4"/></svg><h1>수업 게임</h1></div>
 <button class="original" id="leave">링크 허브 <svg viewBox="0 0 24 24"><path d="M5 19 18 6M7 6h11v11"/></svg></button></div>
-<a href="arcade/" target="_blank" rel="noopener" style="display:block;padding:11px 14px;border:1px solid #366578;border-radius:10px;color:#aaf4de;background:#15313f;font-weight:700;margin-bottom:12px">공장섬 · 단원별 성장 게임 4종 ↗　<small>분야와 단원 선택 · 로그인 없이도 가능</small></a>
-<div style="display:flex;gap:12px;flex-wrap:wrap;margin:12px 0 18px"><a href="arcade/#solo" style="padding:8px;color:#aaf4de;border:1px solid #366578;border-radius:8px" target="_blank" rel="noopener">🎮 과목별 게임 · 과제 ↗</a><a href="arcade/#solo/exams" style="padding:8px;color:#aaf4de;border:1px solid #366578;border-radius:8px" target="_blank" rel="noopener">자격증 CBT ↗</a><a href="arcade/#solo/ncs" style="padding:8px;color:#aaf4de;border:1px solid #366578;border-radius:8px" target="_blank" rel="noopener">NCS 10개 영역 ↗</a><a href="arcade/#solo/basic" style="padding:8px;color:#aaf4de;border:1px solid #366578;border-radius:8px" target="_blank" rel="noopener">기초 국영수 ↗</a></div>
+<style>.switch{display:flex;flex-wrap:wrap}.switch button{flex:auto;white-space:nowrap}.unit-link{display:flex;align-items:center;gap:13px;min-height:76px;border-radius:14px;background:#1b3046;border:1px solid #345376;padding:14px;color:#e7f6ff;text-decoration:none}.unit-link:hover{background:#204657;border-color:#7fe5d5}.unit-link span{font-size:12px;color:#95e2d9;font-weight:800}.unit-link b{font-size:16px;line-height:1.4;flex:1}.unit-link svg{width:20px;fill:none;stroke:#89e9da;stroke-width:2}</style>
+<div style="display:flex;gap:12px;flex-wrap:wrap;margin:12px 0 18px"><a href="arcade/#solo" style="padding:8px;color:#aaf4de;border:1px solid #366578;border-radius:8px" target="_blank" rel="noopener">동료 · 도감 ↗</a><a href="arcade/#solo/exams" style="padding:8px;color:#aaf4de;border:1px solid #366578;border-radius:8px" target="_blank" rel="noopener">자격증 CBT ↗</a><a href="arcade/#solo/ncs" style="padding:8px;color:#aaf4de;border:1px solid #366578;border-radius:8px" target="_blank" rel="noopener">NCS 10개 영역 ↗</a><a href="arcade/#solo/basic" style="padding:8px;color:#aaf4de;border:1px solid #366578;border-radius:8px" target="_blank" rel="noopener">기초 국영수 ↗</a></div>
 <div class="tools">
-<nav class="switch" aria-label="게임 분류" id="tabs"><button id="course">과목 게임 <span id="cn"></span></button><button id="mission">현장 미션 <span id="mn"></span></button></nav>
+<nav class="switch" aria-label="게임 분류" id="tabs"><button id="lessons">단원 게임 <span id="ln"></span></button><button id="course">개별 실습 <span id="cn"></span></button><button id="mission">현장 미션 <span id="mn"></span></button></nav>
 <div class="shortcuts" id="crumb" hidden><button class="backlink" id="back"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>과목 목록</button><h2 id="picked" aria-live="polite"></h2></div>
 <div class="filters"><div class="search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input type="text" id="gameQuery" aria-label="전체 게임 검색" placeholder="과목·게임 이름 검색" autocomplete="off"><button id="clear" aria-label="검색 지우기" hidden><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
 <label class="filter"><select id="area" aria-label="분야 고르기"></select><svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></label></div>
@@ -186,22 +186,24 @@ const safe=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,
 const norm=t=>String(t).normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
 const svg=id=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[id]+'"/></svg>';
 const areas=['자동화·전기','도면·가공','설비·운송','정보·진로'];
+const units=window.TeacherSubjects||[],lessons=units.flatMap(u=>u.courses);
+const unitCard=c=>'<a class="unit-link" target="_blank" rel="noopener noreferrer" href="arcade/#solo/'+safe(c.id)+'/field"><b>'+safe(c.name)+'</b><span>단원 선택</span>'+svg('go')+'</a>';
 const groupable=c=>['domyeon-master','ncs-master','cheolgyoan-master'].includes(c[4]);
-let band=-1, field=-1, selected=-1, kind=0, scope=[], before=0;
+let band=-1, field=-1, selected=-1, kind=2, scope=[], before=0;
 const label=g=>g[1]||'체험·복습';
 const courseData=c=>[...new Set(c[2].map(label))];
 function link(href,name,note,tone){
  const [repo,id]=map.get(href);
  const tag=id==='mission'?'data-mission="'+repo+'"':'data-play="'+repo+'-'+id+'"';
  const image=window.lessonPicture?.(repo,id)||'';
- return '<a '+tag+' target="_blank" rel="noopener noreferrer" class="card game'+(note?'':' direct')+'" style="--tone:'+['#73ead0','#93bcff','#ffbd80','#c6a6ff'][tone]+'" href="'+safe(href)+'"><div class="preview">'+image+'</div><span class="label"><b>'+safe(name)+'</b>'+(note?'<small>'+safe(note)+'</small>':'')+'</span><span class="side">'+svg('go')+'</span></a>';
+ return '<a '+tag+' target="_blank" rel="noopener noreferrer" class="card game'+(note?'':' direct')+'" style="--tone:'+['#73ead0','#93bcff','#ffbd80','#c6a6ff'][tone]+'" href="'+safe(window.subjectArcade?.activity(href)||href)+'"><div class="preview">'+image+'</div><span class="label"><b>'+safe(name)+'</b>'+(note?'<small>'+safe(note)+'</small>':'')+'</span><span class="side">'+svg('go')+'</span></a>';
 }
 function tile(i){
  const [name,b,games]=courses[i],only=games.length===1;
  const note=only?'<small class="go">🎮 게임 시작 '+svg('go')+'</small>':'<small>게임 '+games.length+'개 '+svg('next')+'</small>';
  const image=only&&window.lessonPicture?.(courses[i][4],'p1');
  const inner=(image?'<span class="symbol mini">'+image.replace('0 0 160 68','2 0 83 68')+'</span>':'<span class="symbol">'+svg(symbols[i])+'</span>')+'<span class="label"><b>'+safe(name)+'</b>'+note+'</span>';
- return only?'<a class="card" data-play="'+courses[i][4]+'-p1" href="'+safe(games[0][2])+'" rel="noopener noreferrer" target="_blank">'+inner+'</a>':'<button class="card" data-course="'+courses[i][4]+'" data-i="'+i+'">'+inner+'</button>';
+ return only?'<a class="card" data-play="'+courses[i][4]+'-p1" href="'+safe(window.subjectArcade?.activity(games[0][2])||games[0][2])+'" rel="noopener noreferrer" target="_blank">'+inner+'</a>':'<button class="card" data-course="'+courses[i][4]+'" data-i="'+i+'">'+inner+'</button>';
 }
 function section(title,list,b){
  if(!list.length)return;
@@ -214,12 +216,13 @@ function draw(){
  $('tabs').hidden=!!inside||searching;
  $('crumb').hidden=!$('tabs').hidden;
  $('back').lastChild.textContent=searching?'검색 닫기':'과목 목록';
+ $('lessons').setAttribute('aria-pressed',kind===2);
  $('course').setAttribute('aria-pressed',kind===0);
  $('mission').setAttribute('aria-pressed',kind===1);
  $('clear').hidden=!q.value;
  out.replaceChildren();
  scope=inside&&groupable(c)?courseData(c):[];
- const options=inside?scope:areas;
+ const options=inside?scope:kind===2?units.map(u=>u.name):areas;
  a.parentElement.hidden=searching||!options.length;
  a.innerHTML=[inside?(c[4]==='ncs-master'?'전체 영역':'전체 단원'):'전체 분야',...options].map((t,i)=>'<option value="'+(i-1)+'">'+safe(t)+'</option>').join('');
  a.value=inside?field:band;
@@ -234,7 +237,8 @@ function draw(){
    if(match([name,areas[b],act,alias,'현장 미션']))ms.push(link(href,act,name,b));
   });
   $('picked').innerHTML='전체 검색 <small>'+(found.length+ms.length)+'개</small>';
-  section('과목 게임',found,0);section('현장 미션',ms,2);
+  section('단원 게임',lessons.filter(c=>match([c.name,'단원 게임'])).map(unitCard),0);
+  section('개별 실습',found,0);section('현장 미션',ms,2);
  }else if(c){
   $('picked').innerHTML=safe(c[0])+' <small>'+c[2].length+'개</small>';
   if(scope.length){
@@ -242,7 +246,9 @@ function draw(){
     if(field<0||j===field)section(unit,c[2].filter(g=>label(g)===unit).map(([t,h,url])=>link(url,t,'',c[1])),c[1]);
    });
   }else section('게임 선택',c[2].map(([t,h,url])=>link(url,t,h,c[1])),c[1]);
- }else areas.forEach((v,b)=>{
+ }else if(kind===2){
+  units.forEach((group,i)=>{if(band===-1||band===i)section(group.name,group.courses.map(unitCard),i%4)})
+  }else areas.forEach((v,b)=>{
   if(band!==-1&&band!==b)return;
   const cards=kind===0?courses.map((c,i)=>c[1]===b?tile(i):'').filter(Boolean):
    missions.filter(t=>t[1]===b).map(([n,b,title,alias,url])=>link(url,n,title,b));
@@ -251,7 +257,7 @@ function draw(){
  $('empty').hidden=!!out.childElementCount;
 }
 function topOfPage(){window.scrollTo(0,0)}
-function reset(){band=field=selected=-1;q.value='';kind=0;draw();topOfPage()}
+function reset(){band=field=selected=-1;q.value='';kind=2;draw();topOfPage()}
 function exitCourse(){
  const index=selected;
  selected=field=-1;draw();window.scrollTo(0,before);
@@ -274,8 +280,9 @@ window.addEventListener('popstate',e=>{
 function clearSearch(){q.value='';draw();q.focus()}
 $('back').onclick=()=>{if(q.value)clearSearch();else if(history.state?.shelfCourse!=null)history.back();else exitCourse()};
 $('clear').onclick=clearSearch;
-$('course').onclick=()=>{kind=0;draw()};
-$('mission').onclick=()=>{kind=1;draw()};
+$('lessons').onclick=()=>{band=-1;kind=2;draw()};
+$('course').onclick=()=>{band=-1;kind=0;draw()};
+$('mission').onclick=()=>{band=-1;kind=1;draw()};
 a.addEventListener('change',()=>{if(selected<0)band=+a.value;else field=+a.value;draw();topOfPage()});
 q.addEventListener('input',draw);
 q.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.isComposing)clearSearch()});
@@ -285,7 +292,8 @@ $('up').onclick=topOfPage;
 $('cn').textContent=courses.reduce((n,c)=>n+c[2].length,0);
 $('mn').textContent=missions.length;
 $('leave').onclick=()=>{history.replaceState(null,'',location.pathname+location.search);leave()};
-if(!courses.length){$('course').hidden=true;kind=1}
+$('ln').textContent=lessons.length;
+if(!courses.length)$('course').hidden=true;
 draw();
-return function(){reset();if(!courses.length){kind=1;draw()}};
+return function(){reset()};
 };

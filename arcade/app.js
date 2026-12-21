@@ -57,7 +57,7 @@ function select(label,key,val,list){
 function choices(k){return Object.entries(COURSES).filter(([_,c])=>c.part===k)}
 function gameNav(){
  const {k,p,s,c,u,playing}=ctx;
- return `<nav class="crumbs">
+ return `<nav class="crumbs">${stageBack(s,u)}
  ${select('게임','island',k,parts.map(id=>[id,WORLDS[id][0]]))}
  ${select('분야','subject',s,[['','분야 선택'],...choices(k).map(([id,c])=>[id,c.title])])}
  ${c?select('단원','unit',u?.id||'',[['','단원 선택'],...c.units.map(v=>[v.id,v.name])]):''}
@@ -134,7 +134,7 @@ function quiz(){
  <div class="row"><b>${r.review?'오답 복습 · ':['','현장 · ','OX · ','보스 · '][r.mode||0]}${u.name}　${r.i+1} / ${r.queue.length}</b><span>정답 ${r.points}　·　${r.combo} 연속</span></div>
  <div class="question"><strong>${q.prompt}</strong>${q.art||''}</div>
  ${a<0?`<div class="answers">${r.order.map((opt,i)=>`<button data-cmd="answer" data-val="${opt}"><i>${i+1}</i>${q.choices[opt]}</button>`).join('')}</div>`:
- `<div class="feedback ${correct?'right':'wrong'}" role="status"><b>${correct?'정답!　+'+r.reward+' XP　◆ +'+(r.combo===3?3:1):'오답 · 내 선택　'+q.choices[a]}</b> <span>${q.ex}</span></div>
+ `<div class="feedback ${correct?'right':'wrong'}" role="status"><b>${correct?'정답!　+'+r.reward+' XP　◆ +'+(r.combo===3?3:1):'✕ 오답 · 내 선택　'+q.choices[a]+' / 정답　'+q.choices[r.queue[r.i]%4]}</b> <span>${q.ex}</span></div>
  ${r.acted?`<button class="prime" data-cmd="next">${r.i+1<r.queue.length?(!r.hp||!r.foe?'보너스 포획전 →':'다음 문제 →'):'결과 보기 →'}</button>`:bonusRound(r)?(useMotion?'<div class="prompt">↑ 표시가 가운데에 올 때 포획하세요.</div>':'<div class="prompt">↑ 전력을 더하거나 안전 회수를 고르세요.</div>'):'<div class="prompt">↑ 위에서 행동을 하나 선택하세요.</div>'}`}
  </section><div class="row under"><a href="${pathOf(u.id)}">단원으로 나가기</a>${lessonLink(u)}</div>`
 }
@@ -228,7 +228,7 @@ document.addEventListener('click',async e=>{
  }
  if(!r)return;
  if(cmd==='answer'){
-  const lv=level(p);mark(p,k,u,+v);ring(r.answer===r.queue[r.i]%4);
+  const lv=level(p);if(r.answer>=0)return;mark(p,k,u,+v);answerFlash(r.answer===r.queue[r.i]%4);
   if(level(p)>lv)toast('레벨 업!　Lv.'+level(p)+'　성장 완료!')
  }else if(cmd==='catch'||cmd==='collect'||cmd==='charge'){
   if(!bonusRound(r)||r.answer<0)return;
