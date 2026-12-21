@@ -130,7 +130,7 @@ async function assignmentPlanner(){
   const link=game===''?fieldPath(e.scope,e.sid):retroPath(e.scope,e.sid,+game,stage,tier);
   const title=saveTitle(e.scope)+' · '+pack.title+(game===''?'':' · '+cabinets[+game][0]+' '+stage+'단계 · '+tierName(tier));
   box.innerHTML=`<div class="fIntro">${fieldScene(a,0,a*2,0)}<div><p class="eyebrow">${esc(saveTitle(e.scope))} · 과제 미리보기</p><h2>${esc(pack.title)}</h2>
-  ${game!==''?`<b>${cabinets[game][0]} ${stage}단계 · ${tierName(tier)} · ${pack.pairs.length}문제</b><small>${tier==='book'?'수업 코드는 학생에게 따로 알려 주세요. 링크에 포함되지 않습니다.':cabinets[game][2]}</small>`:`<b>신호 복구 ${pack.pairs.length}문제 · 수호자 대결 ${pack.pairs.length+2}문제</b><small>학생이 두 게임 중 하나를 골라 제출해요.</small>`}</div></div>
+  ${game!==''?`<b>${cabinets[game][0]} ${stage}단계 · ${tierName(tier)} · ${tier==='base'?pack.pairs.length+'문제':tier==='book'?'원문 수에 따라 최대 60문제':'4~20문제 선택'}</b><small>${tier==='book'?'수업 코드는 학생에게 따로 알려 주세요. 링크에 포함되지 않습니다.':cabinets[game][2]}</small>`:`<b>신호 복구 ${pack.pairs.length}문제 · 수호자 대결 ${pack.pairs.length+2}문제</b><small>학생이 두 게임 중 하나를 골라 제출해요.</small>`}</div></div>
   <div class="row"><button class="prime" id="buildGameTask">과제 링크 만들기</button><a class="chip" target="_blank" rel="noopener noreferrer" href="${link}">학생 화면 미리보기 ↗</a>${e.pack?'':outLink('이 장 수업 자료',e.row[1])}</div>
   <details><summary>학습 개념과 정답 확인</summary>${studyTable(pack.pairs)}</details>`;
   $('#buildGameTask').onclick=()=>makeTask(link,title)
@@ -167,7 +167,7 @@ function battleTask(c,u,k,r){
  r.queue.forEach((n,i)=>{
   const item=r.paper?.[i],q=item&&trialQuestion(u,{...r,i,order:item.slice(1)}),label=q?.prompt||u.pairs[n%4][0],ok=item?item[0]===n%4:r.practice?.[i]>=0;
   const value=item?q.choices[item[0]]+(ok?' (정답)':' → '+q.choices[n%4]):ok?'정답':'다시 확인';
-  if(!ok)wrong.push((i+1)+'번 '+u.pairs[n%4][0]+' · '+value);
+  if(!ok)wrong.push((i+1)+'번 '+(q?.variant?u.name:u.pairs[n%4][0])+' · '+value);
   fields.push({label:(i+1)+'. '+label,value})
  });
  const record={score:Math.round(100*r.points/r.queue.length),correct:r.points,total:r.queue.length,wrong,fields};

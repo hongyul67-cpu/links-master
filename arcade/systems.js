@@ -389,12 +389,13 @@ function powerUp(k,p,r,s){
 function earn(p,r,t,q,ok){
  const m=inventory(p);
  if(!t.repair)t.repair={};
- if(!ok){t.repair[q]=0;return}
+ const pendingOther=t.missed.includes(q)&&t.revisit?.[q]&&!r.variants?.[q];
+ if(!ok){if(!pendingOther)t.repair[q]=0;return}
  m.solved++;m.best=Math.max(m.best,r.combo);m.metal+=1+(r.combo===3?2:0);
  r.focus=Math.min(4,(r.focus||0)+1);
- if(t.missed.includes(q)){
+ if(t.missed.includes(q)&&!pendingOther){
   const done=(t.repair[q]||0)+1;
-  if(done>=2){t.missed=t.missed.filter(x=>x!==q);delete t.repair[q];m.metal+=3}
+  if(done>=2){t.missed=t.missed.filter(x=>x!==q);delete t.repair[q];if(t.revisit)delete t.revisit[q];m.metal+=3}
   else t.repair[q]=done
  }
 }
@@ -441,6 +442,9 @@ function purchase(cmd,i){
  save(k);workshop();ring(true);
 }
 function trialQuestion(u,r){
+ if(r.variants?.[r.queue[r.i]]){
+  const extra=battleVariant(u,r,r.queue[r.i]);if(extra)return extra
+ }
  const n=r.queue[r.i],i=n%4,q=question(u,n);
  if(questionMode(r)===2||questionMode(r)===3&&n<4){
   const correct=r.order[0]===i,other=r.order.find(x=>x!==i);

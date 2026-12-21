@@ -57,7 +57,7 @@ function fieldPack(s,e){
  const related=e.pack?null:relatedUnits(s.id,e)[0];
  const drill=packs.findIndex(v=>v.key===e.pack?.key||v.pairs===pairs||related&&v.key===related.id);
  const ver=intSeed(JSON.stringify(pairs));
- return {e,pairs,drill,ver,title:e.row[0],name:e.name}
+ return {e,pairs,drill,ver,title:e.row[0],name:e.name,material:{chapters:s.chapters}}
 }
 function fieldSequence(pack,seed,map){
  const {pairs,title}=pack;
@@ -161,7 +161,7 @@ function fieldMenu(list){
  }).join('');
  return `<div class="sectionTitle"><h1>${saveTitle(k)} · ${t?'게임 연습':'소단원 게임'}</h1>${tag('과목으로',k)}</div>
  ${schoolEntry(k,list)}<div class="fIntro"><div>${fieldScene(a,0,f.selected,f.levels[f.selected])}</div><div><p class="eyebrow">${esc(incident(k)[0])}</p>
- <h2>어느 단원부터든 완주할 수 있어요</h2><p>단원을 열어 직접 조작하는 게임 6종이나 복습 게임 2종을 고르세요. 한 판을 끝내면 보상과 제출 버튼이 열려요.</p>
+ <h2>어느 단원부터든 완주할 수 있어요</h2><p>단원을 열어 조작 게임 6종은 기초·적용·심화에서 한 판에 최대 20문제, 원문은 최대 60문제예요. 짧게 복습하려면 복습 게임 2종을 이용하세요. 한 판을 끝내면 보상과 제출 버튼이 열려요.</p>
  ${r?`<a class="chip" href="${fieldPath(k,r.sid)}">${r.prize?'최근 결과 · 과제 제출':'진행 중인 게임으로'} ›</a>`:''}</div></div>
  ${activityStrip(null)}${retroGallery(k,p)}${retroResume(p,k)}${retroHistory(k,p,list)}${historyLinks(f,list,k)}
  ${scoutRoster(f,p)}<div class="sectionTitle"><h2>단원 ${groups.size}개</h2><input id="soloFilter" aria-label="단원 또는 장 검색" type="search" placeholder="단원 또는 장 검색"></div>

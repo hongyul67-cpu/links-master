@@ -1,0 +1,10 @@
+.practiceChoose,.practiceEnd{width:100%;box-sizing:border-box;background:#0a1e2e;border:1px solid #335466;border-radius:14px;padding:16px;margin:10px 0;color:#f3f8fa}
+.practiceTop{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.practiceChoose small,.practiceMend small{display:block;font-size:.87rem;color:#b6d2db;line-height:1.6}
+.practiceSizes{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.practiceSizes button{flex:1 1 78px;min-height:46px;padding:10px;white-space:nowrap;font-weight:700}
+.practiceSizes .prime{flex-grow:1.6}
+.practiceChoose label{display:flex;gap:12px;font-size:.94rem;align-items:center;margin:12px 0}
+.practiceChoose select{flex:1;min-width:0;background:#16344a;color:white;font:inherit;border-radius:9px;border:1px solid #4e7184;padding:9px}
+.practiceEnd b,.practiceMend b{color:#87f6da}.practiceMend{max-width:850px;margin:18px auto}.practiceMend .drillAnswers{margin:16px 0}
+@media(max-width:560px){.practiceSizes{display:grid;grid-template-columns:1fr 1fr}.practiceSizes button{font-size:.9rem;min-width:0}.practiceChoose{padding:12px}.practiceChoose select{font-size:14px}}

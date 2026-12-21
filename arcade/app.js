@@ -80,7 +80,7 @@ function lessonLink(u){return `<a class="chip" href="https://hongyul67-cpu.githu
 function lesson(){
  const {k,p,c,u,d,speed}=ctx,t=p.stats[u.id],r=p.runs[u.id];
  return `<div class="sectionTitle"><h2>${u.name}</h2><div class="row">${lessonLink(u)}<button data-cmd="copy">수업 링크 복사</button>${taskButton()}</div></div>
- <div class="row">${fieldLink(ctx.s,c.units.indexOf(u),profiles[ctx.s])}<a class="chip" href="#solo/${ctx.s}/map">과목 탐험 지도</a></div>
+ <div class="row">${fieldLink(ctx.s,c.units.indexOf(u),profiles[ctx.s])}${battleStudyLinks(ctx.s,u)}<a class="chip" href="#solo/${ctx.s}/map">과목 탐험 지도</a></div>
  <div class="setup">
  <section class="panel"><p class="eyebrow">01　먼저 배우기</p>
  ${u.pairs.map(([a,b],i)=>`<div class="fact"><strong>${a}${u.id==='lines'?sample(i):''}</strong><span>${b}</span></div>`).join('')}
@@ -98,7 +98,7 @@ function lesson(){
 }
 function rules(){
  const d=+$('#diff').value,s=+$('#speed').value,v=+$('#variant').value;
- $('#modeHelp').textContent=['용어와 설명을 번갈아 연결합니다.','후반부에 현장 상황을 해결합니다.','두 항목이 맞게 연결됐는지 판정합니다.','OX와 현장 문제에 강한 적이 나옵니다. 6개 이상 맞히고 승리하면 트로피를 받아요.'][v]+' 과목 기술은 '+powerText(ctx.k,ctx.s)+'입니다.';
+ $('#modeHelp').textContent=['용어와 설명을 번갈아 연결합니다.','후반부에 단원별 실습과 기존 게임의 현장 사례를 풀어요.','두 항목이 맞게 연결됐는지 판정합니다.','OX와 현장 문제에 강한 적이 나옵니다. 6개 이상 맞히고 승리하면 트로피를 받아요.'][v]+' 과목 기술은 '+powerText(ctx.k,ctx.s)+'입니다.';
  const launch=$('[data-cmd="start"]');if(launch)launch.textContent=(ctx.p.runs[ctx.u.id]?'새 판 · ':'')+(v===2?4:8)+'문제 시작 →';
  $('#rules').textContent=(v===2?'OX · '+difficulty[d]:['보기 2개 · 약한 적','보기 4개 · 보통 적','보기 4개 · 강한 적'][d])+' · 정답당 '+Math.ceil(gain[s]*[.75,1,1.4][d])+' XP + 연속 보너스'
 }
@@ -176,7 +176,7 @@ function result(r){
  const {u,p,c,k}=ctx,t=p.stats[u.id],next=c.units[c.units.indexOf(u)+1];
  $main.innerHTML=gameNav()+`<section class="result panel"><div class="cast">${hero(k,p)}</div><p class="eyebrow">${r.hp&&!r.foe?'전투 승리':'학습 완료'}</p>
  <h1>${u.name}　${r.points} / ${r.queue.length}</h1><p>최고 ${r.peak}연속 정답　·　단원 오답 ${t.missed.length}개</p><p class="loot">완주 부품 ◆ +${r.loot}${r.bonusTotal?' · 드론 '+(r.catches||0)+'회 포획 ◆ +'+r.bonusTotal:''}　${'★'.repeat(t.stars||0)} ${t.boss?'🏆 보스 격파':''}</p>${t.missed.length?'<small>틀린 문항을 두 번 맞히면 오답 목록에서 졸업합니다.</small>':''}${xp(p)}
- ${taskSlot()}${r.discoveries?.length?`<p class="loot">상대 도감 등록　${r.discoveries.join(' · ')}</p>`:''}<div class="row">${t.missed.length?'<button class="prime" data-cmd="review">오답만 복습</button>':''}<a class="chip" href="${pathOf(u.id)}">다시 배우기</a>${r.learned?'훈련 진도 +'+r.learned:''}${fieldLink(ctx.s,c.units.indexOf(u),profiles[ctx.s])}<a class="chip" href="#solo/${ctx.s}/map">수호자 만나기</a><a class="chip" href="#solo/${ctx.s}/crew">과목 동료 · 부품 +${r.petMetal} ›</a>${next?`<a class="chip" href="${pathOf(next.id)}">다음 단원 · ${next.name} ›</a>`:`<a href="#${k}">다른 분야 ›</a>`}${lessonLink(u)}</div></section>`;
+ ${taskSlot()}${r.discoveries?.length?`<p class="loot">상대 도감 등록　${r.discoveries.join(' · ')}</p>`:''}<div class="row">${t.missed.length?'<button class="prime" data-cmd="review">오답만 복습</button>':''}<a class="chip" href="${pathOf(u.id)}">다시 배우기</a>${r.learned?'훈련 진도 +'+r.learned:''}${fieldLink(ctx.s,c.units.indexOf(u),profiles[ctx.s])}${battleStudyLinks(ctx.s,u)}<a class="chip" href="#solo/${ctx.s}/map">수호자 만나기</a><a class="chip" href="#solo/${ctx.s}/crew">과목 동료 · 부품 +${r.petMetal} ›</a>${next?`<a class="chip" href="${pathOf(next.id)}">다음 단원 · ${next.name} ›</a>`:`<a href="#${k}">다른 분야 ›</a>`}${lessonLink(u)}</div></section>`;
  battleTask(c,u,k,r);ring(true)
 }
 document.addEventListener('change',e=>{

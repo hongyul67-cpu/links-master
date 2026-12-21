@@ -16,7 +16,7 @@ const friendCount=p=>p.xpPet.filter(n=>n>=0).length;
 const tag=(t,s)=>`<a class="chip" href="#solo${s?'/'+s:''}">${esc(t)}</a>`;
 function creditBattle(k,r,unit){
  const p=profiles[k];if(!p)return;
- const last=COURSES[k]?.units.findIndex(u=>u.id===(unit||profiles[COURSES[k].part]?.last));if(last>=0){p.studyFocus=last;r.learned=fieldCredit(p,practiceList(k)[last],r.practice,!!(r.mode===1||r.mode===3))}
+ const last=COURSES[k]?.units.findIndex(u=>u.id===(unit||profiles[COURSES[k].part]?.last));if(last>=0){p.studyFocus=last;r.learned=fieldCredit(p,practiceList(k)[last],(r.practice||[]).filter((_,n)=>!r.variants?.[r.queue[n]]),!!(r.mode===1||r.mode===3))}
  recordWin(k,p,r);r.petMetal=3+r.points+(r.catches||0);
  p.metal+=r.petMetal;p.xp+=2*r.points+2;gainCompanion(p,2*r.points+2);p.duel=(p.duel||0)+1;
  if(last>=0&&r.learned)p.last=drillKey(k,last);else if(!p.last)p.last='#solo/'+k+'/crew';save(k)
@@ -58,6 +58,14 @@ async function soloRoute(){
  if(serial!==pageSerial||hash!==location.hash||!profiles[k])return;
  const p=profiles[k],root='#solo/'+k,lesson=data?.entries.find(x=>x.sid===mode);
  if(lesson&&lesson.scope!==k&&(k===id||t?.type!=='cert')){location.replace(hash.replace('#solo/'+k+'/', '#solo/'+lesson.scope+'/'));return}
+ if(data&&mode==='field'&&k===id&&param.startsWith('unit-')){
+  const key=param.slice(5),unit=COURSES[k]?.units.find(u=>u.id===key);
+  if(unit){
+   const list=data.entries.filter(x=>x.scope===k);
+   const e=battleLesson(k,unit,list,chapters);
+   if(e){location.replace(retroPath(k,e.sid,schoolGame(k),1,lev==='book'&&vaultFor(k)?'book':'h1'));return}
+  }
+ }
  if(data&&(mode==='field'||mode==='retro')&&k===id){
   const origin=data.entries.find(x=>x.sid===param);
   if(origin&&origin.scope!==k){location.replace(hash.replace('#solo/'+k+'/', '#solo/'+origin.scope+'/'));return}

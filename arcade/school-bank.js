@@ -17,8 +17,20 @@ const courseVaults={
  'renewable-energy':['sinjaesaeng-master','신재생에너지','solar'],
  railway:['cheolgyoan-master','철도교통안전관리자','rail']
 };
-const vaultCourse=k=>({'cert-printer':'3d-printing','cert-fluid':'fluid-power','cert-com2':'computer-skills-2','cert-electric':'electrical','cert-auto':'automation','cert-semi':'semiconductor','cert-gas':'gas','cert-factory':'smart-factory','cert-renewable':'renewable-energy','cert-railway':'railway','cert-electronics':'electronics'})[k]||(examTracks[k]?.type==='ncs'?'career-ncs':k);
-const vaultFor=k=>Object.hasOwn(courseVaults,vaultCourse(k))?courseVaults[vaultCourse(k)]:null;
+// 관련 과목은 자동화설비 원문 중 실제로 분류된 영역만 사용한다.
+const autoFields=['전체','기계제도','기계가공·측정','기계요소·조립','전기·제어','PLC·자동화','작업안전'];
+const linkedFields={
+ drafting:[1],projection:[1],'drawing-symbols':[1],cad:[1],'cert-draw':[1],
+ machining:[2],cnc:[2],'cert-lathe':[2],'cert-mill':[2],'cert-cnc':[2],
+ assembly:[3],'machine-elements':[3],'cert-design':[3,1],sequence:[5,4],electromechanics:[4,5]
+};
+const bookTopics=new WeakMap();
+const bookAllowed=k=>Object.hasOwn(linkedFields,k)?linkedFields[k]:null;
+const vaultCourse=k=>bookAllowed(k)?'automation':({'cert-printer':'3d-printing','cert-fluid':'fluid-power','cert-com2':'computer-skills-2','cert-electric':'electrical','cert-auto':'automation','cert-semi':'semiconductor','cert-gas':'gas','cert-factory':'smart-factory','cert-renewable':'renewable-energy','cert-railway':'railway','cert-electronics':'electronics'})[k]||(examTracks[k]?.type==='ncs'?'career-ncs':k);
+function vaultFor(k){
+ const id=vaultCourse(k),v=Object.hasOwn(courseVaults,id)?courseVaults[id]:null;
+ return v&&bookAllowed(k)?v.map((x,i)=>i===1?'자동화설비 기출 중 '+bookAllowed(k).map(n=>autoFields[n]).join(' / '):x):v
+}
 const schoolDate=()=>new Intl.DateTimeFormat('sv-SE',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'Asia/Seoul'}).format(new Date());
 function checkBookDate(info,ncs,now=schoolDate()){
  for(const key of ['nbf','exp'])if(info[key]&&!/^\d{4}-\d\d-\d\d$/.test(info[key]))throw Error('FORMAT');
@@ -60,6 +72,7 @@ function adaptSchoolRows(kind,bank,area){
   if(q.table&&!table)return;
   const data={prompt:courseText(q.q),choices:choices.map(courseText),answer,ex:courseText(ex)||'정답과 선택한 근거를 비교해 보세요.',cond:courseText(q.cond||''),table,fixed:true,source:courseText(source||'')};
   if(figures.length)data.figures=figures;
+  if(kind==='exams'&&q.subject)bookTopics.set(data,autoFields.indexOf(q.subject));
   const id=JSON.stringify([data.prompt,data.cond,data.table,figures,[...data.choices].sort()]);
   if(!seen.has(id)){seen.add(id);out.push(data)}
  }
@@ -123,7 +136,12 @@ function openBookRows(k){
  const u=unlockedSchool;
  if(!u||u.key!==vaultCourse(k))return null;
  try{checkBookDate(u,u.kind==='ncs')}catch{closeSchoolBook();return null}
- const rows=u.groups[u.kind==='ncs'?k:'base'];return rows?.length>=3?rows:null
+ const rows=rowsForCourse(u.groups,k,u.kind);return rows?.length>=3?rows:null
+}
+function rowsForCourse(groups,k,kind){
+ const rows=groups[kind==='ncs'?k:'base'],allowed=bookAllowed(k);
+ if(!allowed||!rows)return rows;
+ return rows.filter(q=>allowed.includes(bookTopics.get(q)))
 }
 function schoolGate(k){
  const v=vaultFor(k);
@@ -156,7 +174,7 @@ async function unlockSchool(event){
     groups.base=groups.base.concat(adaptSchoolRows('semiexam',JSON.parse(txt)))
    }catch{ /* 보조 회차 파일을 읽지 못해도 기존 단원 연습은 유지한다. */ }
   }
-  if((groups[k]||groups.base||[]).length<3)throw Error('EMPTY');
+  if((rowsForCourse(groups,k,v[2])||[]).length<3)throw Error('EMPTY');
   if(!form.isConnected||so.k!==k||so.hash!==location.hash)return;
   closeSchoolBook();unlockedSchool={key:vaultCourse(k),kind:v[2],groups,nbf,exp,ck,pictures:new Map()};
   if(exp)bookTimer=setInterval(()=>{if(!openBookRows(k))route()},15000);

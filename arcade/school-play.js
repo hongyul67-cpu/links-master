@@ -12,14 +12,15 @@ function schoolNav(k,sid,tier,g,stage){
  return `<section class="schoolNav"><b>학습 난이도</b><nav>${Object.entries(levelsSchool).filter(([key])=>key!=='book'||v).map(([key,title])=>{
   const hash=g==null?fieldPath(k,sid)+'/'+key:retroPath(k,sid,g,stage,key==='base'?'':key);
   return `<a href="${hash}" ${key===tier?'aria-current="page"':''}>${title}</a>`
- }).join('')}</nav><small>${tier==='book'?'원래 문제은행에서 게임에 맞는 단일정답 문항을 골라요.':tier==='base'?'이 장의 개념을 복습합니다.':'선택한 장에서 출발해 '+saveTitle(k)+' 전체의 현장 사례에 적용해요. '+({h1:'기초는 개념과 자료 읽기부터 시작해요.',h2:'적용은 두 가지 조건을 함께 봐요.',h3:'심화는 조건을 바꾸어 판단해요.'}[tier]||'')+''}</small></section>`
+ }).join('')}</nav><small>${tier==='book'?'입력한 코드로 열리는 단일 정답 원문을 풀어요. 기출 범위와 한 판의 문항 수를 확인하세요.':tier==='base'?'이 장의 개념을 복습합니다. 긴 연습은 기초·적용·심화를 고르세요.':'선택한 장에서 출발해 '+saveTitle(k)+' 전체의 현장 사례에 적용해요. '+({h1:'기초는 개념과 자료 읽기부터 시작해요.',h2:'적용은 두 가지 조건을 함께 봐요.',h3:'심화는 조건을 바꾸어 판단해요.'}[tier]||'')+''}</small></section>`
 }
 function schoolEntry(k,list){
  const e=list.find(x=>x.scope===k);
  if(!e&&k==='career-ncs')return `<section class="schoolEntry"><div><b>NCS · 10개 영역별 실전</b><small>각 영역에서 표와 지문을 읽고 업무 판단에 도전하세요. 원문은 수업 코드로 열어요.</small></div>${tag('영역 선택 · 🔒 원문','ncs')}</section>`;
  if(!e)return '';
  const v=vaultFor(k),n=schoolNCS[k],g=schoolGame(k);
- return `<div class="schoolEntry"><div><b>${n?'NCS 단계별 연습 · '+(n.length+3+newNCS(k).length)+'문항':hasMachine(k)?esc(machineName(k))+' · 실전':'실전 게임 · '+cabinets[g][0]}</b><small>${n?'심화에서는 표와 지문을 비교합니다. 계산·추론 문제를 가장 먼저 만납니다.':'단원 문제와 두 가지 설정을 고르는 실습에 도전하세요.'}</small></div><div class="row">
+ return `<div class="schoolEntry"><div><b>${n?'NCS 단계별 연습 · '+(n.length+3+newNCS(k).length)+'문항':hasMachine(k)?esc(machineName(k))+' · 실전':'실전 게임 · '+cabinets[g][0]}</b><small>${n?'심화에서는 표와 지문을 비교합니다. 계산·추론 문제를 가장 먼저 만납니다.':'4·8·12·20문제로 연습하고 완주 후 오답만 다시 풀어 보세요.'}</small></div><div class="row">
+ <a class="chip" href="${retroPath(k,e.sid,g,1,'h1')}">기초부터</a>
  <a class="prime" href="${retroPath(k,e.sid,g,1,schoolDefault(k))}">실전 게임 시작</a>
  ${v?`<a class="chip" href="${retroPath(k,e.sid,g,1,'book')}">🔒 원문 문제 · 코드 입력</a>`:''}
  </div></div>`
@@ -58,6 +59,7 @@ function applySchoolPack(pack,k,tier){
 }
 const schoolCount=pack=>pack.tier==='book'?Math.min(pack.school.bank.length,pack.pairs.length):pack.pairs.length;
 function schoolProblem(pack,r,i){
+ if(r.deck)return practiceQuestionAt(pack,r,i);
  if(r.lab&&hasMachine(pack.e.scope)&&pack.tier!=='book'){
   const q=labSchedule(pack,r,i);
   const order=q.fixed?ramp(q.choices.length):toss(ramp(q.choices.length),rnd(intSeed([r.seed,i,r.stage].join('/'))));
@@ -97,7 +99,7 @@ function schoolReview(pack,r){
  const items=r.answers.map((n,i)=>{
   const q=retroQ(pack,r,i);
   if(n===q.answer)return '';
-  return `<section class="sReview wrong"><b>${i+1}. ${esc(q.prompt)}</b>${caseView(q)}<p>선택　${esc(q.choices[n])}</p><p>정답　${esc(q.choices[q.answer])}</p><small>${esc(q.ex)}</small></section>`
+  return `<section class="sReview wrong"><b>${i+1}. ${esc(q.prompt)}</b>${caseView(q)}${q.art||''}${q.station?machineSummary(q,n):''}<p>선택　${esc(q.choices[n])}</p><p>정답　${esc(q.choices[q.answer])}</p><small>${esc(q.ex)}</small></section>`
  }).join('');
  return items?'<details><summary>오답 근거 다시 읽기</summary>'+items+'</details>':''
 }
