@@ -56,16 +56,28 @@ a{color:#154f61}a:focus-visible,button:focus-visible,select:focus-visible{outlin
  const label=[...document.querySelectorAll('.subject-group a')].find(a=>a.dataset.slug===slug)?.textContent||'과목';
  $('course-title').textContent=label+' · 수업 순서';
  document.title=label+' · 수업 순서';
- async function openCourse(){
+ async function readCourse(){
    const url=location.protocol==='file:'?sourceBase+'/links-master/semester/'+semester:semester;
-   const response=await fetch(url,{cache:'no-cache'});
-   if(!response.ok)throw Error('course');
-   const doc=new DOMParser().parseFromString(await response.text(),'text/html');
+   for(let attempt=0;attempt<2;attempt++){
+     const controller=new AbortController();
+     const timer=setTimeout(()=>controller.abort(),12000);
+     try{
+       const response=await fetch(url,{cache:'no-cache',signal:controller.signal});
+       if(!response.ok)throw Error('course');
+       const doc=new DOMParser().parseFromString(await response.text(),'text/html');
+       const course=JSON.parse(doc.getElementById('actual-course-sources')?.textContent||'null');
+       if(course?.slug!==slug||!Array.isArray(course.sources)||!course.sources.length)throw Error('source');
+       return {doc,course};
+     }catch(error){
+       if(attempt)throw error;
+       $('message').textContent=label+' 수업 목록을 다시 불러오는 중입니다.';
+     }finally{clearTimeout(timer)}
+     await new Promise(resolve=>setTimeout(resolve,450));
+   }
+ }
+ async function openCourse(){
+   const {doc,course}=await readCourse();
    if(doc.getElementById('class-plus')){ $('course-plus').href=semester+'#class-plus';$('course-plus').hidden=false; if(doc.getElementById('visual-lab'))$('course-plus').textContent='그림·수업 보강 ↗'; }
-   const source=doc.getElementById('actual-course-sources');
-   if(!source)throw Error('source');
-   const course=JSON.parse(source.textContent);
-   if(course.slug!==slug||!Array.isArray(course.sources)||!course.sources.length)throw Error('source');
    if(doc.getElementById('class-plus')){
      const src=doc.getElementById('class-plus'),dlg=$('plan-dialog'),who=$('plan-owner'),area=$('plan-text'),field=$('plan-url'),notice=$('plan-notice'),jump=$('plan-file');
      const body=Array.from(src.querySelectorAll('p')).filter(x=>!x.closest('#visual-lab')&&!x.closest('.cp-demo')&&!x.classList.contains('cp-links')).map(x=>x.textContent.trim());
@@ -181,7 +193,13 @@ a{color:#154f61}a:focus-visible,button:focus-visible,select:focus-visible{outlin
    };
    pick(q.has('source')?Number(q.get('source'))-1:0,false);
  }
- openCourse().catch(()=>{ $('message').textContent='과목의 장별 목록을 여는 데 실패했습니다. 학기 편성표에서 수업 자료를 열 수 있습니다.'; });
+ openCourse().catch(()=>{
+   const retry=document.createElement('button');
+   retry.type='button';retry.textContent='수업 목록 다시 열기';
+   retry.onclick=()=>location.reload();
+   $('message').replaceChildren(label+' 목록을 불러오지 못했습니다. ',retry,' 또는 학기 편성표에서 수업 자료를 열어 주세요.');
+   $('message').hidden=false;
+ });
 })();
 </script><script defer src="/links-master/teach/trail/connect.js?v=1221g"></script>
 </body></html>
