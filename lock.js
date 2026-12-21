@@ -33,6 +33,7 @@ window.HubLock = (function () {
   var ck = null;           // 내용키 — 데이터와 도판을 모두 이걸로 푼다
   var onOpen = null;
   var info = null;         // 열어 준 암호의 정보 (역할·기간)
+  var vault = null;        // 개인함 암호문만 보관한다.
   var kit = null;          // 감싼 키 묶음 — 공유 파일에 그대로 넣어 받은 사람이 암호로 풀게 한다
 
   function b64(s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
@@ -57,6 +58,18 @@ window.HubLock = (function () {
           { name: 'PBKDF2', salt: salt, iterations: iter, hash: 'SHA-256' },
           base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
       });
+  }
+
+  async function readList(key, data) {
+    const buf = b64(data);
+    const plain = await crypto.subtle.decrypt({name:'AES-GCM', iv:buf.slice(0,12)}, key, buf.slice(12));
+    return JSON.parse(new TextDecoder().decode(plain));
+  }
+
+  async function unlockVault(password) {
+    if (!vault) throw new Error('LOCKED');
+    const key = await derive(password, b64(vault.salt), vault.iter);
+    return readList(key, vault.data);
   }
 
   /* 감싼 키들을 훑어 맞는 것을 찾는다. AES-GCM 은 즉시라 수백 개도 순식간이다.
@@ -111,7 +124,7 @@ window.HubLock = (function () {
 
   function open(pw, quiet) {
     if (!quiet) say('여는 중…', 'dim');
-    return fetch('tools.enc', { cache: 'no-cache' })
+    return fetch('tools.enc?format=3', { cache: 'no-cache' })
       .catch(function () { throw new Error('NOFETCH'); })   // 망이 끊겼거나 주소가 막혔다
       .then(function (r) {
         if (!r.ok) { var e = new Error('NOFILE'); e.code = r.status; throw e; }
@@ -132,20 +145,19 @@ window.HubLock = (function () {
             var ds = new DecompressionStream('gzip');
             return new Response(new Blob([gz]).stream().pipeThrough(ds)).text();
           })
-          .then(function (txt) {
-            /* 담긴 형태가 두 가지다.
-                 옛것  [ {도구}, {도구}, ... ]                 — 도구 목록만
-                 새것  { tools:[...], areas:[...] }            — 분야·과목 목록도 함께
-               분야 목록을 master.html 에 평문으로 두면 잠금 화면에서도 소스 보기로
-               과목 이름이 다 보여서, 그것도 tools.enc 안으로 옮겼다.
-               예전에 만든 tools.enc 로도 그대로 열려야 하므로 둘 다 받는다. */
-            var d = JSON.parse(txt);
-            if (Array.isArray(d)) {
-              window.HUB_TOOLS = d;
-            } else {
-              window.HUB_TOOLS = d.tools || [];
-              if (d.areas) window.HUB_AREAS = d.areas;
+          .then(async function (txt) {
+            const d = JSON.parse(txt);
+            // 이전에 캐시한 통합 목록은 화면에 내보내지 않는다.
+            if (blob.v !== 3 || !blob.vault || !blob.staff) throw new Error('OLDLIST');
+            const tools = d.tools.filter(t => !t.pv && ['공개','수업'].includes(t.dist));
+            if (isTeacher()) {
+              const tk = await crypto.subtle.importKey('raw', b64(info.tk), 'AES-GCM', false, ['decrypt']);
+              const staff = await readList(tk, blob.staff);
+              tools.push(...staff.filter(t => t.dist === '교사' && !t.pv));
             }
+            vault = info.ms && !info.exp ? blob.vault : null;
+            window.HUB_TOOLS = tools;
+            window.HUB_AREAS = d.areas;
             try {
               localStorage.setItem(LS_OWN, pw);
               /* 만료되는 코드는 공용에 넣지 않는다 */
@@ -161,11 +173,11 @@ window.HubLock = (function () {
           });
       })
       .catch(function (e) {
-        ck = null; info = null;
+        ck = null; info = null; vault = null;
         var m = e && e.message;
         /* 목록 파일을 못 받은 것은 암호 문제가 아니다 — 기억해 둔 암호를 지우면 안 된다.
            지우면 망이 잠깐 끊긴 것만으로 다음에 또 암호를 물어보게 된다. */
-        var pwWrong = (m !== 'NOFETCH' && m !== 'NOFILE');
+        var pwWrong = (m !== 'NOFETCH' && m !== 'NOFILE' && m !== 'OLDLIST');
         if (pwWrong) { try { localStorage.removeItem(LS_OWN); } catch (e2) {} }   // 공용 키는 건드리지 않는다
         /* 끝난 학기 교사 코드는 공용 학기 칸에서도 뺀다 — 그대로 두면 열 때마다 헛시도한다 */
         try { if (m === 'EXPIRED' && localStorage.getItem(LS_SEM) === pw) localStorage.removeItem(LS_SEM); } catch (e3) {}
@@ -176,6 +188,7 @@ window.HubLock = (function () {
                                         '<b>암호 문제가 아닙니다.</b> 인터넷 연결을 확인해 주세요.', 'bad');
           else if (m === 'NOFILE') say('목록 파일(tools.enc)이 없습니다 (' + e.code + ').<br>' +
                                        '<b>암호 문제가 아닙니다.</b> python build_lock.py 로 만든 뒤 올려 주세요.', 'bad');
+          else if (m === 'OLDLIST') say('목록을 갱신 중입니다. 잠시 후 새로고침해 주세요.', 'bad');
           else say('암호가 맞지 않습니다.', 'bad');
           shake();
         } else { say('', 'dim'); }
@@ -523,5 +536,6 @@ window.HubLock = (function () {
   }
 
   return { mount: mount, open: open, forget: forget, codes: codes, panel: panel, shareKit: shareKit, semCodes: semCodes,
+           hasVault: function () { return !!vault; }, unlockVault: unlockVault,
            role: function () { return info && info.role; } };
 })();

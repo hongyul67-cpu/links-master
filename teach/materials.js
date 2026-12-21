@@ -14,10 +14,12 @@
   function index(){
     if (all) return all;
     const rows=[];
-    for (const [id,[course,units,games]] of [
+    for (const [id,[course,units,games,reserved]] of [
       ...Object.entries(window.LessonCatalogV1),
       ['drafting',[window.LessonCatalogV1.drafting[0],window.DrawingUnitsV1||[],[]]]
     ]) {
+      // 공유를 중단한 자료의 번호는 비워 두고 뒤의 주소는 유지한다.
+      if (reserved) { rows.length+=reserved; continue; }
       let unit, deck, parent;
       function add(type,title,info,links) {
         const item={n:rows.length,id,course,type,title,info,links,unit,deck,parent};
@@ -76,14 +78,14 @@
         }
       }
       if (!seq.length || seq.at(-1)>=list.length || encode(seq)!==s) return [];
-      return seq.map(n=>list[n]);
+      return seq.map(n=>list[n]).filter(Boolean);
     } catch(_){return [];}
   }
   function load(){
     if (window.LessonCatalogV1) return Promise.resolve();
     if (!loading) loading=new Promise((resolve,reject)=>{
       const tag=document.createElement('script');
-      tag.src='teach/items/catalog.js?v=1218d';
+      tag.src='teach/items/catalog.js?v=1221p1';
       tag.onload=()=>window.LessonCatalogV1?resolve():reject();
       tag.onerror=reject;
       document.head.append(tag);
@@ -111,7 +113,7 @@
     course.id='itCourse'; unit.id='itUnit'; query.id='itQuery'; list.id='itList';
     course.setAttribute('aria-label','과목 선택'); unit.setAttribute('aria-label','단원 선택');
     query.type='search';query.placeholder='제목 또는 단원 검색';query.setAttribute('aria-label',query.placeholder);
-    const extra=Object.keys(catalog).filter(id=>!window.TeacherSubjects.some(f=>f.courses.some(c=>c.id===id)));
+    const extra=Object.keys(catalog).filter(id=>catalog[id][0]&&!window.TeacherSubjects.some(f=>f.courses.some(c=>c.id===id)));
     for (const f of [...window.TeacherSubjects,{name:'교실 놀이',courses:extra.map(id=>({id}))}]) {
       const g=el('optgroup');g.label=f.name;
       for (const c of f.courses) g.append(new Option(catalog[c.id][0],c.id));
@@ -178,7 +180,7 @@
       const [name,units,games]=catalog[course.value];
       if (!units.length) type=3; else if (type===3&&!games.length) type=0;
       unit.replaceChildren(new Option('모든 단원',''));
-      for (const r of rows) if (r.id===course.value && r.type===0) unit.append(new Option(r.title+' · '+r.deck,r.n));
+      for (const r of rows) if (r?.id===course.value && r.type===0) unit.append(new Option(r.title+' · '+r.deck,r.n));
       query.value='';render();
     };
     unit.onchange=()=>render();

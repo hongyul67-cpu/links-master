@@ -31,6 +31,31 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "_weekly"))
 import weekly                                   # 도구 공용 주간 코드
 ITER = 200_000
+PRIVATE_ITER = 600_000
+
+
+KEY_PATH = os.path.join(os.path.dirname(HERE), "_weekly", "hub-private.bin")
+PENDING_PATH = os.path.join(os.path.dirname(HERE), "_weekly", "hub-private.pending")
+
+
+def private_key(salt, path=KEY_PATH):
+    """개인함 암호는 이 Windows 계정으로만 읽는 별도 파일에 보관한다."""
+    import win32crypt
+    with open(path, "rb") as f:
+        password = win32crypt.CryptUnprotectData(f.read(), None, None, None, 1)[1]
+    return PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt,
+                      iterations=PRIVATE_ITER).derive(password)
+
+
+def seal_list(key, items):
+    raw = json.dumps(items, ensure_ascii=False, separators=(",", ":")).encode()
+    nonce = secrets.token_bytes(12)
+    return base64.b64encode(nonce + AESGCM(key).encrypt(nonce, raw, None)).decode()
+
+
+def open_list(key, data):
+    buf = base64.b64decode(data)
+    return json.loads(AESGCM(key).decrypt(buf[:12], buf[12:], None))
 
 
 def eval_js(name):
@@ -132,6 +157,11 @@ def read_deployed(pw):
         old = json.loads(gzip.decompress(gz).decode("utf-8"))
         if isinstance(old, dict):          # 새 형식 {tools, areas} · 옛 형식은 배열이었다
             old = old.get("tools", [])
+        if "staff" in enc:
+            old.extend(open_list(base64.b64decode(info["tk"]), enc["staff"]))
+        if "vault" in enc:
+            vault = enc["vault"]
+            old.extend(open_list(private_key(base64.b64decode(vault["salt"])), vault["data"]))
         return [t.get("name") for t in old]
     except Exception:
         return None
@@ -139,6 +169,10 @@ def read_deployed(pw):
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--change-private", action="store_true",
+                    help="이 PC에서 지정한 새 개인함 코드로 다시 암호화합니다.")
+    ap.add_argument("--change-teacher", action="store_true",
+                    help="교사 암호를 변경할 때 기존 암호로 목록을 확인합니다.")
     ap.add_argument("--pw", help="교사용 암호 (만료 없음). 생략하면 _weekly/secret.json 의 teacher_pw 를 쓴다")
     ap.add_argument("--allow-remove", action="store_true",
                     help="지금 올라간 목록에서 카드가 빠지는 것을 알고도 진행")
@@ -161,9 +195,14 @@ def main():
     areas = load_areas()          # 분야·과목 목록도 함께 암호화해 넣는다
 
     # 낡은 tools.js 로 덮어써서 남의 카드를 지우는 사고를 막는다
-    old_names = read_deployed(a.pw)
+    if a.change_teacher:
+        from getpass import getpass
+        old_names = read_deployed(getpass("기존 교사 암호를 입력하세요 > "))
+    else:
+        old_names = read_deployed(a.pw)
     if old_names is None:
-        print("  ⚠ 지금 올라간 tools.enc 를 풀어 보지 못했습니다 — 목록 비교를 건너뜁니다.")
+        if os.path.exists(os.path.join(HERE, "tools.enc")):
+            raise SystemExit("기존 목록을 확인할 수 없습니다. 교사 암호와 개인함 키를 확인하세요.")
     else:
         new_names = [t.get("name") for t in tools]
         lost = [n for n in old_names if n not in set(new_names)]
@@ -183,7 +222,23 @@ def main():
                     "  정말로 빼려는 것이면 --allow-remove 를 붙이세요.")
             print("  --allow-remove 가 있어 그대로 진행합니다.")
 
-    payload = json.dumps({"tools": tools, "areas": areas},
+    # 개인함은 교사·학생 공용 목록, 공유용 키, 검색용 분야와 분리한다.
+    private = [t for t in tools if t.get("dist") == "개인" or t.get("pv")]
+    staff = [t for t in tools if t.get("dist") == "교사" and not t.get("pv")]
+    common = [t for t in tools if t.get("dist") in ("공개", "수업") and not t.get("pv")]
+    if len(private) + len(staff) + len(common) != len(tools):
+        raise SystemExit("배포 범위를 확인하세요. 공개 / 수업 / 교사 / 개인 중 하나로 지정해야 합니다.")
+    cats = {t.get("cat") for t in common + staff}
+    visible_areas = [[a[0], [c for c in a[1] if c in cats], *a[2:]]
+                     for a in areas if cats.intersection(a[1])]
+    tk = secrets.token_bytes(32)
+    tk_b64 = base64.b64encode(tk).decode()
+    private_salt = secrets.token_bytes(16)
+    vault_path = PENDING_PATH if a.change_private else KEY_PATH
+    vault = {"salt": base64.b64encode(private_salt).decode(), "iter": PRIVATE_ITER,
+             "data": seal_list(private_key(private_salt, vault_path), private)}
+    print("  공통 %d개 · 수업 준비용 %d개 · 개인함 %d개" % (len(common), len(staff), len(private)))
+    payload = json.dumps({"tools": common, "areas": visible_areas},
                          ensure_ascii=False, separators=(",", ":"))
     raw = payload.encode("utf-8")
     gz = gzip.compress(raw, 9)
@@ -213,7 +268,7 @@ def main():
     # 시크릿에서 뽑으므로 다시 빌드해도 바뀌지 않는다 - 바뀌면 나눠 준 링크가 전부 안 열린다.
     sk_b64 = base64.b64encode(hmac.new(MASTER, b"HONG-SHARE|v1", hashlib.sha256).digest()).decode()
     keys = [wrap(a.pw, {"ck": ck_b64, "sk": sk_b64, "exp": None, "role": "teacher", "label": "교사용",
-                        "ms": base64.b64encode(MASTER).decode(),
+                        "ms": base64.b64encode(MASTER).decode(), "tk": tk_b64,
                         "epoch": start.isoformat(), "weeks": nweeks,
                         "prefix": cfg["prefix"]})]
 
@@ -225,17 +280,18 @@ def main():
     # 학기 교사 코드 - 다른 잠긴 도구들과 같은 코드. sk 도 넣어야 [링크+QR] 이 학기 교사에게도 된다.
     sems = weekly.teacher_sems(cfg)
     for c, info in sems:
-        keys.append(wrap(c, dict(info, ck=ck_b64, sk=sk_b64)))
+        keys.append(wrap(c, dict(info, ck=ck_b64, sk=sk_b64, tk=tk_b64)))
     print(" 완료 (학기 교사 %d개: %s)" % (len(sems), ", ".join(i["sem"] for _, i in sems)))
     secrets.SystemRandom().shuffle(keys)         # 어느 것이 교사용인지 감춘다
 
-    io.open(os.path.join(HERE, "tools.enc"), "w", encoding="utf-8").write(json.dumps({
-        "v": 2, "cipher": "AES-GCM", "gz": True,
+    encrypted = json.dumps({
+        "v": 3, "cipher": "AES-GCM", "gz": True,
+        "staff": seal_list(tk, staff), "vault": vault,
         "kdf": {"name": "PBKDF2", "hash": "SHA-256", "iter": ITER,
                 "salt": base64.b64encode(salt).decode()},
         "data": base64.b64encode(body).decode(),
         "keys": keys,
-    }))
+    })
 
     # master.html 이 부르는 lock.js 주소에 빌드 표식을 박는다.
     # 안 하면 브라우저가 옛 lock.js 를 캐시에서 꺼내 쓴다.
@@ -243,21 +299,21 @@ def main():
     fp = os.path.join(HERE, "master.html")
     html = io.open(fp, encoding="utf-8").read()
     fixed = re.sub(r"lock\.js\?v=[A-Za-z0-9]*", "lock.js?v=" + build_id, html)
-    if fixed != html:
-        io.open(fp, "w", encoding="utf-8").write(fixed)
-
-    # master.html 에 목록이 남아 있지 않은지 스스로 확인한다
-    mh = io.open(os.path.join(HERE, "master.html"), encoding="utf-8").read()
-    for t in tools[:20]:
-        if t["name"] in mh:
-            raise SystemExit("master.html 에 도구 이름이 남아 있습니다: " + t["name"])
-    # 분야·과목 이름도 마찬가지다. 이 파일은 잠금이 가려 주지 못한다.
-    for area in areas:
-        if area[0] in mh:
-            raise SystemExit("master.html 에 분야 이름이 남아 있습니다: " + area[0])
-        for c in area[1]:
-            if c in mh:
-                raise SystemExit("master.html 에 과목 이름이 남아 있습니다: " + c)
+    # 자격증 검색·게임에 이미 쓰는 과목명은 유지하되 평문 노출이 늘어나면 막는다.
+    baseline = subprocess.check_output(["git", "show", "HEAD:master.html"], cwd=HERE).decode()
+    labels = [t["name"] for t in tools] + [c for area in areas for c in [area[0], *area[1]]]
+    for label in labels:
+        if fixed.count(label) > baseline.count(label):
+            raise SystemExit("master.html 에 도구·과목 이름이 추가됐습니다: " + label)
+    # 개인 도구는 기존 노출도 허용하지 않는다. 공유 및 게임용 별도 목차도 확인한다.
+    for filename in ("master.html", "game-art.js", "teach/items/catalog.js"):
+        with io.open(os.path.join(HERE, filename), encoding="utf-8") as f:
+            src = f.read()
+        for t in private:
+            url = t.get("url")
+            if (t["name"] in src or (t.get("repo") and t["repo"] in src)
+                    or (url and re.search(re.escape(url) + r"""(?=["'`\s<]|$)""", src))):
+                raise SystemExit(filename + " 에 개인 도구 정보가 남아 있습니다. 목록을 확인하세요.")
 
     # master.html 과 links/s.html 의 잠금 코드가 아직 같은지 확인한다.
     # 한쪽만 고치면 "내 화면에서는 되는데 받은 사람은 안 열리는" 일이 생긴다.
@@ -269,6 +325,16 @@ def main():
     except ImportError:
         pass
 
+    if open_list(private_key(private_salt, vault_path), vault["data"]) != private:
+        raise SystemExit("개인함 내용을 확인하지 못해 저장을 중단합니다.")
+    dest = os.path.join(HERE, "tools.enc")
+    with io.open(dest + ".tmp", "w", encoding="utf-8") as f:
+        f.write(encrypted)
+    if a.change_private:
+        os.replace(PENDING_PATH, KEY_PATH)
+    os.replace(dest + ".tmp", dest)
+    if fixed != html:
+        io.open(fp, "w", encoding="utf-8").write(fixed)
     cur = weekly.this_week(cfg)
     print("  도구 %d개 · 원본 %dKB -> gzip %dKB -> tools.enc %dKB"
           % (len(tools), len(raw) // 1024, len(gz) // 1024,

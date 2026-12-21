@@ -89,7 +89,7 @@
   .cmeta .dist{font-size:10px;font-weight:800;border-radius:999px;padding:1px 7px;white-space:nowrap}
   .d-공개{color:var(--ok);border:1px solid var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
   .d-수업{color:var(--quiz);border:1px solid var(--quiz);background:color-mix(in srgb,var(--quiz) 14%,transparent)}
-  .d-개인{color:#a78bfa;border:1px solid #a78bfa;background:color-mix(in srgb,#a78bfa 16%,transparent)}
+  .d-교사{color:#bca8ff;border:1px solid #a78bfa;background:color-mix(in srgb,#a78bfa 16%,transparent)}
   .cmeta .flag{font-size:11px;cursor:help}
   .item.card.flagged{border-color:color-mix(in srgb,#ef4444 45%,var(--line))}
   .related-tools{display:grid;gap:3px;margin-top:5px;padding-top:5px;border-top:1px solid var(--line)}
@@ -107,7 +107,7 @@
   .dfilter button.on{background:var(--accent);border-color:var(--accent);color:#fff}
   .dfilter button[data-d="공개"].on{background:var(--ok);border-color:var(--ok);color:#0f1420}
   .dfilter button[data-d="수업"].on{background:var(--quiz);border-color:var(--quiz);color:#0f1420}
-  .dfilter button[data-d="개인"].on{background:#a78bfa;border-color:#a78bfa;color:#0f1420}
+  .dfilter button[data-d="교사"].on{background:#a78bfa;border-color:#a78bfa;color:#0f1420}
   /* QR 모달 (개별 도구 전달) */
   .modal{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;z-index:60;padding:18px}
   .modal.on{display:flex}
@@ -200,7 +200,7 @@
   .hubTop h1{font-size:22px;letter-spacing:-.6px;margin:0}
   .hubTop a,.shortcuts button,.favstar,#goShare,.hubLine button{padding:8px 12px;min-height:38px;display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:13px;text-decoration:none;font-weight:650;cursor:pointer;color:#d9e5fe;background:var(--card2);border:1px solid #394964;border-radius:9px}
   .hubTop a{background:#153934;border-color:#23564b;color:#83edd0}
-  .hubTop nav{display:flex;gap:7px}
+  .hubTop nav{display:flex;flex-wrap:wrap;gap:7px}
   .hubTop small{color:var(--dim);font-size:13px;font-weight:500;letter-spacing:0}
   .hubTop a:hover,.shortcuts button:hover,.favstar:hover,.hubLine button:hover,.tilesHub button:hover{border-color:#adc9ff}
   .finder{padding:20px}
@@ -293,6 +293,27 @@
   @media(max-width:355px){.paths button{font-size:12px}.paths #gameCount{font-size:11px;margin-left:2px}}
   body.game-view #wkbox{display:none!important}
   #gameShelf[hidden]{display:none!important}
+  #vaultBtn,#vault button{font:inherit;font-weight:650;font-size:14px;border:1px solid #49597a;background:#25324b;color:var(--tx);border-radius:9px;padding:8px 12px;cursor:pointer}
+  #vaultBtn{font-size:13px;color:#d7caff;border-color:#67588b;background:#2d2843}
+  #vaultBtn:hover,#vault button:hover,#vaultList a:hover{border-color:#c4adff}
+  #vaultBtn[hidden],#vault [hidden]{display:none!important}
+  body:has(#vault[open]){overflow:hidden}
+  #vault{width:min(420px,94vw);max-width:none;max-height:88dvh;background:var(--card);color:var(--tx);border:1px solid #4a5671;border-radius:18px;padding:0;box-shadow:0 24px 80px #0008;word-break:keep-all;overflow-wrap:anywhere}
+  #vault::backdrop{background:#070c19ce}
+  #vault:has(#vaultList:not([hidden])){width:min(720px,94vw)}
+  #vault header{position:sticky;top:0;background:var(--card);display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
+  #vault h2{font-size:19px;margin:0}
+  #vaultForm,#vaultList{padding:18px 20px}
+  #vault p{margin:0 0 14px;font-size:14px;color:#bcc9df}
+  #vaultPw{background:var(--bg);color:var(--tx);width:100%;padding:12px;font-size:16px;border:1px solid #53658c;border-radius:9px}
+  #vaultSubmit{width:100%;margin-top:12px;background:#c5b3ff!important;color:#211b35!important;min-height:44px}
+  #vaultMsg:not(:empty){margin-top:10px;color:#ffcc98;font-size:14px}
+  #vaultList h3{font-size:14px;color:#cebfff;margin:16px 0 7px}
+  #vaultList nav{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(275px,100%),1fr))}
+  #vaultList a{display:block;padding:12px;background:var(--card2);border:1px solid #37486a;border-radius:10px;font-size:15px;color:var(--tx);text-decoration:none;font-weight:650}
+  #vaultList small{font-size:13px;line-height:1.5;font-weight:400;color:#b8c7dd;display:block;margin-top:5px}
+  @media(max-width:450px){.hubTop nav{gap:5px}#vaultBtn,#teacherShareBtn,.hubTop nav a{padding-inline:7px;font-size:12px}}
+  @media print{#vault,#vaultBtn{display:none!important}}
 
 </style>
 <link rel="stylesheet" href="teach/share.css?v=1218c">
@@ -302,6 +323,7 @@
   <div class="hubTop">
     <h1>링크 허브 <small id="hubCount"></small></h1>
     <nav aria-label="수업 길잡이"><a href="semester/course-order.html" target="_blank" rel="noopener">과목별 수업 순서 ↗</a>
+<button type="button" id="vaultBtn" hidden aria-haspopup="dialog" aria-controls="vault">🔒 개인함</button>
 <button id="teacherShareBtn" type="button" hidden aria-haspopup="dialog" aria-controls="teacherShare"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></svg>교사에게 공유</button>
   </nav>
   </div>
@@ -336,7 +358,7 @@
         <button data-d="전체" class="on">전체</button>
         <button data-d="공개">공개</button>
         <button data-d="수업">수업</button>
-        <button data-d="개인">개인</button>
+        <button data-d="교사" hidden>교사용</button>
         <span class="hint" id="dinfo" style="margin:0;align-self:center"></span>
       </div>
       <div class="row">
@@ -483,6 +505,16 @@
   </div>
 </div>
 
+<dialog id="vault" aria-labelledby="vaultTitle">
+  <header><h2 id="vaultTitle">개인함</h2><button id="vaultClose" type="button">닫기</button></header>
+  <form id="vaultForm" autocomplete="off">
+    <p>개인함 전용 비밀번호를 입력하세요. 이 브라우저에 저장하지 않습니다.</p>
+    <input id="vaultPw" type="password" autocomplete="off" aria-label="개인함 비밀번호" placeholder="개인함 비밀번호" required>
+    <button id="vaultSubmit" type="submit">개인함 열기</button>
+    <div role="status" id="vaultMsg"></div>
+  </form>
+  <div id="vaultList" hidden></div>
+</dialog>
 <dialog id="teacherShare" aria-labelledby="tsTitle" aria-describedby="tsHelp">
   <div class="ts-head">
     <div><h2 id="tsTitle">교사에게 공유</h2>
@@ -531,18 +563,18 @@
   </div>
 </dialog>
 <script src="semester/practice/catalog.js"></script>
-<script src="lock.js?v=d2e1c003"></script>
+<script src="lock.js?v=c4f4648a"></script>
 <!-- 남이 만든 라이브러리는 vendor/ 에 직접 담아 두고 여기서만 부릅니다.
      예전에는 cdn.jsdelivr.net 에서 받아 썼는데, 학교 망이 막으면 QR이 안 만들어졌고
      암호를 넣는 이 화면에서 남의 서버 코드가 같이 도는 것도 마음에 걸렸습니다.
      자세한 내용과 새 버전으로 바꾸는 방법은 vendor/README.txt 에 있습니다. -->
 <script src="vendor/lz-string-1.5.0.min.js"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
-<script src="../links/subject-games.js?v=1217g1"></script>
+<script src="../links/subject-games.js?v=1221p1"></script>
 <script src="teach/courses.js?v=1218b"></script>
-<script src="teach/materials.js?v=1218d"></script>
+<script src="teach/materials.js?v=1221p1"></script>
 <script src="teach/share.js?v=1218c"></script>
-<script src="game-art.js?v=1217c"></script>
+<script src="game-art.js?v=1221p1"></script>
 <script src="game-shelf.js?v=1217a"></script>
 <script type="text/plain" id="hubsrc">
 const GH_USER = "hongyul67-cpu";
@@ -567,7 +599,7 @@ const CATEGORIES = [];
 AREAS.forEach(function(a){ a[1].forEach(function(c){ CAT_AREA[c]=a[0]; CATEGORIES.push(c); }); });
 const TYPE_ORDER = { "게임":0, "개념":1, "문제풀이":2 };
 
-let TOOLS = window.HUB_TOOLS || [];   /* tools.enc 에서 복호화된 목록 (원본은 로컬 tools.js) */
+const TOOLS = (window.HUB_TOOLS || []).filter(t => t.dist !== '개인' && !t.pv);
 
 /* ══════════ 공유 잠금 (2026-09-11) ══════════
    [링크+QR] 과 [HTML 내보내기] 로 나가는 도구 목록은 공유 키(sk)로 암호화한다.
@@ -886,7 +918,7 @@ const hubGroups=[
   ['설비 · 운송','공조, 가스, 드론, 항공, 철도','#ffcb8b'],
   ['정보 · 기초','컴퓨터, 기초 학습, 공업 일반','#c3b5ff'],
   ['진로 · 취업','직업생활, AI, NCS, 면접','#ffaab9'],
-  ['교사 · 학급','학급, 상담, 시간표, 행정','#87dce9'],
+  ['교사 · 학급','실습과제, 결과수집, 학급 활동','#87dce9'],
   ['전기 · 전자','전기, 전자회로, 디지털 논리, 신재생','#f4d07d'],
   ['기타 · 관리','허브, 관리 도구, 기타 자료','#becbe4']
 ];
@@ -894,7 +926,6 @@ const menus=[...document.querySelectorAll('.shortcuts [data-kind]')];
 const pressed=(el,v)=>el.setAttribute('aria-pressed',String(v));
 function hubKind(t){
   const cat=t.cat||'기타', a=CAT_AREA[cat]||'';
-  if(/시간표.*결보강|마이스터고 신청서|화면 캡처/.test(t.name))return '5';
   if(/반도체설비보전|자동화설비|스마트공장|공유압|시퀀스 제어/.test(cat))return '1';
   if(/전기기능사|전자 회로|디지털 논리 회로|전자 기계|신재생에너지/.test(cat))return '6';
   if(a.includes('📐')||a.includes('🔩'))return '0';
@@ -1145,7 +1176,7 @@ function applySearch(){
   qClr.style.display=q?'block':'none';
   menus.forEach(btn=>pressed(btn,btn.dataset.kind===k));
   let total=0;
-  const dist={공개:0,수업:0,개인:0};
+  const dist={공개:0,수업:0,교사:0};
   rows.forEach(o=>{
     const show=hit(o)&&(!onlyLessons.checked||o.lesson)&&(curDist==='전체'||o.t.dist===curDist)&&(tokens.every(word=>o.text.includes(word))||certHits.some(c=>c.match(o.t)));
     o.item.style.display=show?'':'none';
@@ -1180,7 +1211,7 @@ function applySearch(){
   noHit.style.display=total||home||route.links.length?'none':'block';
   noHit.textContent=filtered?'조건에 맞는 도구가 없습니다. 처음으로 돌아가 필터를 지워 보세요.':k==='fav'?'자주 쓰는 도구에서 ☆ 즐겨찾기를 누르면 여기에 모입니다.':k==='picked'?'공유할 도구의 체크 상자를 눌러 담아 주세요.':'검색 결과가 없습니다. 과목이나 도구 이름의 일부로 찾아 보세요.';
   byId('resultTitle').textContent=home?'분야를 고르거나 전체에서 검색하세요':(q?'전체 검색':groupName(k))+' · '+total+'개'+(curDist!=='전체'?' · '+curDist:'')+(onlyLessons.checked?' · 수업 자료':'');
-  byId('dinfo').textContent=home?'':('공개 '+dist.공개+' · 수업 '+dist.수업+' · 개인 '+dist.개인);
+  byId('dinfo').textContent=home?'':('공개 '+dist.공개+' · 수업 '+dist.수업+(HubLock.role()==='teacher'?' · 교사용 '+dist.교사:''));
   byId('selAll').textContent='목록 '+total+'개 담기';
   if(route.caption)byId('resultTitle').textContent=route.caption+(route.cert?.items.length?' · '+total+'개':'');
   if(q&&route.links.length)byId('resultTitle').textContent='기존 도구 '+total+'개 · 전용 실습 '+route.links.length+'건';
@@ -1797,6 +1828,82 @@ document.getElementById("pwreset").onclick = function(){
   if (typeof HubLock !== "undefined") HubLock.forget();
 };
 
+// 개인함은 허브 카드·즐겨찾기·공유 목록에 등록하지 않는다.
+function setupVault(){
+  const get=id=>document.getElementById(id);
+  const dialog=get('vault'), form=get('vaultForm'), pw=get('vaultPw'), list=get('vaultList');
+  const msg=get('vaultMsg'), submit=get('vaultSubmit'), close=get('vaultClose');
+  let generation=0, timer;
+  function clear(){
+    generation++;
+    clearTimeout(timer);
+    pw.value=''; msg.textContent=''; submit.disabled=false;
+    list.replaceChildren(); list.hidden=true; form.hidden=false;
+    close.textContent='닫기';
+  }
+  function lock(){
+    clear();
+    if(dialog.open) dialog.close();
+  }
+  function restartTimer(){
+    clearTimeout(timer);
+    timer=setTimeout(lock,5*60*1000);
+  }
+  get('vaultBtn').hidden=false;
+  get('vaultBtn').onclick=()=>{
+    clear(); dialog.showModal(); pw.focus(); restartTimer();
+  };
+  close.onclick=lock;
+  dialog.oncancel=clear;
+  dialog.addEventListener('click',e=>{
+    if(e.target===dialog){
+      const r=dialog.getBoundingClientRect();
+      if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom) lock();
+    }
+  });
+  for (const event of ['keydown','pointerdown','scroll','input']) dialog.addEventListener(event,restartTimer);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden && dialog.open) lock();});
+  window.addEventListener('pagehide',lock);
+  form.onsubmit=async e=>{
+    e.preventDefault();
+    if(submit.disabled)return;
+    const request=++generation;
+    submit.disabled=true; msg.textContent='확인 중…';
+    try{
+      const result=HubLock.unlockVault(pw.value.trim().normalize('NFC'));
+      pw.value='';
+      const items=await result;
+      if(request!==generation || !dialog.open)return;
+      const frag=document.createDocumentFragment(), groups=new Map();
+      const note=document.createElement('p');
+      note.textContent='이 목록은 공유에 포함되지 않습니다. 다른 탭으로 이동하거나 5분간 사용하지 않으면 다시 잠깁니다.';
+      frag.append(note);
+      for(const t of items){
+        const group=t.cat||'기타';
+        if(!groups.has(group)){
+          const heading=document.createElement('h3'), nav=document.createElement('nav');
+          heading.textContent=group; groups.set(group,nav); frag.append(heading,nav);
+        }
+        const a=document.createElement('a'), url=new URL(toolUrl(t));
+        if(url.protocol!=='https:')continue;
+        a.href=url.href; a.target='_blank'; a.rel='noopener noreferrer';
+        a.textContent=(t.emoji||'')+' '+t.name+' ↗';
+        if(t.desc){
+          const details=document.createElement('small');
+          details.textContent=t.desc.replace(/<\/?b>/g,''); a.append(details);
+        }
+        groups.get(group).append(a);
+      }
+      list.replaceChildren(frag); form.hidden=true; list.hidden=false;
+      close.textContent='다시 잠그기'; close.focus(); restartTimer();
+    }catch(err){
+      if(request!==generation)return;
+      msg.textContent=err.name==='OperationError'?'개인함 비밀번호를 다시 확인하세요.':'개인함을 열지 못했습니다. 새로고침 후 다시 시도하세요.';
+      submit.disabled=false; pw.focus();
+    }
+  };
+}
+
 /* 잠금이 풀리기 전에는 위 본체가 돌지 않는다(type="text/plain").
    암호가 맞으면 그때 진짜 script 로 바꿔 넣어 실행시킨다.
 
@@ -1811,11 +1918,13 @@ if (typeof HubLock === "undefined") {
   el.textContent = document.getElementById("hubsrc").textContent;
   document.body.appendChild(el);
   document.getElementById("teacherShareBtn").hidden = HubLock.role() !== "teacher";
+  document.querySelector('[data-d="교사"]').hidden = HubLock.role() !== "teacher";
+  if (HubLock.hasVault?.()) setupVault();
   wkFill();                       // 아래쪽 주간 코드 카드 채우기
   verFill();                      // 버전·점검 정보 채우기
 });
 
-/* 버전 표시 — 빌드 표식(lock.js?v=d2e1c003)과 실제 도구 수를 그대로 읽어 쓴다.
+/* 버전 표시 — 빌드 표식(lock.js?v=c4f4648a)과 실제 도구 수를 그대로 읽어 쓴다.
    숫자를 손으로 적어 두면 실제와 어긋나므로 화면에서 직접 센다.
    함수 선언이라 호이스팅되므로 위 mount 보다 늦게 적혀 있어도 된다. */
 function verFill(){
