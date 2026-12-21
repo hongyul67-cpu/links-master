@@ -28,7 +28,7 @@ function validProfile(p,k){
  if(p.last!==''&&!valid(p.last))return false;
  for(const [id,t] of Object.entries(p.stats))if(!valid(id)||!t||!natural(t.oxBest??0,4)||!natural(t.best,8)||!natural(t.stars??0,3)||t.repair!=null&&(typeof t.repair!=="object"||Object.values(t.repair).some(n=>!natural(n,2)))||![t.play,t.correct,t.rounds,t.best].every(i=>natural(i))||!ns(t.missed,7))return false;
  for(const [id,r] of Object.entries(p.runs)){
-  if(!valid(id)||!p.stats[id]||!r||!natural(r.mode??0,3)||!natural(r.focus??0,4)||!natural(r.burst??0,16)||!ns(r.queue,7)||!r.queue.length||!natural(r.i,r.queue.length-1)||!ns(r.order,3)||r.order.length<2||!r.order.includes(r.queue[r.i]%4)||!(r.answer===-1||natural(r.answer,3))||!ns(r.towers,9)||r.towers.length!==3||!ns(r.cards,5)||r.cards.length!==3||![r.d,r.s,r.pet,r.enemy].every(i=>natural(i,2)))return false;
+  if(!valid(id)||!p.stats[id]||!r||!natural(r.encounters??0,4095)||!natural(r.target??0,2)||!natural(r.mode??0,3)||!natural(r.focus??0,4)||!natural(r.burst??0,16)||!ns(r.queue,7)||!r.queue.length||!natural(r.i,r.queue.length-1)||!ns(r.order,3)||r.order.length<2||!r.order.includes(r.queue[r.i]%4)||!(r.answer===-1||natural(r.answer,3))||!ns(r.towers,9)||r.towers.length!==3||!ns(r.cards,5)||r.cards.length!==3||![r.d,r.s,r.pet,r.enemy].every(i=>natural(i,2)))return false;
   if(![r.points,r.combo,r.hits,r.hp,r.foe,r.max,r.charge,r.guard,r.cool,r.peak,r.reward,r.active].every(i=>natural(i,9999))||typeof r.log!=='string'||r.log.length>300)return false;
  }
  return true;
@@ -129,6 +129,7 @@ function action(p,k,r,n){
  if(bonusRound(r))return catchDrone(p,r,0);
  const option=controls(k,p,r)[n];
  if(!option||option[2]>r.charge||k==='port'&&n===2&&r.cool)return;
+ r.target=r.enemy;r.encounters=(r.encounters||0)|(1<<opponent(k,r));
  r.charge-=option[2];r.acted=true;
  const power=boost(p),mods=inventory(p).rank;
  if(k==='forge'){

@@ -11,7 +11,7 @@ const friendCount=p=>p.xpPet.filter(n=>n>=0).length;
 const tag=(t,s)=>`<a class="chip" href="#solo${s?'/'+s:''}">${esc(t)}</a>`;
 function creditBattle(k,r){
  const p=profiles[k];if(!p)return;
- r.petMetal=3+r.points+(r.catches||0);
+ recordWin(k,p,r);r.petMetal=3+r.points+(r.catches||0);
  p.metal+=r.petMetal;p.xp+=2*r.points+2;p.xpPet[p.active]+=2*r.points+2;p.duel=(p.duel||0)+1;
  if(!p.last)p.last='#solo/'+k+'/crew';save(k)
 }
@@ -230,7 +230,7 @@ function playRoom(){
 function paintSolo(){
  const {p,k,hash,mode,run,t,data,lesson}=so;
  if(!p||p!==profiles[k]||hash!==location.hash)return;
- $main.innerHTML=soloNav()+(run?playRoom():mode==='room'?atelier():mode==='crew'?crewRoom()+collectedLessons():mode==='games'?gameMenu():t&&mode==='cbt'?testPage(k,p):t&&mode==='learn'?learnExam(k,p):lesson?lessonRoom():data&&/^u\d+$/.test(mode)?unitMenu():catalogue())
+ $main.innerHTML=soloNav()+(run?playRoom():mode==='room'?atelier():mode==='crew'?crewRoom()+rivalGuide(k,p)+collectedLessons():mode==='games'?gameMenu():t&&mode==='cbt'?testPage(k,p):t&&mode==='learn'?learnExam(k,p):lesson?lessonRoom():data&&/^u\d+$/.test(mode)?unitMenu():catalogue())
 }
 async function animatePuzzle(run,model){
  const current=so,bot=run.kind==='robot',pause=ms=>new Promise(res=>setTimeout(res,ms)),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;

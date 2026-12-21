@@ -1,4 +1,24 @@
 .battle .rival{transform-origin:50% 75%;animation:waitEnemy 2.6s ease-in-out infinite}
+.bot.adversary{display:block;width:100%;aspect-ratio:1;background-image:url(rivals.png);background-size:400% 300%;background-repeat:no-repeat;transform-origin:50% 85%}
+.sOpponents{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.sOpponents .sCard{padding:12px 6px;gap:8px;justify-items:center;text-align:center}.sOpponents .bot{width:min(85%,146px);animation:none}
+.sOpponents .unknown .bot{opacity:.6;filter:grayscale(.93)}.sOpponents .discovered b{color:#ffe790}
+@media(max-width:540px){.sOpponents{gap:6px}.sOpponents h3{font-size:14px}.sOpponents small{font-size:11px}}
+.battle:not(.hit) .roll{animation:rRoll 1.4s infinite}
+.battle:not(.hit) .leap{animation:rLeap 1.85s infinite}
+.battle:not(.hit) .hover{animation:rHover 1.6s ease-in-out infinite}
+.battle:not(.hit) .rush{animation:rRush 2.4s infinite}
+.battle:not(.hit) .scuttle{animation:rScuttle 1.35s infinite}
+.battle:not(.hit) .float{animation:rFloat 2.8s ease-in-out infinite}
+.battle:not(.hit) .swim{animation:rSwim 2.6s ease-in-out infinite}
+@keyframes rRoll{15%,65%{transform:translateY(-2%) rotate(2deg)}35%,75%{transform:rotate(-1deg)}}
+@keyframes rLeap{34%,78%{transform:scale(1.04,.94)}50%,59%{transform:translate(9%,-13%) rotate(-6deg)}}
+@keyframes rHover{50%{transform:translate(-6%,-12%) rotate(6deg)}}
+@keyframes rRush{26%{transform:translateX(-6%) rotate(-4deg)}40%,46%{transform:translateX(13%) rotate(2deg)}}
+@keyframes rScuttle{25%,65%{transform:translate(6%,-2%) rotate(3deg)}45%,80%{transform:translateX(-3%) rotate(-3deg)}}
+@keyframes rFloat{50%{transform:translateY(-12%) scale(1.05,.96)}}
+@keyframes rSwim{25%{transform:rotate(-5deg) translateY(-8%)}65%{transform:translateX(14%) rotate(3deg)}}
+
 .battle.forge .rival{animation:advance 3s ease-in-out infinite}
 .battle.hit .rival{animation:recoil .72s ease-out both}
 .battle.hit.counter .rival{animation:counterMove 1.05s ease-out both}

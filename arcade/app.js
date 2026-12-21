@@ -107,7 +107,7 @@ function tower(i,n){
 function arena(){
  const {k,p,u}=ctx,r=p.runs[u.id],forge=k==='forge',fab=k==='fab',port=k==='port',pulse=k==='pulse';
  if(bonusRound(r)||r.shot>=0)return bonusView(k,p,r);
- const player=port?r.pet:2,enemy=port?r.enemy:3;
+ const player=port?r.pet:2,enemy=port?r.enemy:3,foeId=opponent(k,r);
  const heroName=port?names[player]:fab?'졸라맨 +'+p.gear:pulse?'볼트 덱':'기지';
  const hp=(name,v,m)=>`<div class="life"><strong>${name}　${v}/${m}</strong><i><em style="width:${v/m*100}%"></em></i></div>`;
  const ready=r.answer>=0&&!r.acted,hit=r.acted&&!!r.log&&!r.log.includes('남은 문제');
@@ -116,9 +116,9 @@ function arena(){
  const opts=controls(k,p,r),power=powerText(k,ctx.s);
  return `<section class="battle ${k} ${hit?'hit':''} ${hit&&r.counter?'counter':''} ${r.mode===3?'bossFoe':''}">
  <div class="field">${sky(k)}
- <div class="hud">${hp(heroName,r.hp,forge?5:100)}<b>${r.acted?r.hp?(r.foe?'턴 완료':'승리!'):'전투 종료':info.replace('적 공격',intent)}</b>${forge?`<div>웨이브 ${r.i+1} / ${r.queue.length}</div>`:hp(port?names[enemy]:'드릴 전차',r.foe,r.max)}</div>
+ <div class="hud">${hp(heroName,r.hp,forge?5:100)}<b>${r.acted?r.hp?(r.foe?'턴 완료':'승리!'):'전투 종료':info.replace('적 공격',intent)}</b>${forge?`<div>${rivalNames[foeId]} ${r.i+1} / ${r.queue.length}</div>`:hp(rivalNames[foeId],r.foe,r.max)}</div>
  ${forge?r.towers.map((n,i)=>tower(i,n)).join(''):`<div class="ally">${fab?stick():sprite(player)}</div>`}
- <div class="rival ${r.foe?'':'gone'}">${sprite(enemy)}</div>
+ <div class="rival ${r.foe?'':'gone'}">${opponentSprite(foeId)}</div>
  ${hit?`<div class="flash"></div><i class="impactNum">−${r.dmg||0}</i>${r.counter?`<i class="backFire"></i><i class="impactNum returnHit">−${r.counter}</i>`:''}`:''}
  <div class="badge">Lv.${level(p)}　·　${p.xp} XP　·　⚡ ${r.charge}</div>
  ${fab?`<button class="upgrade" data-cmd="gear"></button>`:''}
@@ -168,7 +168,7 @@ function result(r){
  const {u,p,c,k}=ctx,t=p.stats[u.id],next=c.units[c.units.indexOf(u)+1];
  $main.innerHTML=gameNav()+`<section class="result panel"><div class="cast">${hero(k,p)}</div><p class="eyebrow">${r.hp&&!r.foe?'전투 승리':'학습 완료'}</p>
  <h1>${u.name}　${r.points} / ${r.queue.length}</h1><p>최고 ${r.peak}연속 정답　·　단원 오답 ${t.missed.length}개</p><p class="loot">완주 부품 ◆ +${r.loot}${r.bonusTotal?' · 드론 '+(r.catches||0)+'회 포획 ◆ +'+r.bonusTotal:''}　${'★'.repeat(t.stars||0)} ${t.boss?'🏆 보스 격파':''}</p>${t.missed.length?'<small>틀린 문항을 두 번 맞히면 오답 목록에서 졸업합니다.</small>':''}${xp(p)}
- <div class="row">${t.missed.length?'<button class="prime" data-cmd="review">오답만 복습</button>':''}<a class="chip" href="${pathOf(u.id)}">다시 배우기</a><a class="chip" href="#solo/${ctx.s}/crew">과목 동료 · 부품 +${r.petMetal} ›</a>${next?`<a class="chip" href="${pathOf(next.id)}">다음 단원 · ${next.name} ›</a>`:`<a href="#${k}">다른 분야 ›</a>`}${lessonLink(u)}</div></section>`;
+ ${r.discoveries?.length?`<p class="loot">상대 도감 등록　${r.discoveries.join(' · ')}</p>`:''}<div class="row">${t.missed.length?'<button class="prime" data-cmd="review">오답만 복습</button>':''}<a class="chip" href="${pathOf(u.id)}">다시 배우기</a><a class="chip" href="#solo/${ctx.s}/crew">과목 동료 · 부품 +${r.petMetal} ›</a>${next?`<a class="chip" href="${pathOf(next.id)}">다음 단원 · ${next.name} ›</a>`:`<a href="#${k}">다른 분야 ›</a>`}${lessonLink(u)}</div></section>`;
  ring(true)
 }
 document.addEventListener('change',e=>{
