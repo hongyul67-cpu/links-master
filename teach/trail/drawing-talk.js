@@ -30,7 +30,7 @@ main{display:grid;gap:13px}
 section{background:white;border-radius:13px;border:1px solid #d9e5ed;padding:15px 19px}
 section>small{color:#266784;display:block;margin-bottom:5px}
 h3,p{margin:0}h3{font-size:1.1em;line-height:1.48}
-section+section p{margin:3px 0}
+section+section p{margin:3px 0;white-space:pre-line}
 section:last-child{background:#e2f4ef;border-color:#b0dbd1;color:#134844}
 section:last-child>small{color:#13665e}
 details{margin-top:12px}
@@ -102,6 +102,26 @@ function compareRecords(terms,id){
  }
  draw();return panel;
 }
+// 같은 장의 수업 문제를 한 번만 채점한다. 점수나 제출 기록에 포함하지 않는다.
+function lessonChoices(quiz,reason){
+ const [options,key]=quiz,box=el('div'),choices=el('div'),feedback=el('div');
+ const order=options.map((_,i)=>i);
+ for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+ choices.className='case-choices';feedback.className='case-feedback';feedback.setAttribute('aria-live','polite');
+ for(const k of order){
+  const b=button(options[k],()=>{
+   for(const [pos,option] of [...choices.children].entries()){
+    option.disabled=true;
+    if(order[pos]===key)option.className='yes'
+   }
+   if(k!==key)b.className='no';
+   feedback.append(el('b',k===key?'맞았습니다':'다시 비교해요'),el('p',reason));
+  });
+  choices.append(b)
+ }
+ box.append(choices,feedback);
+ return box
+}
 export async function showExample(origin,page,slide,load){
  if(document.getElementById('drawing-talk-host'))return;
  const data=await(library ||= load().catch(err=>{library=null;throw err}));
@@ -130,9 +150,11 @@ export async function showExample(origin,page,slide,load){
  if(data.stories){
   block('이 단원에서 해 보기',compareRecords(entry[4],id));
  }
- block(data.stories?(level==='단원 적용'?'01　단원 적용 사례':'01　관련 분야 확장 사례'):'01　상황 제시',el('h3',job));
- block('02　칠판에서 설명하기',el('p',explain));
- const q=block('03　조건을 바꿔 묻기',el('h3',ask)),fold=el('details'),summary=el('summary','풀이 보기');
+ const quiz=data.stories&&entry[5];
+ block(quiz?'01　수업에서 풀어 본 문제':data.stories?'01　단원 적용 사례':'01　상황 제시',el('h3',job));
+ if(quiz)block('02　보기에서 하나 고르기',lessonChoices(quiz,reason));
+ else block('02　칠판에서 설명하기',el('p',explain));
+ const q=block(quiz?'03　짝과 설명하기':'03　조건을 바꿔 묻기',el('h3',ask)),fold=el('details'),summary=el('summary','풀이 보기');
  fold.append(summary,el('p',reason));
  fold.ontoggle=()=>{summary.textContent=fold.open?'풀이 접기':'풀이 보기';if(fold.open)fold.scrollIntoView({block:'nearest'})};
  q.append(fold);body.append(main);

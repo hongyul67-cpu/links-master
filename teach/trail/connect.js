@@ -248,7 +248,7 @@
         const slide=moduleMode?'*':sheet.dataset.trailSlide;
         b.disabled=true;
         try{
-          const api=await import(new URL('drawing-talk.js?v=4',base).href);
+          const api=await import(new URL('drawing-talk.js?v=5',base).href);
           await api.showExample(b,here,slide,()=>get(drawing?'drawing-talk':'field-talk'));
           b.textContent='수업 예시';
         }catch{b.textContent='예시 다시 열기'}

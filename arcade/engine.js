@@ -165,7 +165,15 @@ function collect(p){
 }
 const cost=p=>Math.ceil(22*1.35**Math.min(28,p.gear));
 const deck=[['낙뢰','피해 22',3,22,0],['축전','피해 10 · 충전 2',0,10,0],['차폐','피해 9 · 방어 20',2,9,20],['공진','피해 13 · 다음 공격 +12',2,13,0],['과부하','피해 37',5,37,0],['정비','피해 8 · 회복 16',1,8,0]];
-const incoming=r=>(r.mode===3?3:0)+[10,20,12,24][r.i%4]+(r.d-1)*4+(r.fx?.boss&&r.i>=r.count/2?4:0);
+// 긴 카드전과 기술전은 체력 100을 끝까지 나눠 쓴다. 연속 정답일 때만 적 공격을 제한한다.
+function lessonGuard(r){
+ if(!r.island||r.count<=8||!['pulse','port'].includes(r.fx?.kind)||r.practice[r.i]!==1||r.combo<2)return 0;
+ return Math.floor(96/r.count)
+}
+function incoming(r){
+ const hit=(r.mode===3?3:0)+[10,20,12,24][r.i%4]+(r.d-1)*4+(r.fx?.boss&&r.i>=r.count/2?4:0);
+ return Math.min(hit,lessonGuard(r)||hit)
+}
 const armorKind=r=>r.fx?.kind==='forge'?routePattern(r):r.i%3;
 const swarm=r=>Math.max(2,Math.ceil((r.i+1)*[1.4,1.88,2.22][r.d]))+(armorKind(r)===2?2:0)+(r.mode===3||r.fx?.boss?2:0)+(r.fx?.kind==='forge'&&r.practice[r.i]===-1?3:0);
 const fort=r=>r.towers[0]*(armorKind(r)===1?3:1)+r.towers[1]*2+r.towers[2]*(armorKind(r)===2?5:1)+(r.fx?.defense||0);

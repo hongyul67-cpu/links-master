@@ -75,6 +75,10 @@ function routeHit(k,r,n){
  return n<3&&[[0,4],[1,3],[2,5]][i].includes(r.cards[n])
 }
 function routeHint(k,r){
+ const guard=lessonGuard(r);
+ return (guard?'연속 정답 방어 · ':'')+routeAdvice(k,r)
+}
+function routeAdvice(k,r){
  const i=routePattern(r);
  if(k==='forge')return ['일반 · 쌍열포','군집 · 속사포','중장갑 · 파쇄포'][i]+'로 대응';
  if(k==='pulse')return ['노출 · 낙뢰 또는 과부하','전력 부족 · 축전 또는 공진','역류 · 차폐 또는 정비'][i]+' 연계 +7';
