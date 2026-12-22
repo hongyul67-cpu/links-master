@@ -20,6 +20,7 @@
 .fxUnit.boss{outline:1px solid #ffc355ab}
 .fxUnit .fxActor *,.fxNext .fxActor *,.fxLine .fxActor *{animation:none}
 .fxLocker{margin:10px 0;background:#102237;border-radius:14px;border:1px solid #30445d;overflow:hidden}
+.fxCount{display:none}
 .fxLocker>summary{display:flex;align-items:center;gap:10px;list-style:none;padding:6px 14px;cursor:pointer}
 .fxLocker>summary::-webkit-details-marker{display:none}
 .fxLocker>summary>.fxActor{width:51px;height:51px;flex:none}
@@ -119,8 +120,29 @@
  .fxHint,.fxMoves{font-size:12px;gap:4px;padding:5px}.fxHint button{font-size:11px;padding:4px;max-width:47%}
  .fxMoves button{font-size:12px;padding:6px 1px;gap:4px}.fxMoves small,.fxMoves b span{font-size:10px}.fxMoves .fxWeak i{padding:1px 2px;font-size:10px}
  .fxProgress{min-width:0;grid-template-columns:auto;gap:3px}.fxProgress small{font-size:11px}
- .fxLocker>summary{gap:7px;padding:7px}.fxLocker>summary>span{display:none}.fxLocker>summary>b{font-size:12px}
+ .fxLocker>summary{gap:7px;padding:7px}.fxLocker>summary>span{display:none}.fxCount{display:block;color:#ffdf87;font-size:13px}.fxLocker>summary>b{font-size:12px}
  .fxChips button{font-size:12px;padding:6px}.fxLine,.fxRegions{grid-template-columns:repeat(3,1fr)}.fxLine svg{height:63px}
  .fxResult{gap:6px;flex-wrap:wrap;padding:8px}.fxResult>.fxActor{width:58px;height:58px}.fxResult>div{flex:1;font-size:13px}.fxNext{min-width:100%}.fxNext svg{width:41px;height:41px}
 }
 @media(prefers-reduced-motion:reduce){.fxActor *,.fxActor,.fxScape *,.fxScreen *,.fxResult *{animation:none!important}.fxBolt,.fxNum{display:none}.fxRight.vanish{opacity:.2}}
+.routeBattle .field{height:clamp(202px,29vh,310px)}
+.routeBattle .rival,.routeBattle .ally{height:62%;width:25%;bottom:14%;display:block}
+.routeBattle.forge .rival{width:22%;right:4%}
+.routeBattle .tower{height:43%;width:11%;bottom:19%}
+.routeBattle .tower.t0{left:18%}.routeBattle .tower.t1{left:33%}.routeBattle .tower.t2{left:48%}
+.routeBattle .routeFort{position:absolute;left:2%;bottom:15%;height:58%;width:16%}
+.routeBattle .badge{font-size:12px;padding:3px 8px}
+.routeBattle.hit .rival .fxActor{animation:fxHit .48s ease-in .35s}
+.routeBattle .moves .routeMatch{border:1px solid #9cffe1;background:linear-gradient(120deg,#235763,#114639)}
+.routeBattle .moves .routeMatch:disabled{opacity:.79}
+.routeBattle .hint{flex-wrap:wrap}
+.routeBattle .moves .routeMatch strong:before{content:'◆ ';color:#78ffcb}
+@media(max-width:760px){
+ .routeBattle .field{height:clamp(160px,25vh,210px)}.routeBattle .rival,.routeBattle .ally{width:32%;height:56%;bottom:14%}
+ .routeBattle .ally{left:8%}.routeBattle .rival{right:8%}.routeBattle .badge{font-size:10px}
+ .routeBattle .moves{padding:4px;gap:4px}.routeBattle .moves button{font-size:12px}.routeBattle .moves .routeMatch strong:before{content:''}
+ .routeBattle .tower b{font-size:10px;padding:2px 3px}.routeBattle .tower{height:33%}.routeBattle .tower svg{width:100%}
+ .routeBattle .routeFort{height:40%}.routeBattle .hint{font-size:12px;padding:5px}
+ .routeBattle.forge .rival{width:29%;height:52%}.routeBattle .hud{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){.routeBattle *{animation:none!important}}

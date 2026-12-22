@@ -106,26 +106,28 @@ function tower(i,n){
  return `<div class="tower t${i} ${n?'built':''}"><b>${['속사','쌍열','파쇄'][i]} ${n}</b><svg viewBox="0 0 90 86"><g stroke="#1e2337" stroke-width="4" fill="${['#ffb341','#69f3ed','#ff8068'][i]}"><path d="M15 72L20 50 28 46H56L66 54 70 72Z"/><path d="M8 70H77V80H8Z" fill="#9e9cac"/><path d="M44 32L80 24 84 36 48 46Z"/>${i===1?'<path d="M41 22L78 12 82 23 48 32Z"/>':''}<path d="M17 48V32L28 23H48L58 32V48Z"/><circle cx="37" cy="37" r="8" fill="#fef6c7"/></g></svg></div>`
 }
 function arena(context=ctx){
- const {k,p,u}=context,r=context.lessonRun||p.runs[u.id],forge=k==='forge',fab=k==='fab',port=k==='port',pulse=k==='pulse';
- if(bonusRound(r)||r.shot>=0)return bonusView(k,p,r);
+ const {k,p,u,site}=context,r=context.lessonRun||p.runs[u.id],forge=k==='forge',fab=k==='fab',port=k==='port',pulse=k==='pulse';
+ const skyView=site?fxBackdrop(site):sky(k);
+ if(bonusRound(r)||r.shot>=0)return bonusView(k,p,r).replace(sky(k),skyView);
  const player=port?r.pet:2,enemy=port?r.enemy:3,foeId=opponent(k,r);
  const heroName=port?names[player]:fab?'졸라맨 +'+p.gear:pulse?'볼트 덱':'기지';
  const hp=(name,v,m)=>`<div class="life"><strong>${name}　${v}/${m}</strong><i><em style="width:${v/m*100}%"></em></i></div>`;
  const ready=r.answer>=0&&!r.acted,hit=r.acted&&!!r.log&&!r.log.includes('남은 문제');
- const info=forge?`${['일반','군집','중장갑'][r.i%3]} 장갑 ${swarm(r)} · 방어력 ${fort(r)+Math.ceil(boost(p)/2)+inventory(p).rank[0]+(r.burst||0)}`:port?`${types[enemy]} · ${['불리','동일','유리'][1+advantage(r.pet,r.enemy)]} · 적 공격 ${incoming(r)}`:`적 공격 ${incoming(r)} · ${fab?'생산 중':r.active?'공진 +12':'이번 턴'}`;
+ const info=forge?`${['일반','군집','중장갑'][armorKind(r)]} 장갑 ${swarm(r)} · 방어력 ${fort(r)+Math.ceil(boost(p)/2)+inventory(p).rank[0]+(r.burst||0)}`:port?`${types[enemy]} · ${['불리','동일','유리'][1+advantage(r.pet,r.enemy)]} · 적 공격 ${incoming(r)}`:`적 공격 ${incoming(r)} · ${fab?'생산 중':r.active?'공진 +12':'이번 턴'}`;
  const intent=['돌진','충격파','조준 사격','강타'][r.i%4];
  const opts=controls(k,p,r),power=powerText(k,context.s);
- return `<section class="battle ${k} ${hit?'hit':''} ${hit&&r.counter?'counter':''} ${r.mode===3?'bossFoe':''}">
- <div class="field">${sky(k)}
- <div class="hud">${hp(heroName,r.hp,forge?5:100)}<b>${r.acted?r.hp?(r.foe?'턴 완료':'승리!'):'전투 종료':info.replace('적 공격',intent)}</b>${forge?`<div>${rivalNames[foeId]} ${r.i+1} / ${r.queue.length}</div>`:hp(rivalNames[foeId],r.foe,r.max)}</div>
- ${forge?r.towers.map((n,i)=>tower(i,n)).join(''):`<div class="ally">${fab?stick():sprite(player)}</div>`}
- <div class="rival ${r.foe?'':'gone'}">${opponentSprite(foeId)}</div>
+ return `<section class="battle ${k} ${site?'routeBattle':''} ${hit?'hit':''} ${hit&&r.counter?'counter':''} ${r.mode===3?'bossFoe':''}">
+ <div class="field">${skyView}
+ <div class="hud">${hp(heroName,r.hp,forge?5:100)}<b>${r.acted?r.hp?(r.foe?'턴 완료':'승리!'):'전투 종료':info.replace('적 공격',intent)}</b>${forge?`<div>${site?site.enemy:rivalNames[foeId]} ${r.i+1} / ${r.queue.length}</div>`:hp(site?site.enemy:rivalNames[foeId],r.foe,r.max)}</div>
+ ${site&&forge?'<div class="routeFort">'+routeHero(r.fx.rank,r.fx.chip)+'</div>':''}
+ ${forge?r.towers.map((n,i)=>tower(i,n)).join(''):`<div class="ally">${site?routeHero(r.fx.rank,r.fx.chip,r.pet):fab?stick():sprite(player)}</div>`}
+ <div class="rival ${r.foe?'':'gone'}">${site?fxEnemy(site):opponentSprite(foeId)}</div>
  ${hit?`<div class="flash"></div><i class="impactNum">−${r.dmg||0}</i>${r.counter?`<i class="backFire"></i><i class="impactNum returnHit">−${r.counter}</i>`:''}`:''}
- <div class="badge">Lv.${level(p)}　·　${p.xp} XP　·　⚡ ${r.charge}</div>
+ <div class="badge">${site?site.place+'　·　'+routeRankNames()[r.fx.rank]:'Lv.'+level(p)+'　·　'+p.xp+' XP'}　·　⚡ ${r.charge}</div>
  ${fab?`<button class="upgrade" data-cmd="gear"></button>`:''}
  </div>
- ${bossWarn(k,r)}<div class="hint"><span>${r.mode===3?'보스 · ':''}${difficulty[r.d]}</span> <b>${r.acted?esc(r.log):ready?'아래에서 행동을 고르세요.':({forge:'문제를 풀고 포탑을 강화해 기지를 지키세요.',fab:'자동으로 코인을 모아요. 훈련하면 공격력이 올라가요.',pulse:'정답 +3 전력 · 카드를 한 장 고르세요.',port:'물결 → 불꽃 → 덩굴 → 물결 순으로 강해요.'})[k]}</b>${!r.acted?`<button class="power" data-cmd="power" ${!ready||r.used||!(r.focus>=2)?'disabled':''}>${r.used?'사용 완료':'✦ '+Math.min(2,r.focus||0)+'/2'} ${power}</button>`:''}</div>
- ${r.acted?'':`<div class="moves">${opts.map(([label,text,cost],i)=>`<button ${ready&&r.charge>=cost&&!(port&&i===2&&r.cool)?'':'disabled'} data-cmd="act" data-val="${i}">${pulse&&i<3?`<span class="art art${r.cards[i]}">${['ϟ','⊕','⬡','◎','✷','✚'][r.cards[i]]}</span>`:''}<strong>${label} <i>⚡${cost}</i></strong><small>${text}</small></button>`).join('')}</div>`}
+ ${bossWarn(k,r)}<div class="hint"><span>${r.mode===3?'보스 · ':''}${difficulty[r.d]}</span> <b>${r.acted?esc(r.log):site?(site.boss?'보스 · ':'')+routeHint(k,r)+(r.practice[r.i]===-1?(forge?' · 오답 장갑 +3':' · 오답 공격력 35%'):''):ready?'아래에서 행동을 고르세요.':({forge:'문제를 풀고 포탑을 강화해 기지를 지키세요.',fab:'자동으로 코인을 모아요. 훈련하면 공격력이 올라가요.',pulse:'정답 +3 전력 · 카드를 한 장 고르세요.',port:'물결 → 불꽃 → 덩굴 → 물결 순으로 강해요.'})[k]}</b>${!r.acted?`<button class="power" data-cmd="power" ${!ready||r.used||!(r.focus>=2)?'disabled':''}>${r.used?'사용 완료':'✦ '+Math.min(2,r.focus||0)+'/2'} ${power}</button>`:''}</div>
+ ${r.acted?'':`<div class="moves">${opts.map(([label,text,cost],i)=>`<button ${ready&&r.charge>=cost&&!(port&&i===2&&r.cool)?'':'disabled'} class="${site&&routeHit(k,r,i)?'routeMatch':''}" data-cmd="act" data-val="${i}">${pulse&&i<3?`<span class="art art${r.cards[i]}">${['ϟ','⊕','⬡','◎','✷','✚'][r.cards[i]]}</span>`:''}<strong>${label} <i>⚡${cost}</i></strong><small>${text}</small></button>`).join('')}</div>`}
  </section>`
 }
 function quiz(){

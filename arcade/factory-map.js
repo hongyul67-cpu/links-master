@@ -51,7 +51,7 @@ const factoryDistricts=[
  [29,'자격 시험장','현장 검증'],[37,'제어 산맥','자동 운전 복구'],[42,'시운전 기지','생산선 재가동']
 ];
 function factorySite(e){
- if(e?.scope!=='automation'||!factorySites[e.u])return null;
+ if(e?.scope!=='automation'||!factorySites[e.u])return routeSite(e);
  const u=e.u,[place,enemy,mission,scene,body,tool,seq]=factorySites[u];
  const [end,district,goal]=factoryDistricts.find(d=>u<=d[0]);
  return {u,place,enemy,mission,scene,body,tool,seq,district,goal,boss:u===end}

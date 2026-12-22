@@ -7,7 +7,7 @@ const fxColors=[
  ['#382353','#805298','#ffee94','#ffda6a'],['#0c1636','#225066','#89f9c0','#78f3ff'],
  ['#331943','#9c386c','#ff8579','#ff88bc'],['#112348','#237aca','#d2fcff','#60caff']
 ];
-const fxPalette=s=>fxColors[(s.u*7+Math.floor(s.u/10)*3)%fxColors.length];
+const fxPalette=s=>fxColors[((s.h||0)+s.u*7+Math.floor(s.u/10)*3)%fxColors.length];
 const fxRepeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
 const fxGear=(x,y,r,rev='')=>`<g transform="translate(${x} ${y}) scale(${r/40})"><g class="fxSpin ${rev}"><circle r="32" fill="#214567" stroke="#0a1632" stroke-width="6"/>${fxRepeat(10,i=>'<path d="M-7-25V-40H7V-25" fill="#142846" transform="rotate('+36*i+')"/>')}<circle r="20" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="16 5"/><circle r="8" fill="#061630"/></g></g>`;
 function fxStation(s){
@@ -44,7 +44,7 @@ function fxBackdrop(s,prefix='arena'){
  <g fill="#e5f8ff" opacity=".55">${fxRepeat(24,i=>'<path d="M'+((i*117+u*83)%980)+' '+(i*17%80+25)+'h'+(i%5?3:31)+'v2h-3Z"/>')}</g>
  <path d="M0 130L120 50L201 104L287 66L474 132L660 84L720 105L811 66L949 138L1000 55V180H0Z" fill="${mid}" opacity=".45"/>
  <g opacity=".65">${far}</g><path d="M0 133H1000V195H0Z" fill="#18283e"/><path stroke="currentColor" stroke-width="3" stroke-dasharray="44 17" d="M0 143H1000"/>
- <g transform="translate(500 1)">${fxStation(s)}</g>${ends}
+ ${routeSky(s)}<g transform="translate(500 1)">${fxStation(s)}</g>${ends}
  <path d="M0 166H1000V226H0Z" fill="#263954"/><path d="M0 171H1000M0 194H1000" stroke="#7f9dad" stroke-width="3"/>
  <path d="${fxRepeat(18,i=>'M'+(i*55+30)+' 172l'+(i-8)*5+' 22')}" stroke="#122138" stroke-width="3"/>
  <path d="M0 199H1000V226H0Z" fill="url(#${id}p)"/><path d="M0 200H1000" stroke="currentColor" stroke-width="4" stroke-dasharray="86 34" class="fxBelt"/>

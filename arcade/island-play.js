@@ -102,7 +102,7 @@ function islandPage(){
  }
  const q=retroQ(pack,r,r.i);
  const site=factorySite(e);
- const board=(r.fx&&site?fxArena(site,world.p,r):arena({...world,lessonRun:r})).replaceAll('data-cmd="','data-solo="i-').replaceAll('data-val="','data-i="');
+ const board=(r.fx&&site&&part==='fab'?fxArena(site,world.p,r):arena({...world,lessonRun:r,site:r.fx?site:null})).replaceAll('data-cmd="','data-solo="i-').replaceAll('data-val="','data-i="');
  return head+board+`<section class="quiz islandQuiz"><div class="row"><b>${WORLDS[part][1]} · ${tierName(r.tier)}　${r.i+1} / ${r.count}</b><span>정답 ${r.points}　·　${r.combo}연속</span></div>
  <h2>${esc(q.prompt)}</h2>${caseView(q)}${q.art||''}
  ${r.answer<0?drillButtons(q,q.order,-1,'i-pick'):answerRecord(q,r.answer,r.marked?.[r.i])+'<p>'+esc(q.ex)+'</p>'+(r.acted?soloButton('i-next',0,r.i+1===r.count?'완주 결과 · 다음 단원 →':'다음 문제 →','prime'):'<b class="sGold">↑ 위에서 '+(bonusRound(r)?'드론을 회수하세요.':'행동을 고르세요.')+'</b>')}</section>`
@@ -151,7 +151,8 @@ function islandAct(cmd,n,mask=0){
  }else if(r.answer<0||r.acted)return;
  else if(cmd==='i-power')powerUp(part,account,r,world.s);
  else if(cmd==='i-act'&&natural(n,3)&&!bonusRound(r)){
-  if(r.fx&&factorySite(pack.e))fxAct(account,factorySite(pack.e),r,n);
+  if(r.fx?.kind)routeAct(account,part,r,n);
+  else if(r.fx&&factorySite(pack.e))fxAct(account,factorySite(pack.e),r,n);
   else action(account,part,r,n)
  }
  else if(bonusRound(r)&&['i-charge','i-catch','i-collect'].includes(cmd)){
