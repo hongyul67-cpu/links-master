@@ -257,6 +257,36 @@ document.addEventListener('click',async e=>{
  }else return;
  save(k);draw()
 });
-addEventListener('hashchange',()=>{if(!loading){closeModal();route()}});
-setInterval(refreshCoins,1000);
-initSync().then(route);
+// 문제 파일을 못 받은 상태로 시작하면 현재 장의 퀴즈나 저장된 순서가 달라질 수 있다.
+async function startWithQuestions(){
+ const assets=[
+  ['episodes.js',()=>typeof islandCases],['lesson-quiz.js',()=>typeof lessonQuiz],
+  ['lesson-checks.js',()=>typeof lessonChecks],['slide-bank.js',()=>typeof sheetLessons],
+  ['page-bank.js',()=>typeof pageLessons],['slide-figures.js',()=>typeof worksheetSketch],
+  ['question-draw.js',()=>typeof withSheetQuestions]
+ ];
+ const missing=assets.filter(([,type])=>type()==='undefined');
+ if(missing.length){
+  $main.innerHTML='<p role="status">빠진 수업 문제를 다시 불러오고 있어요…</p>';
+  // 처음 요청에 쓴 버전을 유지한다. 같은 파일을 중복 실행하지 않는다.
+  await Promise.all(missing.map(([file])=>new Promise(done=>{
+   const tag=document.querySelector('script[src^="'+file+'"]');
+   if(!tag)return done();
+   const src=new URL(tag.src);
+   src.searchParams.set('retry','1');
+   const script=document.createElement('script');
+   script.onload=script.onerror=done;
+   script.src=src.href;
+   document.head.append(script);
+  })));
+  if(missing.some(([,type])=>type()==='undefined')){
+   $main.innerHTML='<p role="alert">수업 문제를 불러오지 못했어요. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.</p><button type="button" id="retryQuestions">다시 불러오기</button>';
+   $('#retryQuestions').onclick=()=>location.reload();
+   return;
+  }
+ }
+ addEventListener('hashchange',()=>{if(!loading){closeModal();route()}});
+ setInterval(refreshCoins,1000);
+ initSync().then(route);
+}
+startWithQuestions();
