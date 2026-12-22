@@ -125,11 +125,13 @@ function reviewedPool(pack,base,previous=false){
 }
 function practicePool(pack){
  const prior=withClassQuestions(pack,reviewedPool(pack,oldPracticePool(pack)));
- return typeof withSheetQuestions==='function'?withSheetQuestions(pack,prior):prior
+ const sheets=typeof withSheetQuestions==='function'?withSheetQuestions(pack,prior):prior;
+ return typeof withPageDrills==='function'?withPageDrills(pack,sheets):sheets
 }
 function restoredPool(pack,r){
  const revised=practicePool(pack),base=oldPracticePool(pack);
  if(r.catalog===revised.sig)return revised;
+ if(pack.sheetPool&&r.catalog===pack.sheetPool.sig)return pack.sheetPool;
  if(pack.withLessons&&r.catalog===pack.withLessons.sig)return pack.withLessons;
  if(r.catalog===base.sig||base.book)return base;
  const original=reviewedPool(pack,base);

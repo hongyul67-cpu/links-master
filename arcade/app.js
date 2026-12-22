@@ -262,7 +262,7 @@ async function startWithQuestions(){
  const assets=[
   ['episodes.js',()=>typeof islandCases],['lesson-quiz.js',()=>typeof lessonQuiz],
   ['lesson-checks.js',()=>typeof lessonChecks],['slide-bank.js',()=>typeof sheetLessons],
-  ['page-bank.js',()=>typeof pageLessons],['slide-figures.js',()=>typeof worksheetSketch],
+  ['page-bank.js',()=>typeof pageLessons],['page-drills.js',()=>typeof pageDrills],['slide-figures.js',()=>typeof worksheetSketch],
   ['question-draw.js',()=>typeof withSheetQuestions]
  ];
  const missing=assets.filter(([,type])=>type()==='undefined');

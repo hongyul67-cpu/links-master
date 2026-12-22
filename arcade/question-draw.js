@@ -102,6 +102,24 @@ function withSheetQuestions(pack,prior){
  const sig=intSeed((personal?'page-1|':'sheet-1|')+prior.sig+'|'+JSON.stringify(added.map(q=>[q.slide,q.prompt,q.choices,q.answer])));
  return pack.sheetPool={rows:base.concat(added),book:false,sig}
 }
+// 최초의 한 문항 판도 그때의 배열로 복구한다. 추가 문제는 장 주소가 일치할 때만 붙인다.
+function withPageDrills(pack,prior){
+ if(prior.book||pack.e.pack||typeof pageDrills==='undefined')return prior;
+ if(pack.pagePool)return pack.pagePool;
+ const {sid,u:unit,i:slide}=pack.e,extra=pageDrills[sid];
+ if(!extra)return prior;
+ const anchor=prior.rows.find(q=>q.unit===unit&&q.slide===slide&&q.lesson===3);
+ if(!anchor)return prior;
+ const match=practiceAffinity(pack);
+ const added=extra.map(([prompt,choices,answer,ex,spec])=>{
+  const art=worksheetSketch(spec);
+  const q={unit,slide,lesson:3,prompt,choices,answer,ex,art,group:'lesson',topic:pack.name,
+   source:(spec?'그림·자료 판독':'활동지 적용')+' · 이 장 전용'};
+  return {...q,affinity:match(q),grade:ratePractice(q,'lesson'),family:practiceCluster(q)}
+ });
+ const sig=intSeed('drills-1|'+prior.sig+'|'+JSON.stringify(extra));
+ return pack.pagePool={rows:prior.rows.concat(added),book:false,sig}
+}
 // 아직 보지 않은 문제 중 이 장의 문항을 우선한다.
 function lessonPriority(q){
  if(q.slide!=null)return q.lesson===3?4:3;

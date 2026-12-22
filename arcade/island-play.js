@@ -66,7 +66,7 @@ function islandLaunch(e,level){
  <p>${site?site.mission:help}</p>${bwInfo(e)}<div class="row">
  ${showRun?'<a class="prime" href="'+path+'">'+(saved.prize?'완주 결과 보기':'이어서 하기 · '+(saved.i+1)+'/'+saved.count)+' ›</a>':''}
  ${soloButton('i-start',4,showRun?'4문제 새 판':'게임 시작 · 4문제',showRun?'':'prime')}${soloButton('i-start',8,'8문제')}${classLongGames(k,tier)}
- </div><small>${e.pack?'':'수업에서 푼 문제를 먼저 고릅니다. '}한 바퀴 동안 본 문제를 빼고 무작위로 출제합니다. ${saved&&!saved.prize&&!same?'<a href="'+islandPath(k,saved.sid,saved.tier)+'">진행 중인 판으로 ›</a>':''}</small></div></section>${site?fxLocker(profiles[k]):''}`
+ </div><small>${e.pack?'':typeof pageDrills!=='undefined'&&pageDrills[e.sid]?'이 장 전용 4문제 · 안 본 문제부터 출제합니다. 실습 후에는 방금 한 실습 문제도 나옵니다. ':'수업에서 푼 문제를 먼저 고릅니다. '}한 바퀴 동안 본 문제를 빼고 무작위로 출제합니다. ${saved&&!saved.prize&&!same?'<a href="'+islandPath(k,saved.sid,saved.tier)+'">진행 중인 판으로 ›</a>':''}</small></div></section>${site?fxLocker(profiles[k]):''}`
 }
 function islandRunOK(pack,r){
  return !!r&&r.sid===pack.e.sid&&r.ver===pack.ver&&r.tier===pack.tier&&practiceCompatible(pack,r)&&bwCompatible(pack,r)
