@@ -163,7 +163,7 @@ function noteQuestion(){
  return drawingAnswers({prompt:'도형만으로 표시하기 힘든 추가 작업 조건',choices:['형상','치수','주기'],answer:2,order:[1,2,0]})
 }
 function drillButtons(q,order,pick,cmd){
- if(pick<0&&['r-pick','r-mend','f-pick','f-note'].includes(cmd)&&correctOptions(q).length>1)return multipleButtons(q,order,cmd);
+ if(pick<0&&['r-pick','r-mend','f-pick','f-note','i-pick'].includes(cmd)&&correctOptions(q).length>1)return multipleButtons(q,order,cmd);
  return `<div class="drillAnswers">${order.map((v,j)=>soloButton(cmd,v,'①②③④⑤'[j]+'　'+esc(q.choices[v]),pick<0?'':gameRight(q,v)?'sActive':v===pick?'drillBad':'',pick>=0)).join('')}</div>`
 }
 function drillPage(){

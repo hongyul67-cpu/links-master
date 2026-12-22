@@ -49,7 +49,7 @@ async function soloRoute(){
     soloCache.set(id,unpack(await res.json()))
    }
    data=soloCache.get(id)
-   if((mode==='field'||mode==='retro')&&param&&t?.type!=='cert')chapters=await fieldChapters(id,data)
+   if((mode==='field'||mode==='retro'||mode==='main')&&param&&t?.type!=='cert')chapters=await fieldChapters(id,data)
   }catch{
    if(serial===pageSerial&&hash===location.hash)$main.innerHTML='<p class="sWait">수업 목차 연결을 확인해 주세요.</p><a class="chip" href="#solo">과목 목록</a> '+soloButton('reload',0,'다시 불러오기');
    return
@@ -58,15 +58,18 @@ async function soloRoute(){
  if(serial!==pageSerial||hash!==location.hash||!profiles[k])return;
  const p=profiles[k],root='#solo/'+k,lesson=data?.entries.find(x=>x.sid===mode);
  if(lesson&&lesson.scope!==k&&(k===id||t?.type!=='cert')){location.replace(hash.replace('#solo/'+k+'/', '#solo/'+lesson.scope+'/'));return}
+ if(lesson&&!param&&t?.type!=='cert'){
+  location.replace(fieldPath(k,lesson.sid)+'/select');return
+ }
  if(data&&mode==='field'&&k===id&&param.startsWith('unit-')){
   const key=param.slice(5),unit=COURSES[k]?.units.find(u=>u.id===key);
   if(unit){
    const list=data.entries.filter(x=>x.scope===k);
    const e=battleLesson(k,unit,list,chapters);
-   if(e){location.replace(retroPath(k,e.sid,schoolGame(k),1,lev==='book'&&vaultFor(k)?'book':'h1'));return}
+   if(e){location.replace(lev==='book'&&vaultFor(k)?retroPath(k,e.sid,schoolGame(k),1,'book'):islandPath(k,e.sid,'h1'));return}
   }
  }
- if(data&&(mode==='field'||mode==='retro')&&k===id){
+ if(data&&(mode==='field'||mode==='retro'||mode==='main')&&k===id){
   const origin=data.entries.find(x=>x.sid===param);
   if(origin&&origin.scope!==k){location.replace(hash.replace('#solo/'+k+'/', '#solo/'+origin.scope+'/'));return}
  }
@@ -92,26 +95,12 @@ async function soloRoute(){
  paintSolo()
 }
 function soloLobby(k,mode){
- let top=`<nav class="sNav"><a href="#">← 수업 게임</a>${tag('전체 모험','')}${Object.entries(practiceGroups).map(([id,g])=>tag(g[0],id)).join('')}${tag('자유 모험','solo/games')}<a class="chip" href="#assign">교사용 · 과제 만들기</a></nav>`;
- const current=Object.hasOwn(practiceGroups,k)?practiceGroups[k]:null,group=k==='area'&&Object.hasOwn(soloGroups,mode)?mode:'';
- const card=id=>{
-  const p=profiles[id],entry=soloBooks[id],t=examTracks[id];
-  return `<article class="sCard fCourse"><a href="#solo/${id}" class="sPick"><span>${t?examBank(id).length+'문제 · 최고 '+(p.cbt?.best||0)+'점':entry[2]+'개 단원 · '+entry[3]+'장'}</span>
-  <h3>${saveTitle(id)}</h3><small>${t?soloBooks[t.parent][1]:islandStory[id][0]}</small>
-  <div class="row">${partnerArt(p)}<b>도감 ${friendCount(p)}/12</b><small>${landmarks[voyageOf(p).stage]}</small> <b>›</b></div></a>${gamePill(id,null,vaultFor(id)?'실전 게임 · 🔒 원문':t?'게임 연습':'소단원 게임')}</article>`
- };
- const started=[...team,...Object.keys(examTracks),'solo'].filter(id=>profiles[id].last);
- let out=`<div class="sHero vista">${roomScene(current?k==='exams'?0:k==='basic'?4:5:group?Object.keys(soloGroups).indexOf(group):1)}<div><p class="eyebrow">공장섬　 /　 혼자 도전</p><h1>${current?current[2]:group?soloGroups[group]:'내 과목에서 키우는 동료'}</h1><p>${k==='ncs'?'영역별 실전과 원문 게임을 고르세요. 수업 코드는 원문을 열 때만 필요해요.':current?'과목마다 시험과 오답, 동료 도감이 따로 저장돼요.':'지도에서 과목을 고르세요. 한 과목만으로도 동료 12종을 모아 진화·합성할 수 있어요.'}</p></div>${petArt(current?6:11,3,'float')}</div>`;
- if(current)return top+out+`<section class="sGrid">${Object.keys(examTracks).filter(id=>examTracks[id].type===current[1]).map(card).join('')}</section>`;
- if(started.length&&!group)out+=`<div class="sNav"><b>이어서 하기</b>${started.map(id=>`<a class="chip" href="${esc(profiles[id].last)}">${saveTitle(id)} ›</a>`).join('')}</div>`;
- out+=regionMenu(group);
- return top+out+Object.keys(soloGroups).filter(x=>!group||x===group).map((x)=>`<div class="sHeadline" style="--tone:${areaStyle[Object.keys(soloGroups).indexOf(x)]}"><p class="eyebrow">${soloGroups[x]}</p><h2>${chapterNames[Object.keys(soloGroups).indexOf(x)]}</h2><section class="sGrid">${team.filter(id=>soloBooks[id][0]===x).map(card).join('')}</section></div>`).join('')
+ const current=Object.hasOwn(practiceGroups,k)?practiceGroups[k]:null;
+ const group=k==='area'&&Object.hasOwn(soloGroups,mode)?mode:'';
+ const courses=current?Object.keys(examTracks).filter(id=>examTracks[id].type===current[1]):team.filter(id=>!group||soloBooks[id][0]===group);
+ return '<nav class="islandPath"><a href="#">‹ 공장섬</a><b>공통 과목</b></nav><div class="sectionTitle"><h1>'+esc(current?current[2]:soloGroups[group]||'과목 선택')+'</h1>'+islandLookup()+'</div><section class="subjectTiles">'+courses.map(courseTile).join('')+'</section>'+commonShelf()
 }
-function soloNav(){
- const {k,t,area,p,root}=so;
- return `<div class="sNav">${tag('← 모험','')}${t?tag(practiceGroups[groupKey(k)][0],groupKey(k)):area?tag(soloGroups[area],'area/'+area):''}
- <a href="${root}" class="sName">${saveTitle(k)}</a>${k==='solo'?'':tag('🎮 소단원',k+'/field')+tag('탐험 지도',k+'/map')+tag('반복 훈련',k+'/drill')}${tag('혼자 놀기',k+'/games')}${tag('작업실',k+'/room')}<a class="chip sBuddy" href="${root}/crew">${partnerArt(p)}도감 ${friendCount(p)}/12　◆ ${p.metal}</a></div>`
-}
+function soloNav(){return courseTools()}
 function storyPanel(){
  const {k,id,p,root,t}=so,done=p.done.includes(id),next=team[team.indexOf(id)+1];
  const [title,mission,loot]=activeChapter(k,id)||['자유 모험','매 판마다 부품을 모아 함께할 동료를 찾아보자.',''];
@@ -127,18 +116,7 @@ function storyPanel(){
 function catalogue(){
  const {k,id,p,t,data,entries,root}=so;
  if(!data)return storyPanel()+roomSceneHeader(k,p,id)+companionLinks(k,p)+gameMenu();
- const related=Object.keys(examTracks).filter(x=>examTracks[x].parent===id);
- const lessonList=data.units.map(([book,name],u)=>{
-  const rows=entries.filter(x=>x.u===u);if(!rows.length)return '';
-  const done=rows.filter(x=>lessonWon(profiles[x.scope],x.sid)).length;
-  return `<article class="sCard fUnit" data-filter="${esc([book,name,...rows.map(a=>a.row[0])].join(' '))}"><a href="${root}/u${u+1}"><small>${shortCode(u+1)}　 ${esc(book)}</small><h3>${esc(name)}</h3><span>${done} / ${rows.length}장 완료　›</span></a>${unitGameStatus(rows)}${gamePill(rows[0].scope,rows[0].sid,'게임 시작')}</article>`
- }).join('');
- return gameProgress(fieldRows(so))+schoolEntry(k,fieldRows(so))+storyPanel()+fieldEntry()+mapLink()+roomSceneHeader(k,p,id)+companionLinks(k,p)+`<div class="sNav">${p.last&&p.last!==root?`<a class="prime" href="${esc(p.last)}">이어서 하기 ›</a>`:''}${tag('동료 키우기',k+'/crew')}${tag('미니게임 10종',k+'/games')}
- ${!t&&COURSES[id]?`<a class="chip" href="#${COURSES[id].part}/${id}">단원 문제 · 전투 ›</a>`:''}
- ${t?tag('연결 과목 · '+saveTitle(id),id):related.map(x=>tag(saveTitle(x)+' 연습',x)).join('')}</div>`+
- (t?examControls(k,p):sideQuestLink(id,p))+
- (lessonList?`<div class="sectionTitle"><h2>수업 단원 선택</h2><input aria-label="단원 또는 장 검색" id="soloFilter" type="search" placeholder="단원 또는 장 검색"></div><section class="sGrid">${lessonList}</section><p hidden id="noSolo">일치하는 단원이 없습니다.</p>`:'')+
- activityStrip(null)
+ return fieldMenu(fieldRows(so))
 }
 function unitMenu(){
  const {data,entries,mode,k}=so,u=Number(mode.slice(1))-1,rows=entries.filter(x=>x.u===u);
@@ -233,7 +211,7 @@ function boardGame(r,m){
 }
 function playRoom(){
  const {p,root,k,run:r,model:m,lesson}=so;
- const [name,desc,icon,col]=soloTypes[r.kind],back=lesson?root+'/'+lesson.sid:root+'/games',leave=`<a class="chip" href="${back}">${lesson?'이 장으로':'게임 선택'}</a>`;
+ const [name,desc,icon,col]=soloTypes[r.kind],back=lesson?root+'/'+lesson.sid+'/activities':root+'/games',leave=`<a class="chip" href="${back}">${lesson?'이 장으로':'게임 선택'}</a>`;
  if(r.reward){
   const evolved=r.before!==r.after;
   return `<section class="sCard sVictory">${petArt(r.pet,r.after,'float')}<p class="stars">${'★'.repeat(r.stars)}</p><h1>${evolved?crewNames[r.pet]+' 진화!':name+' 완료!'}</h1>
@@ -251,7 +229,8 @@ function playRoom(){
 function paintSolo(){
  const {p,k,hash,mode,run,t,data,lesson}=so;
  if(!p||p!==profiles[k]||hash!==location.hash)return;
- $main.innerHTML=soloNav()+(mode==='workshop'&&data?activityRoom():(mode==='retro'&&data)?retroPage():(mode==='field'&&data)?fieldPage():run?playRoom():k!=='solo'&&mode==='map'?voyagePage():k!=='solo'&&mode==='drill'?drillPage():mode==='growth'?growthPage():mode==='fusion'?fusionPage():mode==='room'?atelier():mode==='crew'?crewRoom()+(k==='solo'||k==='career-ncs'?'':retroGallery(k,p,true))+treasureShelf()+rivalGuide(k,p)+collectedLessons():mode==='games'?gameMenu():t&&mode==='cbt'?testPage(k,p):t&&mode==='learn'?learnExam(k,p):lesson?lessonRoom():data&&/^u\d+$/.test(mode)?unitMenu():catalogue())
+ $main.innerHTML=soloNav()+(mode==='main'&&data?islandPage():mode==='workshop'&&data?activityRoom():(mode==='retro'&&data)?retroPage():(mode==='field'&&data)?fieldPage():run?playRoom():k!=='solo'&&mode==='map'?voyagePage():k!=='solo'&&mode==='drill'?drillPage():mode==='growth'?growthPage():mode==='fusion'?fusionPage():mode==='room'?atelier():mode==='crew'?crewRoom()+(k==='solo'||k==='career-ncs'?'':retroGallery(k,p,true))+treasureShelf()+rivalGuide(k,p)+collectedLessons():mode==='games'?gameMenu():t&&mode==='cbt'?testPage(k,p):t&&mode==='learn'?learnExam(k,p):lesson?lessonRoom():data&&/^u\d+$/.test(mode)?unitMenu():catalogue())
+ if(mode==='main')refreshCoins();
  soloTask();if(mode==='workshop')watchExercise();if(mode==='retro'){if(so.pack?.tier==='book')hydrateSchoolPictures();retroMount()}
 }
 async function animatePuzzle(run,model){
@@ -282,7 +261,7 @@ document.addEventListener('click',async e=>{
  if(box){
   if(!b.isConnected)return;
   const ids=Array.from(box.querySelectorAll('input:checked'),x=>Number(x.value));
-  const q=cmd==='f-note'?noteQuestion():cmd==='f-pick'?fieldQuestion(so.pack,p.field.run,p.field.run.queue[0]):retroQ(so.pack,so.arc,cmd==='r-mend'?so.mend.queue[0]:so.arc.wave);
+  const q=cmd==='f-note'?noteQuestion():cmd==='f-pick'?fieldQuestion(so.pack,p.field.run,p.field.run.queue[0]):retroQ(so.pack,so.arc,cmd==='r-mend'?so.mend.queue[0]:so.mode==='main'?so.arc.i:so.arc.wave);
   const result=checkSelection(q,ids);if(!result)return;
   const {pick,mask}=result;
   if(cmd==='f-note'){
@@ -290,10 +269,12 @@ document.addEventListener('click',async e=>{
    so.notePick=result;box.outerHTML=answerRecord(q,pick,mask)+'<p>'+esc(q.ex)+'</p>';
    answerFlash(gameRight(q,pick));return
   }
+  if(so.mode==='main')return islandAct(cmd,pick,mask);
   if(cmd==='f-pick')return fieldAction(cmd,pick,mask);
   if(cmd==='r-pick'||cmd==='r-mend')return retroAction(cmd,pick,mask);
   return
  }
+ if(cmd.startsWith('i-')||so.mode==='main'&&cmd.startsWith('r-'))return islandAct(cmd,i);
  if(k!=='solo'&&so.mode==='retro'&&cmd.startsWith('r-'))return retroAction(cmd,i);
  if(k!=='solo'&&so.mode==='field'&&cmd.startsWith('f-'))return fieldAction(cmd,i);
  if(k!=='solo'&&cmd.startsWith('d-'))return drillAction(cmd,i);

@@ -99,13 +99,16 @@ function pick(r){
  r.order=mix([answer,...mix([0,1,2,3].filter(x=>x!==answer)).slice(0,r.d===0||questionMode(r)===2||questionMode(r)===3&&r.queue[r.i]<4?1:3)]);
  r.answer=-1;r.acted=false;r.used=false;r.burst=0;r.shot=-1;r.counter=0;r.dmg=0;r.reward=0;r.log='';
 }
+function newBattle(p,k,queue,review,d,s,mode){
+ const max=Math.ceil([10,150,114,126][WORLDS[k][5]]*[.72,1,1.2][d]*queue.length/8*(mode===3?1.23:1));
+ return {queue,mode,paper:[],startedAt:Date.now(),focus:0,i:0,d,s,review,points:0,combo:0,peak:0,hits:0,hp:k==='forge'?5:100,max,foe:max,charge:2+(['forge','pulse'].includes(k)?inventory(p).rank[2]:0),guard:0,cool:0,pet:p.pet,enemy:Math.floor(Math.random()*3),active:0,towers:[1,0,0],cards:mix([0,1,2,3,4,5]).slice(0,3)};
+}
 function start(p,k,u,review,d,s,mode=0){
  if(review)mode=0;
  const t=p.stats[u.id]??={play:0,correct:0,rounds:0,best:0,missed:[]};
  const queue=review?mix(t.missed):mode===2?mix([0,1,2,3]):[...mix([0,1,2,3]),...mix([4,5,6,7])];
  if(!queue.length)return;
- const max=Math.ceil([10,150,114,126][WORLDS[k][5]]*[.72,1,1.2][d]*queue.length/8*(mode===3?1.23:1));
- const r={queue,mode,paper:[],startedAt:Date.now(),focus:0,i:0,d,s,review,points:0,combo:0,peak:0,hits:0,hp:k==='forge'?5:100,max,foe:max,charge:2+(['forge','pulse'].includes(k)?inventory(p).rank[2]:0),guard:0,cool:0,pet:p.pet,enemy:Math.floor(Math.random()*3),active:0,towers:[1,0,0],cards:mix([0,1,2,3,4,5]).slice(0,3)};
+ const r=newBattle(p,k,queue,review,d,s,mode);
  if(review)r.formats={...t.wrongMode};
  if(typeof battleVariants==="function")battleVariants(u,r,t);
  pick(r);p.d=d;p.s=s;p.last=u.id;p.runs[u.id]=r;

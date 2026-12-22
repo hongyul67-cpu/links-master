@@ -21,10 +21,10 @@ const scoutStage=x=>x>=60?3:x>=20?2:1;
 const scoutArt=(n,x=0,style='')=>petArt(n,scoutStage(x),'scout '+style);
 const sentinel=n=>petArt(n,1,'sentinel');
 const fieldSave=(p,a)=>p.field||{selected:2*a,levels:ramp(12).map(i=>(i>>1)===a?0:-1),medals:{},wins:0};
-const lessonWon=(p,sid)=>!!p?.field?.medals[sid]||Object.values(p?.retro||{}).some(v=>v.won[sid])||p?.proof[sid]===3;
+const lessonWon=(p,sid)=>!!p?.island?.won?.[sid]||!!p?.field?.medals[sid]||Object.values(p?.retro||{}).some(v=>v.won[sid])||p?.proof[sid]===3;
 const fieldBadge=(p,sid)=>lessonWon(p,sid)?' <span class="gameStamp">✓ 게임 완료</span>':'';
 const fieldPath=(k,sid)=>'#solo/'+k+'/field'+(sid?'/'+sid:'');
-const gamePill=(k,sid,label='게임')=>`<a class="fPill" href="${fieldPath(k,sid)}">🎮 ${lessonWon(profiles[k],sid)?'게임 다시 열기':label} ›</a>`;
+const gamePill=(k,sid,label='게임')=>`<a class="fPill" href="${fieldPath(k,sid)+(sid?'/select':'')}">🎮 ${lessonWon(profiles[k],sid)?'게임 다시 열기':label} ›</a>`;
 const fieldSid=s=>typeof s==='string'&&/^(s[a-z0-9]{1,8}|t[0-9]{1,2})$/.test(s);
 // 게임 완료는 수업 장별로 저장된 완주 기록에서 읽는다. 자격증과 NCS는 자기 과목 안에서만 이동한다.
 function unitGames(list){
@@ -66,13 +66,13 @@ function gameResultLinks(e,r=null){
 function gameContinue(e,r=null){
  const route=nextGameFor(e);if(!route)return '';
  const {units,next,page,total}=route;
- const dest=x=>r?retroPath(e.scope,x.sid,r.g,r.stage,r.tier):fieldPath(e.scope,x.sid)+'/select';
+ const dest=x=>r?.island?islandPath(e.scope,x.sid,r.tier):r?retroPath(e.scope,x.sid,r.g,r.stage,r.tier):fieldPath(e.scope,x.sid)+'/select';
  const other=!next&&units.find(b=>!b.done)?.first;
  const target=next||other;
  const label=next?'다음 단원':other?'아직 안 한 단원':'단원 목록';
  const href=target?dest(target):fieldPath(e.scope);
  const title=target?target.name:'전체 단원 다시 보기';
- const note=r?cabinets[r.g][0]+' · '+tierName(r.tier)+' · '+r.stage+'단계':'게임 선택';
+ const note=r?.island?WORLDS[islandFor(e.scope)][1]+' · '+tierName(r.tier):r?cabinets[r.g][0]+' · '+tierName(r.tier)+' · '+r.stage+'단계':'게임 선택';
  return `<section class="gameContinue" aria-label="게임 완료와 다음 단원">
  <div class="gameDone"><b>✓ 게임 완료</b><span>${total} / ${units.length}단원 완주</span></div>
  <a class="nextGame" href="${href}"><span>${label} →</span><strong>${esc(title)}</strong>${target?'<small>'+esc(note)+(lessonWon(profiles[e.scope],target.sid)?' · 완료한 장':'')+'</small>':''}</a>
@@ -204,31 +204,25 @@ function scoutRoster(f,p){
 function historyLinks(f,list,k){
  const items=(f.recent||[]).filter(r=>r.sid!==f.run?.sid).map(r=>{
   const e=list.find(x=>x.sid===r.sid);
-  return e?tag(e.row[0]+' · '+fieldTitle[r.map],k+'/field/'+r.sid):''
+  return e?tag(e.row[0]+' · '+fieldTitle[r.map],k+'/field/'+r.sid+'/review'):''
  }).join('');
  return items?`<details class="sCard"><summary>최근 완주한 장 · 과제 제출</summary><div class="sNav">${items}</div><small>과목마다 최근 10개 장의 결과를 다시 열 수 있어요.</small></details>`:''
 }
 function fieldMenu(list){
- const {id,k,p,t}=so,a=areaNumber(id),f=fieldSave(p,a),r=f.run,groups=new Map();
- for(const e of list){if(!groups.has(e.u))groups.set(e.u,[]);groups.get(e.u).push(e)}
- const cards=[...groups].map(([u,rows])=>{
+ const {id,k,p,t}=so,a=areaNumber(id),f=fieldSave(p,a),groups=new Map();
+ for(const e of list){const key=e.scope+'/'+e.u;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(e)}
+ const cards=[...groups.values()].map((rows,u)=>{
   const e=rows[0];
-  const rowLink=x=>`<a href="${fieldPath(x.scope,x.sid)}"><small>${shortCode(x.i+1)}</small> ${esc(x.row[0])} ${fieldBadge(profiles[x.scope],x.sid)} ›</a>`;
-  return `<article class="sCard fUnit" data-filter="${esc([e.book,e.name,...rows.map(x=>x.row[0])].join(' '))}"><small>${shortCode(u+1)}　${esc(e.book)}</small><h3>${esc(e.name)}</h3>
+  const rowLink=x=>`<a href="${fieldPath(x.scope,x.sid)}/select"><small>${shortCode(x.i+1)}</small> ${esc(x.row[0])} ${fieldBadge(profiles[x.scope],x.sid)} ›</a>`;
+  return `<article class="sCard fUnit" data-filter="${esc([e.book,e.name,...rows.map(x=>x.row[0])].join(' '))}"><small>${shortCode(u+1)}　${esc(e.book)}</small><h3><a href="${fieldPath(e.scope,e.sid)}/select">${esc(e.name)} ›</a></h3>
   ${unitGameStatus(rows)}${gamePill(e.scope,e.sid,'게임 시작')}${e.pack?'':`<details><summary>수업 장 선택 · ${rows.length}장</summary>${rows.map(rowLink).join('')}</details>`}</article>`
  }).join('');
- return `<div class="sectionTitle"><h1>${saveTitle(k)} · ${t?'게임 연습':'소단원 게임'}</h1>${tag('과목으로',k)}</div>
- ${gameProgress(list)}${schoolEntry(k,list)}<div class="fIntro"><div>${fieldScene(a,0,f.selected,f.levels[f.selected])}</div><div><p class="eyebrow">${esc(incident(k)[0])}</p>
- <h2>어느 단원부터든 완주할 수 있어요</h2><p>단원을 열어 조작 게임 6종은 기초·적용·심화에서 한 판에 최대 20문제, 원문은 최대 60문제예요. 짧게 복습하려면 복습 게임 2종을 이용하세요. 한 판을 끝내면 보상과 제출 버튼이 열려요.</p>
- ${r?`<a class="chip" href="${fieldPath(k,r.sid)}">${r.prize?'최근 결과 · 과제 제출':'진행 중인 게임으로'} ›</a>`:''}</div></div>
- ${activityStrip(null)}${retroGallery(k,p)}${retroResume(p,k)}${retroHistory(k,p,list)}${historyLinks(f,list,k)}
- ${scoutRoster(f,p)}<div class="sectionTitle"><h2>단원 ${groups.size}개</h2><input id="soloFilter" aria-label="단원 또는 장 검색" type="search" placeholder="단원 또는 장 검색"></div>
- <section class="sGrid">${cards}</section><p hidden id="noSolo">일치하는 단원이 없습니다.</p>`
+ return subjectMenu(list,groups,cards,f)
 }
 function fieldLinks(pack){
  const {e}=pack,{k}=so;
  const drill=pack.drill>=0?pack.drill:'list';
- return `<div class="row">${tag('다른 단원',k+'/field')}${e.pack?tag('연습실로',k):tag('이 장의 활동',k+'/'+e.sid)+outLink('수업 설명',e.row[1])}${tag('반복 훈련 → 실전',k+'/drill/'+drill+(e.pack?'':'/'+e.sid))}</div>`
+ return `<div class="row">${tag('다른 단원',k+'/field')}${e.pack?tag('연습실로',k):tag('이 장의 활동',k+'/'+e.sid+'/activities')+outLink('수업 설명',e.row[1])}${tag('반복 훈련 → 실전',k+'/drill/'+drill+(e.pack?'':'/'+e.sid))}</div>`
 }
 function fieldPage(){
  const {id,p,k,param}=so,a=areaNumber(id),f=fieldSave(p,a),list=fieldRows(so);
@@ -241,16 +235,17 @@ function fieldPage(){
  const r=so.fieldResult=[f.run,...(f.recent||[])].find(v=>v?.sid===e.sid&&v.ver===pack.ver&&v.count===pack.pairs.length+2*v.map);
  const stored=r!==f.run;
  const n=f.selected,x=f.levels[n];
- if(!r||so.prep||so.lev==='select'||Object.hasOwn(levelsSchool,so.lev)){
+ if(!r||so.prep||(!assigned&&!so.lev&&!so.fieldActive)||['select','more'].includes(so.lev)||Object.hasOwn(levelsSchool,so.lev)){
   return `<div class="sectionTitle"><h2>${esc(pack.title)}</h2>${fieldBadge(p,param)}${taskButton()}</div>
-  ${so.lev==='select'&&r?tag('진행 중인 복습 게임으로 돌아가기',k+'/field/'+e.sid):''}
-  <section class="sCard"><div class="row"><b>먼저 배우기 · ${esc(pack.name)}</b>${e.pack?'':outLink('설명 보기',e.row[1])}</div><div>${studyTable(pack.pairs)}</div>
-  <small>${thisScene&&!assigned?'조작 게임 또는 복습 게임 하나를 마친 뒤 선생님께 과제를 제출하세요.':'한 게임만 마치면 이 장을 완주합니다. 과제는 첫 답을 채점해요.'}</small></section>
+  ${!assigned?islandLaunch(e,so.lev):''}
+  ${studyFold(pack)}
   ${!assigned&&k==='automation'&&e.row[0]==='그림보다 글자를 먼저 읽는다'?noteCheck():''}
+  <details class="islandPanel" ${assigned||so.lev==='more'||Object.hasOwn(levelsSchool,so.lev)?'open':''}><summary>복습 · 다른 게임</summary>
+  ${r?tag(r.prize?'복습 결과 · 제출':'진행 중인 복습으로 돌아가기',k+'/field/'+e.sid+'/review'):''}
   ${assigned?'<b class="sGold">선생님이 지정한 복습 게임 중 하나를 선택하세요.</b>':retroPicker(pack)+activityStrip(e)+'<h2>복습 게임</h2>'}<div class="fPaths">${fieldTitle.map((title,i)=>{
    const world=landscapes[2*a+i],won=f.medals[e.sid]&1<<i;
    return `<article>${fieldScene(a,i,n,x)}<div><small>${world[0]} · ${i?'체력 4칸':'횟수 제한 없음'} · ${pack.pairs.length+i*2}문제</small><h3>${won?'★ ':''}${title}</h3><p>${world[6]}</p>${soloButton('f-begin',i,(i?'☾ 대결':'☀ 복구')+' 시작',i?'':'prime')}</div></article>`
-  }).join('')}</div>${scoutRoster(f,p)}${fieldLinks(pack)}`
+  }).join('')}</div>${scoutRoster(f,p)}</details>${fieldLinks(pack)}`
  }
  const world=landscapes[a*2+r.map],scene=fieldScene(a,r.map,r.scout,r.prize?(r.finalXp??f.levels[r.scout]):f.levels[r.scout],r);
  if(r.prize||!r.hp){
@@ -281,7 +276,7 @@ function fieldAction(cmd,i,mask=0){
  if(!pack)return;
  if(cmd==='f-begin'&&natural(i,1)){
   if(r?.hp&&r.queue.length&&!confirm('이 과목에서 진행 중인 한 판을 새 게임으로 바꿀까요? 획득한 메달은 유지됩니다.'))return;
-  fieldBegin(p,a,pack,i);so.prep=false;if(so.lev){so.hash=fieldPath(k,pack.e.sid);so.lev='';history.replaceState(null,'',so.hash)}scrollTo(0,0)
+  fieldBegin(p,a,pack,i);so.fieldActive=true;so.prep=false;if(so.lev){so.hash=fieldPath(k,pack.e.sid);so.lev='';history.replaceState(null,'',so.hash)}scrollTo(0,0)
  }else if(cmd==='f-prepare'&&so.fieldResult&&(!so.fieldResult.hp||so.fieldResult.prize)){so.prep=true;scrollTo(0,0);paintSolo();return}
  else if(!r||r.sid!==pack.e.sid||r.ver!==pack.ver)return;
 

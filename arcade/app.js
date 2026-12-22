@@ -41,14 +41,13 @@ function xp(p){
  return `<div class="xp"><strong>Lv.${lv}</strong><meter value="${p.xp-base}" min="0" max="${range}"></meter><small>${p.xp-base} / ${range} XP</small></div>`
 }
 function home(){
- $main.innerHTML=`<section class="welcome"><div><p class="eyebrow">FACTORY ISLAND</p><h1>오늘은 어디로 갈까요?</h1></div><span>분야와 단원을 고르면 그 내용만 나와요.</span></section>
- <div class="soloLaunch"><a href="#solo"><i class="sPet"></i>🎮 과목별 모험 · 도감</a><a href="#solo/exams">자격증 CBT</a><a href="#solo/ncs">NCS</a><a href="#solo/basic">기초 국영수</a><a href="#solo/solo/games">혼자 놀기 ›</a></div>
+ $main.innerHTML=`<section class="welcome"><div><p class="eyebrow">FACTORY ISLAND</p><h1>어느 분야로 갈까요?</h1></div>${islandLookup()}</section>
  <section class="posters">${parts.map((k,i)=>{
- const [name,title,type,desc,color]=WORLDS[k],p=profiles[k],u=allUnits.find(u=>u.id===p.last);
+ const [name,title,type,desc,color]=WORLDS[k],p=profiles[k],u=allUnits.find(u=>u.id===p.last),resume=resumeIsland(k);
  return `<article style="--tone:${color}">
  <a class="poster" href="#${k}" aria-label="${name} · ${title}">${sky(k)}<div class="cast">${hero(k,p)}</div>
- <div class="posterText"><small>0${i+1}　 ${name}</small><div><b>${type}</b><h2>${title}</h2><span>${desc}</span></div></div><i class="enter">↗</i></a>
- <div class="row progress">${xp(p)}${u?`<a href="${pathOf(u.id)}${p.runs[u.id]?'/play':''}">${u.name} ${p.runs[u.id]?'이어서':'다시'} ›</a>`:`<a href="#${k}">분야 선택 ›</a>`}</div>
+ <div class="posterText"><small>0${i+1}　${type}</small><div><b>${title}</b><h2>${name}</h2><span>${team.filter(id=>soloBooks[id][0]===k).slice(0,3).map(id=>COURSES[id]?.title||saveTitle(id)).join(" · ")}</span></div></div><i class="enter">↗</i></a>
+ <div class="row progress">${xp(p)}${resume|| (u&&p.runs[u.id]?`<a href="${pathOf(u.id)}${p.runs[u.id]?'/play':''}">${u.name} ${p.runs[u.id]?'이어서':'다시'} ›</a>`:`<a href="#${k}">과목 선택 ›</a>`)}</div>
  </article>`}).join('')}</section><footer>${user?'동기화 완료 후 다른 기기에서 같은 아이디로 로그인하세요.':'가입 없이 바로 시작해요. 손님 진도는 이 브라우저에만 남아요.'} <a class="chip" href="#assign">교사용 · 게임 과제 만들기</a><a href="class.html" target="_blank" rel="noopener">60개 단원 수업 링크표 ↗</a><a href="../master.html">링크 허브 ↗</a></footer>`
 }
 function select(label,key,val,list){
@@ -67,6 +66,7 @@ function gameNav(){
 }
 function library(){
  const {k,p,s,c,u}=ctx,[name,title,type,desc]=WORLDS[k];
+ if(!c)return islandCourses(k);
  const choicesHere=choices(k);
  const banner=`<div class="banner">${sky(k)}<div class="cast">${hero(k,p)}</div><div><b>${name}　/　${type}</b><h1>${title}</h1>${xp(p)}</div></div>`;
  const list=c?c.units.map((v,i)=>{
@@ -105,8 +105,8 @@ function rules(){
 function tower(i,n){
  return `<div class="tower t${i} ${n?'built':''}"><b>${['속사','쌍열','파쇄'][i]} ${n}</b><svg viewBox="0 0 90 86"><g stroke="#1e2337" stroke-width="4" fill="${['#ffb341','#69f3ed','#ff8068'][i]}"><path d="M15 72L20 50 28 46H56L66 54 70 72Z"/><path d="M8 70H77V80H8Z" fill="#9e9cac"/><path d="M44 32L80 24 84 36 48 46Z"/>${i===1?'<path d="M41 22L78 12 82 23 48 32Z"/>':''}<path d="M17 48V32L28 23H48L58 32V48Z"/><circle cx="37" cy="37" r="8" fill="#fef6c7"/></g></svg></div>`
 }
-function arena(){
- const {k,p,u}=ctx,r=p.runs[u.id],forge=k==='forge',fab=k==='fab',port=k==='port',pulse=k==='pulse';
+function arena(context=ctx){
+ const {k,p,u}=context,r=context.lessonRun||p.runs[u.id],forge=k==='forge',fab=k==='fab',port=k==='port',pulse=k==='pulse';
  if(bonusRound(r)||r.shot>=0)return bonusView(k,p,r);
  const player=port?r.pet:2,enemy=port?r.enemy:3,foeId=opponent(k,r);
  const heroName=port?names[player]:fab?'졸라맨 +'+p.gear:pulse?'볼트 덱':'기지';
@@ -114,7 +114,7 @@ function arena(){
  const ready=r.answer>=0&&!r.acted,hit=r.acted&&!!r.log&&!r.log.includes('남은 문제');
  const info=forge?`${['일반','군집','중장갑'][r.i%3]} 장갑 ${swarm(r)} · 방어력 ${fort(r)+Math.ceil(boost(p)/2)+inventory(p).rank[0]+(r.burst||0)}`:port?`${types[enemy]} · ${['불리','동일','유리'][1+advantage(r.pet,r.enemy)]} · 적 공격 ${incoming(r)}`:`적 공격 ${incoming(r)} · ${fab?'생산 중':r.active?'공진 +12':'이번 턴'}`;
  const intent=['돌진','충격파','조준 사격','강타'][r.i%4];
- const opts=controls(k,p,r),power=powerText(k,ctx.s);
+ const opts=controls(k,p,r),power=powerText(k,context.s);
  return `<section class="battle ${k} ${hit?'hit':''} ${hit&&r.counter?'counter':''} ${r.mode===3?'bossFoe':''}">
  <div class="field">${sky(k)}
  <div class="hud">${hp(heroName,r.hp,forge?5:100)}<b>${r.acted?r.hp?(r.foe?'턴 완료':'승리!'):'전투 종료':info.replace('적 공격',intent)}</b>${forge?`<div>${rivalNames[foeId]} ${r.i+1} / ${r.queue.length}</div>`:hp(rivalNames[foeId],r.foe,r.max)}</div>
@@ -165,10 +165,13 @@ function route(){
  document.title=(w?w[1]:'단원별 수업 게임')+' · 공장섬';
  if(issue==='불러오기 실패'){$main.innerHTML='<h2>진도를 불러오지 못했어요.</h2><p>저장된 내용을 보호하기 위해 잠시 멈췄습니다.</p><button data-cmd="pull">다시 불러오기</button><button data-cmd="logout">손님으로 전환</button>';return}
  if(k==='assign')return assignmentPlanner();
+ if(k==='solo'&&!s0)return home();
+ if(k==='solo'&&s0==='area'&&parts.includes(id)){location.replace('#'+id);return}
  if(k==='solo')return soloRoute();
  if(!w)return home();
  const p=profiles[k],s=COURSES[s0]?.part===k?s0:'',c=COURSES[s],u=c?.units.find(v=>v.id===id),settings=/^[012]-[012](-[0-3])?$/.test(mode);
  ctx={k,p,s,c,u,variant:settings&&mode.length===5?+mode[4]:1,d:settings?+mode[0]:p.d,speed:settings?+mode[2]:p.s,playing:!!(u&&p.runs[u.id]&&mode==='play')};
+ if(c&&!u){location.replace('#solo/'+s);return}
  if(u)document.title=u.name+' · '+w[1];
  draw()
 }
