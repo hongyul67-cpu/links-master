@@ -153,6 +153,7 @@ function chooseReviewed(rows,pack,count,prev,rand){
  ];
  const topicText=pack.title+' '+pack.name+' '+pack.pairs.map(v=>v[0]).join(' ');
  const relevant=topicWords.find(re=>re.test(pack.title))||topicWords.find(re=>re.test(topicText));
+ const stems=new Set();
  const order=toss(ramp(rows.length),rand),recent=new Set(prev),oldFamilies=new Set(prev.slice(-20).map(i=>rows[i]?.family));
  const data=rows.map((q,i)=>{
   const focus=q.group==='focus'||q.group==='local',unit=q.group==='unit';
@@ -167,12 +168,15 @@ function chooseReviewed(rows,pack,count,prev,rand){
  const cases=rows.some(q=>q.group==='local');
  for(let n=0;n<count;n++){
   const want=target[n%target.length],slot=tier===3?0:tier===2?1:2;
-  let best=-Infinity,take,priority=-1;
+  let best=-Infinity,take,priority=-Infinity;
   for(const i of order){
    if(used.has(i)||n<fresh&&recent.has(i))continue;
    const q=rows[i],d=data[i],seenAnswer=answers.get(d.answer)||0;
    // 같은 단원 수업 문제 → 수업 개념 → 응용. 한 바퀴 경계에서 직전 문제를 다시 뽑지 않는다.
-   const band=n===fresh&&i===prev.at(-1)&&rows.length-n>1?0:1+lessonPriority(q);
+   // 재도전에서 조건·보기만 다른 같은 발문이 연속으로 나오는 일을 줄인다.
+   // 다른 미출제 문제가 없을 때만 같은 발문을 다시 허용한다. 장 전용 문제의 우선순위는 보존한다.
+   const repeated=q.slide==null&&stems.has(cleanPractice(q.prompt));
+   const band=n===fresh&&i===prev.at(-1)&&rows.length-n>1?-10:1+lessonPriority(q)-(repeated?6:0);
    if(band<priority)continue;
    let score=d.score-((topics.get(d.topic)||0)*6)-(families.has(q.family)?5000:0);
    if(d.format&&d.format!=='판정')score-=Math.min(180,(formats.get(d.format)||0)*(d.format==='용어'?9:55));
@@ -198,6 +202,7 @@ function chooseReviewed(rows,pack,count,prev,rand){
   }
   if(take==null)throw Error('review deck');
   const d=data[take],inc=(m,key)=>m.set(key,(m.get(key)||0)+1);
+  stems.add(cleanPractice(rows[take].prompt));
   used.add(take);families.add(rows[take].family);inc(topics,d.topic);inc(formats,d.format);inc(answers,d.answer);
   deck.push(take)
  }

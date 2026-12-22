@@ -36,7 +36,18 @@ function islandNew(pack,duration){
  const r=newBattle(p,k,ramp(duration),false,d,p.s,0);
  Object.assign(r,{island:true,tier:pack.tier,stage:1,lab:false,seed:Math.floor(Math.random()*4294967296),sid:pack.e.sid,ver:pack.ver,start:r.startedAt,practice:[],retries:0});
  choosePractice(profiles[pack.e.scope],pack,r,duration);
- fxStart(pack,r,p);bwInit(pack,r);pick(r);return r
+ fxStart(pack,r,p);bwInit(pack,r);
+ // 실습 기록이 차지할 자리에는 우선순위가 낮은 문제부터 보관한다.
+ // 미출제 전용 문제는 실제로 보이는 1번과 실습 직후 자리부터 채운다.
+ // 새 판에서만 순서를 바꾼다. 이미 저장된 판의 문제와 답 위치는 그대로 둔다.
+ if(pack.pagePool&&r.bench.required){
+  const slots=r.bench.plan.map((_,j)=>j+1).filter(i=>i<r.deck.length&&bwFollow(pack,r,i));
+  if(slots.length){
+   const visible=ramp(r.deck.length).filter(i=>!slots.includes(i)),order=r.deck.slice();
+   visible.concat(slots).forEach((pos,j)=>{r.deck[pos]=order[j]})
+  }
+ }
+ pick(r);return r
 }
 function studyFold(pack){
  const e=pack.e;
