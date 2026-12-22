@@ -80,7 +80,9 @@ function withSheetQuestions(pack,prior){
  if(prior.book||pack.e.pack||typeof sheetLessons==='undefined'||typeof worksheetSketch!=='function')return prior;
  if(pack.sheetPool)return pack.sheetPool;
  const {scope:k,u,i}=pack.e,id=examTracks[k]?.parent||k;
- const source=sheetLessons[id];
+ // 장 전용 문제는 수업 주소로만 찾는다. 옆 장의 출제·복습 기록과 섞지 않는다.
+ const personal=typeof pageLessons!=='undefined'&&pageLessons[id]?.find(v=>v[7]===pack.e.sid);
+ const source=personal?[personal]:sheetLessons[id];
  if(!source)return prior;
  const unitRows=so.data?.id===id&&so.data.units[u]?.[2];
  const items=source.filter(v=>v[0]===u&&scopeOf(id,u,v[1])===k);
@@ -88,16 +90,17 @@ function withSheetQuestions(pack,prior){
  const added=[],match=practiceAffinity(pack);
  for(const [unit,index,prompt,choices,answer,reason,spec,sid] of items){
   const slide=unitRows&&lessonId(unitRows[index]?.[1]||'')!==sid?unitRows.findIndex(row=>lessonId(row[1])===sid):index;
-  if(slide<0||scopeOf(id,unit,slide)!==k)continue;
+  if(slide<0||scopeOf(id,unit,slide)!==k||personal&&slide!==i)continue;
   const lesson=slide===i?3:2,art=worksheetSketch(spec);
   if(spec&&!art)continue;
   const q={unit,slide,lesson,prompt,choices,answer,ex:reason,art,group:'lesson',topic:pack.name,
-   source:(spec?'그림·자료 판독':'수업 활동지 응용')+(lesson===3?' · 이 장':' · 같은 단원')};
+   source:(spec?'그림·자료 판독':'수업 활동지 응용')+(personal?' · 이 장 전용':lesson===3?' · 이 장':' · 같은 단원')};
   added.push({...q,affinity:match(q),grade:ratePractice(q,'lesson'),family:practiceCluster(q)})
  }
  if(!added.length)return pack.sheetPool=prior;
- const sig=intSeed('sheet-1|'+prior.sig+'|'+JSON.stringify(added.map(q=>[q.slide,q.prompt,q.choices,q.answer])));
- return pack.sheetPool={rows:prior.rows.concat(added),book:false,sig}
+ const base=personal?prior.rows.filter(q=>q.slide==null||q.slide===i):prior.rows;
+ const sig=intSeed((personal?'page-1|':'sheet-1|')+prior.sig+'|'+JSON.stringify(added.map(q=>[q.slide,q.prompt,q.choices,q.answer])));
+ return pack.sheetPool={rows:base.concat(added),book:false,sig}
 }
 // 아직 보지 않은 문제 중 이 장의 문항을 우선한다.
 function lessonPriority(q){

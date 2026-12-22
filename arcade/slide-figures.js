@@ -110,6 +110,134 @@ const worksheetSketch=(()=>{
  case 'load':d=path('M38 75H300',blue,9)+path('M90 80l-16 28h32zM193 80l-16 28h32z')+arr(278,13,278,68);alt='두 지지점의 오른쪽 바깥 하중';break;
  case 'rivets':d=box(38,33,264,61,light)+each(5,i=>hole(70+i*50,63,11));alt='일렬의 리벳 다섯 개';break;
  case 'flight':d=path('M101 65L154 58L120 28H145L194 58L220 60L236 65L216 70H194L145 102H120L154 70Z',blue,2.5)+arr(95,65,25,65)+arr(240,65,310,65)+txt(61,53,'항력')+txt(275,53,'?');alt='항력 반대 방향의 힘';break;
+ // 활동지의 치수와 조건을 작은 화면에 맞춰 다시 그린 개략도
+ case 'leftviews':case 'viewsfront':{
+  const left=kind==='leftviews';
+  d=box(113,10,111,41,light)+box(113,63,111,53)+box(left?17:236,63,84,53,light)
+   +txt(168,36,left?'㉠':'평면도')+txt(168,95,'정면도')+txt(left?59:278,95,left?'㉡':'우측면도')
+   +(left?'':path('M236 78h12v16h-12',red,4));
+  alt=left?'정면도 위 ㉠, 왼쪽 ㉡':'정면도 오른쪽의 우측면도 왼편에 홈 표시';break}
+ case 'keyway':
+  d=path('M113 39V19H145V39A40 40 0 1 1 113 39Z',dark,3)+axis('M67 76H188M129 27V122')
+   +path('M149 19H236M134 116H236',blue,1.2)+arr(225,66,225,19)+arr(225,66,225,116)+txt(271,73,'28.3',red,19)
+   +arr(73,23,113,23)+arr(185,23,145,23)+txt(43,28,'8 Js9',blue);alt='위쪽 키홈 폭 8 Js9, 아랫면부터 홈 바닥까지 28.3';break;
+ case 'pcd':{
+  d=circ(105,63,57,light)+hole(105,63,11);
+  for(const [n,r] of [47,27].entries()){
+   d+='<circle cx="105" cy="63" r="'+r+'" fill="none" stroke="'+blue+'" stroke-dasharray="6 3 1 3"/>';
+   for(let i=0;i<3;i++){const t=(i*2+n)*Math.PI/3-Math.PI/2;d+=hole(105+r*Math.cos(t),63+r*Math.sin(t),n?4:6)}
+  }
+  d+=arr(190,32,141,33)+arr(190,91,127,79)+txt(255,38,'PCD 100')+txt(255,97,'PCD 57');
+  alt='바깥 피치원 100, 안쪽 57. 원마다 구멍 세 개';break}
+ case 'strip':
+  d=box(24,39,292,42,light)+box(24,39,36,42,sun)+box(280,39,36,42,sun)+each(3,i=>path('M'+(80+i*19)+' 39v42 M'+(222+i*19)+' 39v42'))+txt(170,66,'···')+txt(42,66,'?')+txt(298,66,'?')+txt(170,111,'22 × 50 mm')+arr(122,20,24,20)+arr(218,20,316,20)+txt(170,26,'1159 mm');alt='전체 1159, 가운데 22칸은 각 50, 양 끝은 같은 폭';break;
+ case 'loop':
+  d=each(3,i=>box(14+i*111,12,88,40,light,blue,6)+txt(58+i*111,38,a[i]))+arr(102,32,125,32)+arr(213,32,236,32)
+   +path('M280 52V95H227',mint,2.4)+box(126,77,101,38,sun,mint,5)+txt(176,102,a[3])+arr(166,77,166,52,mint);alt=a.join(' → ')+'에서 두 번째 칸으로 되먹임';break;
+ case 'parallel':
+  d=path('M12 61H31M91 61H100M160 61H171M180 61H198V35H218M198 61V96H218M278 35H299V96H278M299 61H328')
+   +contact(61,61)+contact(130,61)+contact(248,35)+contact(248,96)+txt(61,38,'PB1')+txt(130,38,'PB2')+txt(248,18,'PB1',dark,14)+txt(248,117,'PB2',dark,14)+txt(95,99,'직렬',blue)+txt(247,70,'병렬',blue);alt='PB1과 PB2가 왼쪽에서는 직렬, 오른쪽에서는 병렬';break;
+ case 'five':
+  d=box(83,29,87,68,light)+box(170,29,87,68)+arr(126,96,98,30,blue)+arr(155,30,155,96,blue)+arr(213,96,242,30,blue)+arr(185,30,185,96,blue)
+   +path('M98 28v-9M155 28v-9M98 82v24M91 82h14M126 97v9M155 97v9M242 97v-15h-7m7 0h7')
+   +txt(98,16,'A',dark,13)+txt(155,16,'B',dark,13)+txt(98,117,'R',dark,13)+txt(126,117,'P',dark,13)+txt(155,117,'S',dark,13);alt='방향 밸브 두 칸과 A, B, R, P, S 연결구';break;
+ case 'latch':
+  d=path('M20 10V114M20 61H39V36H57M39 61V93H57M117 36H136V93H117M136 61H147M207 61H232M284 61H317M317 10V114')
+   +contact(87,36)+txt(87,18,'X0')+box(57,77,60,32,sun,red,4)+txt(87,99,'㉠')+contact(177,61,true)+txt(177,35,'X1')+circ(258,61,26,light)+txt(258,67,'Y0');alt='X0과 ㉠ 병렬, 이어서 X1 반전 접점과 Y0 코일';break;
+ case 'code':{
+  height=a.length*28+16;
+  d=box(15,4,310,height-8,'#e9f5fb',blue,8)+a.map((s,i)=>txt(40,23+i*28,i+1,mint,13)+txt(180,25+i*28,s.replaceAll('_',' '),s==='㉠'?red:dark,Math.min(17,Math.floor(245/s.length)))).join('');
+  alt=a.join(', ').replaceAll('_',' ');break}
+ case 'trace':{
+  const n=f.length,w=284/n;let p='M37 '+(f[0]==='1'?29:83);
+  d=txt(17,35,1)+txt(17,89,0)+each(n,i=>{p+='V'+(f[i]==='1'?29:83)+'h'+w;return line(37+w*i,12,37+w*i,99,blue,1,'3 4')+txt(37+w*(i+.5),116,f[i],mint)})+path(p,blue,3);alt='시간 순서 '+f.split('').join(', ');break}
+ case 'compare':
+  d=box(29,32,123,77,light)+box(190,32,123,77,light)+hole(93,70,18)+path('M235 32V109M271 32V109',dark,2,'6 4')+axis('M253 21V118')+txt(91,23,'A')+txt(251,23,'B');alt='A에는 구멍 원, B에는 구멍의 평행 파선';break;
+ case 'cross':
+  d=txt(86,24,'A')+txt(256,24,'B')+path('M29 40L144 105M193 69H275',dark,3)+path('M29 105L144 40M226 69H318',red,2,'7 4');alt='A는 한 점에서 교차, B는 일부 구간이 같은 위치';break;
+ case 'overlap':
+  d=path('M26 61H314',blue,2,'8 5')+path('M112 61H228',dark,4)+path('M112 37V88 M228 37V88',red,1.3)+txt(170,110,'중앙');alt='가운데만 일치한 실선과 파선';break;
+ case 'round12':
+  d=path('M43 104V23H244Q278 23 278 57V104Z',dark,3)+hole(112,64,23)+arr(159,37,133,54)+txt(186,44,'Ø12')+arr(303,18,270,34)+txt(307,52,'R6');alt='원형 구멍 Ø12, 바깥 모서리 R6';break;
+ case 'chain':
+  d=each(3,i=>line(56+114*i,28,56+114*i,96,blue,1.4)+txt(56+114*i,115,'ABC'[i]))+each(2,i=>txt(113+114*i,48,25)+arr(113+114*i,61,56+114*i,61)+arr(113+114*i,61,170+114*i,61));alt='A부터 B까지 25, B부터 C까지 25';break;
+ case 'female':
+  d=box(71,9,198,108,light)+path('M170 19A44 44 0 1 0 214 63',dark,1.3)+circ(170,63,34,'white')+axis('M105 63H235M170 13V113');alt='큰 원의 일부가 열려 있고 작은 원은 닫힌 암나사 끝면';break;
+ case 'chair':
+  d=path('M102 12L136 72H233V82H125L91 18ZM137 82L126 115M219 82L229 115',blue,4)+path('M72 116H265',dark,1.5);alt='등받이 기울기와 좌판, 앞뒤 다리의 윤곽';break;
+ case 'projectors':
+  d=box(71,38,41,54,light)+box(157,38,41,54,'none',blue)+path('M282 11V114',dark,4)+each(2,i=>arr(50,38+54*i,282,38+54*i))+path('M270 38v12h12',dark,1.5)+txt(309,30,'면',blue);alt='크기가 같은 물체와 투상면에 수직인 나란한 두 광선';break;
+ case 'blocks':
+  d=[1,3,2,2].map((n,j)=>each(n,i=>box(108+31*j,80-31*i,31,31,light,blue))).join('');alt='왼쪽부터 한 칸, 세 칸, 두 칸, 두 칸 높이';break;
+ case 'fullcut':case 'housing':
+  d=hatch(67,16,206,30)+hatch(67,80,206,30)+(kind==='housing'?box(26,46,288,34,light):'')+axis('M19 63H321');alt=kind==='housing'?'바깥 하우징을 지나 길게 뻗은 축 단면':'가운데 빈 통로를 감싼 위아래 절단면';break;
+ case 'halfcut':
+  d=box(69,18,101,90,light)+box(170,18,101,90)+hatch(211,18,60,90)+axis('M170 7V119');alt='세로 중심선 왼쪽에 외관, 오른쪽에 축 구멍과 빗금';break;
+ case 'twocut':
+  d=hatch(36,23,55,80)+hatch(137,23,66,80)+hatch(249,23,55,80)+axis('M114 11V116M226 11V116');alt='세 절단부 사이에 구멍 중심선 두 개';break;
+ case 'localcut':
+  d=box(52,20,236,86,light)+hatch(177,20,111,24)+hatch(177,82,111,24)+box(177,44,111,38,'#fff')
+   +'<path d="M149 21H181Q207 35 180 49T180 77T177 105H149Z" fill="'+light+'"/>'
+   +path('M181 20Q207 35 180 49T180 77T177 106',red,2.8)+axis('M195 63H303');alt='오른쪽 구멍 둘레 단면과 왼쪽 외부의 물결 모양 경계';break;
+ case 'swivel':
+  d=circ(170,63,56,light)+hole(170,63,10)+hole(131,63,7)+hole(198,35,7)+path('M82 63H170L228 5',red,2.8,'14 3 3 3')+arr(92,97,92,63)+arr(251,44,219,13);alt='가운데에서 꺾여 두 구멍 중심을 지나는 절단선';break;
+ case 'thin':
+  d=box(53,49,234,10,dark)+box(53,66,234,10,dark)+arr(308,21,266,62,red);alt='흰 틈으로 분리한 두 검은 띠';break;
+ case 'cut90':
+  d=box(65,41,210,65,light)+path('M65 12V37M275 12V37',blue,1.3)+arr(148,23,65,23)+arr(192,23,275,23)+txt(170,28,'90')
+   +path('M41 74H299',dark,2.5,'15 4 2 4')+arr(41,108,41,74)+arr(299,108,299,74)+txt(23,99,'A')+txt(317,99,'A');alt='윗선에 90, 부품을 가로지르는 선 양 끝에 A와 화살표';break;
+ case 'symmetry':
+  d=box(170,40,112,66,light)+axis('M170 8V120')+arr(213,24,170,24)+arr(243,24,282,24)+txt(228,29,23)+txt(115,78,'?');alt='세로 중심선 오른쪽 치수 23';break;
+ case 'iso':
+  d=arr(170,68,170,8,blue)+arr(170,68,91,114,blue)+arr(170,68,249,114,blue)+path('M140 97A42 42 0 0 1 170 26',red,2)+txt(114,50,'?');alt='수직 위쪽과 좌우 아래 30도 방향의 축';break;
+ case 'oblique':
+  d=box(73,53,143,62,light)+path('M73 53L114 12H257V74L216 115M216 53L257 12',dark,2.4)+path('M216 53H306',red,1.5,'4 4')+path('M241 53A25 25 0 0 0 234 35',red)+txt(280,37,'45°');alt='정면 오른쪽 위 45도 깊이선';break;
+ case 'persp':
+  d=path('M16 27H321',blue,1.5)+path('M35 112L286 27L35 51',red,1.6,'6 4')+box(35,51,113,61,light)+path('M148 51L214 39.52V71.35L148 112M214 39.52H155L35 51')+path('M148 112L286 27L148 51',red,1.6,'5 4')+circ(286,27,4,red,red);alt='모서리 연장선이 수평선의 한 점으로 모이는 모습';break;
+ case 'net3':
+  d=each(3,i=>box(101+i*46,40,46,46,light))+path('M147 40L170 1L193 40M147 86L170 125L193 86')+txt(124,69,24)+txt(170,69,24)+txt(216,69,24);alt='한 변 24인 삼각형 두 개와 이어진 옆면 세 개';break;
+ case 'net6':
+  d=each(2,i=>{const x=18+165*i;return each(4,j=>box(x+32*j,47,32,32,light))+box(x+32,15,32,32,sun)+box(x+64,i?15:79,32,32,sun)+txt(x+9,106,i?'B':'A')});alt='A는 네 칸 위아래에 하나씩, B는 위쪽으로 두 면을 붙임';break;
+ case 'weld':case 'weldlen':{
+  const pair=kind==='weld';
+  d=arr(80,62,31,111,dark)+path('M80 62H310',dark,2.2)+(pair?path('M80 78H310',blue,1.6,'9 5')+path('M132 78V108L162 78Z'):path('M132 62V32L162 62Z')+txt(104,54,'z6')+txt(235,54,'3×50(100)',blue,19));
+  alt=pair?'실선 아래의 파선에 붙은 삼각 기호':'필릿 기호 왼쪽 z6, 오른쪽 3×50(100)';break}
+ case 'spark':
+  d=each(2,i=>{const y=34+i*55;return txt(31,y+5,i?'H':'L')+path('M57 '+y+'q106 -31 236 0m-236 0q94 -8 184 12m-184 -12q74 -24 167 -11',red,2.4)+(i?each(4,j=>path('M'+(175+31*j)+' '+(y-12+j*3)+'l21 -18m-21 18l14 20m-14 -20l18 -4',red,1.8)):'')});alt='L은 긴 단순 유선, H는 끝이 여러 가닥으로 갈라지는 불꽃';break;
+ case 'indent':
+  d=circ(170,53,40,light)+line(55,53,285,53,blue,1.4)+path('M130 39V98M210 39V98',red)+txt(109,117,'1.25 mm')+txt(235,117,'3.65 mm');alt='원형 자국 양 끝 눈금 1.25와 3.65 mm';break;
+ case 'defect':
+  d=box(42,24,256,79,light)+path('M130 60l18 -11 4 17 24 -11 18 13',red,3)+line(42,24,298,24,dark,4);alt='재료 표면과 만나지 않는 내부 지시';break;
+ case 'echo':
+  d=path('M39 11V91H310')+path('M42 91L46 17L50 91H119L125 48L131 91H278L285 23L292 91H306',blue,2.6)+txt(46,114,'0')+txt(125,114,'4 μs')+txt(285,114,'12 μs');alt='출발 신호 뒤 4와 12 마이크로초에 반사 파형';break;
+ case 'bend':
+  d=path('M92 105V87A72 72 0 0 1 164 15H245M116 105V87A48 48 0 0 1 164 39H245',blue,3)+arr(164,87,114,36)+arr(164,87,164,39)+txt(64,34,'R18')+txt(197,72,'R12');alt='중심을 공유하는 바깥 반지름 18, 안쪽 12의 호';break;
+ case 'ash':case 'wafer':{
+  const after=kind==='ash';
+  d=box(37,82,174,28,light)+txt(124,102,'Si')+box(37,57,after?61:174,25,sun)+box(150,57,61,25,sun)
+   +box(after?37:98,32,after?61:52,25,'#bcebdd')+txt(124,22,'B')+txt(276,50,'감광액',mint)+txt(276,75,'산화막',red)
+   +line(after?98:150,44,237,44,mint,1.2,'4 4')+line(211,69,237,69,red);alt=after?'산화막 일부 위에 감광액이 남은 단면':'가운데 B 구간의 산화막 위에 감광액이 남아 있는 단면';break}
+ case 'signs':
+  d=path('M95 21L46 104H144Z','#9c630a',5)+txt(95,88,'!',dark,38)+circ(239,64,42,'white',red)+line(209,34,269,94,red,6);alt='느낌표가 든 삼각형과 대각선이 있는 원';break;
+ case 'tee':
+  d=box(58,88,224,18,light)+box(161,16,18,72,light)+path('M142 88L161 69M179 69L198 88',red,3.5);alt='밑판 중앙에 세운 수직판의 양쪽 모서리';break;
+ case 'bead':
+  d=box(21,31,298,64,light)+each(13,i=>path('M'+(48+21*i)+' 34q-27 29 0 58',blue,2.6))+path('M208 39L205 68L211 73L208 88',red,4);alt='반복되는 물결과 한 군데의 긴 자국';break;
+ case 'quad':
+  d=each(4,i=>{const x=i%2?264:76,y=i<2?31:95;return line(170,63,x,y,dark,9)+circ(x,y,25,light,blue)+circ(x,y,7,'white')})+box(143,41,54,44,sun);alt='중앙판과 네 끝의 원을 연결한 구조';break;
+ case 'dial':
+  d=circ(134,63,41,light)+txt(134,16,'12',dark,13)+txt(134,119,'6',dark,13)+txt(78,70,9)+txt(190,70,3)+txt(134,69,'+',red)+txt(254,68,f,blue,21);alt=f+' 원호 방향을 읽는 시계 좌표';break;
+ case 'heading':{
+  const ends={up:[170,101,170,25],down:[170,25,170,101],right:[107,63,233,63],left:[233,63,107,63]}[f];
+  d=path('M72 63H266M170 10V116',blue,1,'6 4')+arr(...ends)+txt(62,32,g,blue,20);
+  alt=g+' 진행 방향 '+({up:'위',down:'아래',left:'왼쪽',right:'오른쪽'})[f];break}
+ case 'interlock':
+  d=path('M23 19V105M317 19V105M23 62H47M107 62H135M205 62H232M280 62H317')+contact(77,62)+txt(77,31,'내림 버튼',blue)+box(135,44,70,36,sun,red,4)+txt(170,68,'?')+circ(256,62,24,light)+txt(256,68,'D');alt='내림 버튼, 빈칸 접점과 D 코일의 직렬 경로';break;
+ case 'singleram':
+  d=box(53,27,193,70)+box(120,28,12,68,light)+box(132,57,183,10,light)+path('M12 62H53M132 57l7 -22 12 22 12 -22 12 22 12 -22 12 22 12 -22 12 22 12 -22 11 22',blue,2.3)+arr(63,62,105,62)+arr(255,42,307,42)+txt(88,117,'공압',blue)+txt(273,117,'전진');alt='왼쪽에만 공기압을 받고 피스톤 오른쪽에 스프링이 달린 모형';break;
+ case 'throttle':
+  d=each(2,i=>{const x=23+158*i;return box(x,22,135,73,light,blue,13)+each(2,j=>circ(x+37+j*61,58,23,'white'))+line(x+37,42,x+37,74,blue,3)+circ(x+37,i?44:72,7,red,red)+circ(x+98,58,6,dark)+txt(x+67,116,i?'나':'가')});
+  alt='왼쪽 스틱이 가에서는 아래쪽, 나에서는 위쪽에 있는 두 조종기';break;
  default:return ''
  }
  const html='<svg class="sheetDiagram" viewBox="0 0 340 '+height+'" role="img" aria-label="'+esc(alt)+'" xmlns="http://www.w3.org/2000/svg"><g font-family="system-ui,sans-serif" font-weight="700" stroke-linejoin="round">'+d+'</g></svg>';
