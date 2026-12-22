@@ -1,0 +1,85 @@
+/* 공장섬 현장 실습. 배선과 설정값을 같은 화면에서 비교한다. */
+.bwInfo,.bwRecap,.bwOffer{display:flex;gap:9px;align-items:center;flex-wrap:wrap;background:#0b2638;border:1px solid #315d77;padding:10px 14px;margin:10px 0;border-radius:12px;color:#e3f4ff;font-size:15px;line-height:1.45}
+.bwInfo b,.bwRecap b{color:#86f4cf}.bwOffer button,.bwInfo small{margin-left:auto}.bwOffer button{padding:7px 13px;border-color:#61e0c5;color:#8bfadc}
+#bwBoard{margin:12px auto;background:#102239;color:#e5f2ff;border:1px solid #3a5978;border-radius:18px;overflow:hidden;line-height:1.48;word-break:keep-all;overflow-wrap:anywhere}
+.bwStrip{position:relative;isolation:isolate;overflow:hidden;background:#091725}
+.bwStrip>div{position:relative;display:flex;align-items:center;gap:15px;padding:6px 18px;background:linear-gradient(90deg,#06132977,#061329e8 24%,#06132930 85%,#061329b3)}
+.bwStrip .fxActor{flex:none;width:78px;height:76px}
+.bwStrip b{display:block;font-size:20px;color:#ffe29b;line-height:1.25;text-shadow:0 2px 4px #060d22}
+.bwStrip span{margin-left:auto;min-width:max-content;border-radius:20px;padding:4px 13px;background:#081628dc;color:#fff;border:1px solid #85bac9;font-weight:900}
+.bwStrip.bwSuccess b{color:#83ffda}.bwSuccess .fxActor{animation:bwPulse .48s ease-out}
+.bwArea{padding:16px 20px}.bwHead,.bwState,.bwActions,.bwGauges{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bwArea h2{font-size:22px;margin:0;color:#fff}.bwHead small{margin-left:auto}
+#bwBoard small,.bwInfo small,.bwRecap small{font-size:13px;color:#bbd1e6;display:block}
+.bwArea>p{margin:6px 0 14px;font-size:17px}
+.bwSplit{display:grid;grid-template-columns:minmax(0,9fr) minmax(0,11fr);gap:18px;align-items:start}
+.bwSplit.one{grid-template-columns:1fr}
+.bwDiagramBox{border-radius:12px;padding:10px;background:#07192b;border:1px solid #2f4d6e;min-width:0}
+.bwDiagram,.bwWorkbench .labSketch{display:block;width:100%;height:auto;margin:0 auto 8px;max-height:260px}
+.bwGauges>div{display:grid;flex:1;gap:4px;min-width:0;background:#143252;border-radius:8px;padding:6px;text-align:center;color:#7cf9d8}
+.bwGauges strong{font-size:18px}.bwGauges+small{margin-top:8px}
+.bwMap>div{display:grid;grid-template-columns:1fr 1.55fr 1.45fr;gap:4px;align-items:center;padding:10px 7px;border-bottom:1px solid #2c4661;font-size:16px}
+.bwMap>div:last-child{border-bottom:0}.bwMap strong{color:#76f8cd;text-align:right}.bwMap b{color:#ffd180}
+.bwTrace{font-variant-numeric:tabular-nums;text-align:center;font-size:15px}
+.bwTrace>div{display:grid;grid-template-columns:76px repeat(var(--nc),minmax(0,1fr));gap:2px;margin-top:2px}
+.bwTrace b,.bwTrace span{background:#17324e;padding:3px 0;border-radius:4px}
+.bwTrace b{font-size:13px;align-content:center}.bwTrace>div:first-child{color:#ffdb89}.bwTrace>div:last-child{color:#82ffcf;font-weight:bold}
+.bwTrace .different{color:#fff;background:#993645;text-decoration:underline double;text-underline-offset:2px}
+.bwConsole{min-width:0}.bwConsole p.bwTip{font-size:15px;color:#bfe0f9;margin:0 0 7px}
+.bwHarness{display:grid;grid-template-columns:40% 20% 40%;align-items:stretch}
+.bwHarness>div{display:grid;grid-auto-rows:1fr;min-width:0}
+.bwHarness>svg{align-self:stretch;width:100%;height:0;min-height:100%;overflow:visible}
+.bwCable{stroke-width:3;vector-effect:non-scaling-stroke;fill:none;filter:drop-shadow(0 1px 3px #081421)}
+#bwBoard button{min-height:42px;line-height:1.25;font-size:15px;padding:8px 11px;touch-action:manipulation;white-space:normal}
+#bwBoard button:focus-visible{outline:3px solid #ffcf78;outline-offset:1px}
+#bwBoard .bwPin{display:flex;align-items:center;gap:5px;margin:3px 0;padding:8px;border:1px solid #365576;border-radius:9px;color:#f0f8ff;background:#152e47;text-align:left;min-width:0;justify-content:flex-start}
+#bwBoard .bwHarness>div:first-child .bwPin{flex-direction:row-reverse;text-align:right}
+#bwBoard .bwHarness>div:last-child .bwPin:enabled{border-color:#8bf5d7}
+#bwBoard .bwPin:disabled{opacity:1;filter:none;cursor:default}
+.bwPin i{display:grid;place-items:center;border-radius:100%;font-size:13px;color:#071622;font-style:normal;background:var(--ink);font-weight:bold;flex:none;width:22px;height:22px}
+#bwBoard .bwPin.active{border-color:#ffdf99;background:#335072;box-shadow:inset 0 0 0 1px #ffdf99}
+.bwPin b{margin-right:auto;color:#ffc0ae}
+.bwState{font-size:14px;color:#96f5e6;min-height:42px;margin:2px 0}
+#bwBoard .bwState button{margin-left:auto;font-size:14px;min-height:36px}
+.bwKnobs{display:grid;gap:6px}.bwKnobs>div{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:5px 8px 5px 11px;background:#0a1b30;border:1px solid #294968;border-radius:12px}
+.bwKnobs b{font-size:15px;flex:1 0 108px}
+.bwKnobs>div>div{display:flex;align-items:stretch;gap:4px;flex:2 1 195px}
+#bwBoard .bwKnobs button{flex:none;min-width:42px;padding:6px;font-size:17px}
+#bwBoard .bwKnobs .bwValue{flex:1;color:#8bffdf;background:#153b4c;border-color:#3d8389;font-size:15px}
+#bwBoard .bwRed{background:#482332;border-color:#ff927a}
+.bwPass,.bwNotice{border-radius:10px;font-size:15px;font-weight:600;margin-top:8px;padding:10px;background:#173550;color:#ffda8f;border-left:4px solid currentColor}
+.bwPass{color:#96ffcd;background:#103d3b;font-size:18px;animation:bwPulse .38s ease-out}
+.bwNotice.good{color:#a4f7d5;background:#0b2d36}.bwNotice.fail{background:#492331;color:#ffd0c6;animation:bwJolt .32s ease-out}
+.bwReport{display:grid;gap:5px;text-align:left;font-size:14px}
+.bwReport span{padding:6px 10px;background:#071c2c;border-radius:7px}
+.bwActions{margin:10px 0 8px}.bwActions button.prime{flex:1 0 120px}
+.bwRod{animation:bwStroke 2s ease-in-out infinite alternate}
+.bwRod.bwReverse{animation-direction:alternate-reverse}
+.bwFlow{stroke-dasharray:10 6;animation:bwAir 1s linear infinite}
+@keyframes bwAir{to{stroke-dashoffset:-32}}
+@keyframes bwStroke{0%,10%{transform:translateX(0)}90%,100%{transform:translateX(100px)}}
+@keyframes bwPulse{from{transform:scale(.92);opacity:.25}}
+@keyframes bwJolt{25%,75%{transform:translateX(4px)}50%{transform:translateX(-4px)}}
+@media(max-width:780px){
+ .bwArea{padding:12px}.bwSplit{grid-template-columns:minmax(0,1fr);gap:10px}
+ .bwHead{gap:3px}.bwArea h2{font-size:19px}.bwArea>p{font-size:15px;margin:5px 0 10px}
+ .bwStrip>div{gap:7px;padding:4px 10px}.bwStrip .fxActor{height:57px;width:57px}.bwStrip b{font-size:16px}
+ .bwStrip span{padding:3px 8px;font-size:14px}
+ .bwDiagramBox{padding:7px}.bwDiagram{max-height:165px}
+ .bwMap>div{font-size:14px;padding:4px 6px}.bwTrace>div{grid-template-columns:62px repeat(var(--nc),minmax(0,1fr))}.bwTrace,.bwTrace b{font-size:13px}
+ .bwKnobs>div{gap:3px;padding:4px 5px}.bwKnobs b{font-size:14px;flex:1 0 92px}
+ .bwKnobs>div>div{flex-basis:170px}
+ #bwBoard .bwKnobs button{min-width:38px;font-size:14px}
+ #bwBoard .bwPin{font-size:14px;padding:5px;gap:4px}
+ .bwPin i{font-size:12px;width:18px;height:18px}
+ .bwHarness{grid-template-columns:42% 16% 42%}.bwConsole p.bwTip{font-size:14px}
+ .bwInfo,.bwOffer,.bwRecap{padding:8px 11px;gap:5px;font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){#bwBoard *{animation:none!important}}
+.bwSteps>div{background:#123554;padding:10px;margin:4px;display:flex;justify-content:space-between;border-radius:8px}
+.bwSteps strong{color:#ffda93}
+.bwLights{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-bottom:8px;font-size:13px}
+.bwLights b{margin-right:auto}.bwLights span{display:grid;place-items:center;background:#142943;border:1px solid #27516c;padding:5px 8px;border-radius:7px;color:#9ab6ce}
+.bwLights span:before{content:"";height:7px;width:12px;border-radius:3px;background:#506278}
+.bwLights span.lit{color:#d2fff0;border-color:#5aeeaf}
+.bwLights span.lit:before{background:#72ffbb;box-shadow:0 0 8px #72ffbb}

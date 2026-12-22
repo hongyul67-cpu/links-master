@@ -42,7 +42,7 @@ function fxAward(p,r){
  const f=r.fx;if(!f||f.reward!=null)return;
  const a=fxStats(p),old=a.marks[f.u]||0,win=!!r.hp&&!r.foe;
  const stars=1+Number(win)+Number(r.points*4>=r.count*3);
- const reward=1+r.points+Number(r.d===2&&r.points>=r.count/2)*2+Number(win)*2+(old?0:3);
+ const reward=bwPlus(r.bench)+1+r.points+Number(r.d===2&&r.points>=r.count/2)*2+Number(win)*2+(old?0:3);
  a.xp+=reward;a.marks[f.u]=Math.max(old,stars);p.island.factory=a;
  Object.assign(f,{reward,stars,best:a.marks[f.u],to:fxRank(a.xp),first:!old,improved:old<stars})
 }
@@ -85,7 +85,7 @@ function fxLocker(p){
  const a=fxStats(p),rank=fxRank(a.xp),marks=Object.values(a.marks);
  return `<details class="fxLocker"><summary>${routeHero(rank,a.chip)}${fxProgress(a)}<b>성장 · 장비</b><span>${routeSeal()} ${marks.length}/${routeUnits().length}　★ ${marks.reduce((x,y)=>x+y,0)}</span></summary>
  <div class="fxContents"><div class="fxCount">${routeSeal()} ${marks.length}/${routeUnits().length}　★ ${marks.reduce((x,y)=>x+y,0)}</div><div class="fxLine">${routeRankNames().map((name,i)=>'<div class="'+(i>rank?'locked':i===rank?'current':'')+'">'+routeHero(i,a.chip)+'<b>'+name+'</b><small>'+fxLevels[i]+' XP</small></div>').join('')}</div>
- <p>완주 +1 · 정답마다 +1 · 새 단원 +3 · 승리 +2 · 심화 절반 이상 정답 +2</p>
+ <p>완주 +1 · 정답마다 +1 · 새 단원 +3 · 승리 +2 · 심화 절반 이상 정답 +2 · 실습 통과 +3 (도움 사용 시 +1)</p>
  <b>장비 칩　<small>${rank?'다음 판부터 적용':'첫 진화 후 선택 가능'}</small></b>
  <div class="fxChips">${routeChips().map(([name,effect],n)=>soloButton('i-chip',n,(rank&&a.chip===n?'✓ ':'')+name+' · '+effect,rank&&a.chip===n?'prime':'',!rank||n===a.chip)).join('')}</div>
  <p>단원마다 완주, 전투 승리, 정답률 75% 이상에 별 하나씩. 한 판에서 모은 가장 많은 별을 기록해요.</p>

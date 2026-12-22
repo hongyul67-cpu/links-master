@@ -61,6 +61,9 @@ function applySchoolPack(pack,k,tier){
 }
 const schoolCount=pack=>pack.tier==='book'?Math.min(pack.school.bank.length,pack.pairs.length):pack.pairs.length;
 function schoolProblem(pack,r,i){
+ if(r.island&&r.bench?.status===3&&i>0&&i<=r.bench.plan.length){
+  const transfer=bwFollow(pack,r,i);if(transfer)return transfer
+ }
  if(r.deck)return practiceQuestionAt(pack,r,i);
  if(r.lab&&hasMachine(pack.e.scope)&&pack.tier!=='book'){
   const q=labSchedule(pack,r,i);

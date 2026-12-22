@@ -17,7 +17,7 @@ function islandValid(x){
 }
 function validIslandRun(r){
  const vector=(a,n,max)=>Array.isArray(a)&&a.length===n&&a.every(i=>natural(i,max));
- return fxValidRun(r.fx)&&r.island===true&&fieldSid(r.sid)&&['h1','h2','h3'].includes(r.tier)&&[4,8].includes(r.count)&&validPracticeRun(r)&&!r.lab&&r.deck&&
+ return validBench(r.bench)&&fxValidRun(r.fx)&&r.island===true&&fieldSid(r.sid)&&['h1','h2','h3'].includes(r.tier)&&[4,8].includes(r.count)&&validPracticeRun(r)&&!r.lab&&r.deck&&
  natural(r.seed,0xffffffff)&&natural(r.ver,0xffffffff)&&natural(r.i,r.count-1)&&natural(r.d,2)&&natural(r.s,2)&&r.mode===0&&
  vector(r.queue,r.count,7)&&vector(r.towers,3,9)&&vector(r.cards,3,5)&&natural(r.pet,2)&&natural(r.enemy,2)&&natural(r.charge,9)&&
  [r.hp,r.foe,r.max,r.points,r.focus,r.peak,r.combo,r.active,r.cool,r.hits,r.reward].every(v=>natural(v,9999))&&
@@ -48,7 +48,7 @@ function islandNew(pack,duration){
   r.deck[0]=first.i;
   r.seen=[...new Set([...r.seen,...r.deck])].slice(-80)
  }
- fxStart(pack,r,p);pick(r);return r
+ fxStart(pack,r,p);bwInit(pack,r);pick(r);return r
 }
 function studyFold(pack){
  const e=pack.e;
@@ -69,17 +69,18 @@ function islandLaunch(e,level){
  return `<section class="islandLaunch" style="--tone:${WORLDS[part][4]}">
  ${site?fxPreview(site,profiles[k]):`<div class="banner islandBanner">${sky(part)}<div class="cast">${hero(part,p)}</div><div><b>${name}　·　${type}</b><h2>${title}</h2>${xp(p)}</div></div>`}
  <div class="islandPick"><div class="row"><span>학습 난이도</span><div class="levelTabs">${['h1','h2','h3'].map(t=>'<a href="'+islandPath(k,e.sid,t)+'" '+(tier===t?'aria-current="page"':'')+'>'+tierName(t)+'</a>').join('')}</div></div>
- <p>${site?site.mission:help}</p><div class="row">
+ <p>${site?site.mission:help}</p>${bwInfo(e)}<div class="row">
  ${showRun?'<a class="prime" href="'+path+'">'+(saved.prize?'완주 결과 보기':'이어서 하기 · '+(saved.i+1)+'/'+saved.count)+' ›</a>':''}
  ${soloButton('i-start',4,showRun?'4문제 새 판':'게임 시작 · 4문제',showRun?'':'prime')}${soloButton('i-start',8,'8문제')}
  </div><small>이 장에서 출발해 과목 문제로 이어져요. ${saved&&!saved.prize&&!same?'<a href="'+islandPath(k,saved.sid,saved.tier)+'">진행 중인 판으로 ›</a>':''}</small></div></section>${site?fxLocker(profiles[k]):''}`
 }
 function islandRunOK(pack,r){
- return !!r&&r.sid===pack.e.sid&&r.ver===pack.ver&&r.tier===pack.tier&&practiceCompatible(pack,r)
+ return !!r&&r.sid===pack.e.sid&&r.ver===pack.ver&&r.tier===pack.tier&&practiceCompatible(pack,r)&&bwCompatible(pack,r)
 }
 function islandScore(pack,r){
  const result=schoolGrade(pack,{...r,g:0});
  result.fields.pop();result.fields.push({label:WORLDS[islandFor(pack.e.scope)][1],value:r.points+'개 정답 · 최고 '+r.peak+'연속'});
+ if(r.bench?.status===3)result.fields.push({label:'현장 실습',value:bwRecord(r.bench,pack.e)});
  return result
 }
 function islandPage(){
@@ -96,14 +97,15 @@ function islandPage(){
   const score=islandScore(pack,r);
   return head+`<section class="sCard fFinal"><div><p class="eyebrow">${WORLDS[part][1]} · ${tierName(r.tier)}</p><h1>${r.hp&&!r.foe?'전투 승리':'학습 완주'}　${score.score}점</h1></div>
   <div class="fResult"><b>첫 답 ${score.correct} / ${r.count}</b><b>최고 ${r.peak}연속</b><span>동료 경험치 +${r.prize} · 부품 +${r.loot}</span></div>
-  ${fxResult(p,e,r)}${gameResultLinks(e,r)}${r.fx?fxLocker(p):''}${schoolReview(pack,r)}
+  ${fxResult(p,e,r)}${bwRecap(r,e)}${gameResultLinks(e,r)}${r.fx?fxLocker(p):''}${schoolReview(pack,r)}
   <div class="row">${score.wrong.length?soloButton('r-review',0,'오답만 다시 풀기','prime'):''}${soloButton('i-start',r.count,'한 판 더')}${tag('복습 · 다른 게임',k+'/field/'+e.sid+'/more')}</div>
   ${so.mended?'<small>오답 복습 완료 · 첫 점수는 유지됩니다.</small>':''}</section>`
  }
+ if(r.bench?.status===1||r.bench?.status===2)return head+bwView(pack,r);
  const q=retroQ(pack,r,r.i);
  const site=factorySite(e);
  const board=(r.fx&&site&&part==='fab'?fxArena(site,world.p,r):arena({...world,lessonRun:r,site:r.fx?site:null})).replaceAll('data-cmd="','data-solo="i-').replaceAll('data-val="','data-i="');
- return head+board+`<section class="quiz islandQuiz"><div class="row"><b>${WORLDS[part][1]} · ${tierName(r.tier)}　${r.i+1} / ${r.count}</b><span>정답 ${r.points}　·　${r.combo}연속</span></div>
+ return head+board+bwPrompt(pack,r)+`<section class="quiz islandQuiz"><div class="row"><b>${WORLDS[part][1]} · ${tierName(r.tier)}　${r.i+1} / ${r.count}</b><span>정답 ${r.points}　·　${r.combo}연속</span></div>
  <h2>${esc(q.prompt)}</h2>${caseView(q)}${q.art||''}
  ${r.answer<0?drillButtons(q,q.order,-1,'i-pick'):answerRecord(q,r.answer,r.marked?.[r.i])+'<p>'+esc(q.ex)+'</p>'+(r.acted?soloButton('i-next',0,r.i+1===r.count?'완주 결과 · 다음 단원 →':'다음 문제 →','prime'):'<b class="sGold">↑ 위에서 '+(bonusRound(r)?'드론을 회수하세요.':'행동을 고르세요.')+'</b>')}</section>`
 }
@@ -128,6 +130,8 @@ function islandAct(cmd,n,mask=0){
  if(so.mode!=='main'||!islandRunOK(pack,r))return;
  if(cmd.startsWith('r-')&&r.prize)return practiceReviewAction(cmd,n,pack,r,mask);
  if(r.prize||r!==current)return;
+ if(cmd.startsWith('i-bw-'))return bwAct(pack,r,cmd,n);
+ if(r.bench?.status===1||r.bench?.status===2)return;
  if(cmd==='i-pick'){
   const q=retroQ(pack,r,r.i);if(r.answer!==-1||!q.order.includes(n))return;
   const ok=gameRight(q,n);
