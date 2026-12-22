@@ -189,9 +189,33 @@ function choosePractice(p,pack,r,want,section=0){
  }
  r.count=r.deck.length;r.answers=Array(r.count).fill(-1)
 }
+// 과목이 다른데 발문이 같았던 네 쌍은 화면에서 작업 맥락을 구분한다.
+// 문제를 뽑은 후에만 적용해 저장한 판과 출제 기록, 정답 위치를 유지한다.
+const lessonWording={
+ 'itq-excel':{
+  '답안 전송 직전에 반드시 해야 하는 것은?':'엑셀 생산일보에서 합계 수식을 고쳤다. 수정한 값까지 답안 파일에 반영하려면 전송 직전에 무엇을 해야 하는가?',
+  '막대가 그려지는 안쪽 네모 영역의 이름은?':'엑셀 생산량 차트에서 제목과 범례는 그대로 두고 막대 뒤쪽의 바탕색만 바꾸려 한다. 어느 영역을 선택할까?'
+ },
+ 'itq-presentation':{
+  '답안 전송 직전에 반드시 해야 하는 것은?':'발표 자료의 마지막 슬라이드에서 오탈자를 바로잡았다. 이전 파일이 제출되지 않도록 전송 전에 할 작업은?',
+  '막대가 그려지는 안쪽 네모 영역의 이름은?':'발표 슬라이드에서 차트 전체 크기를 유지한 채 막대가 놓이는 안쪽 공간을 넓히려면 어느 부분의 크기를 조절해야 할까?',
+  '차트 제목의 그림자를 지정하는 곳은?':'파워포인트 슬라이드에서 차트 제목에만 오른쪽 아래 방향으로 그림자를 주려 한다. 어느 메뉴를 열까?'
+ },
+ 'itq-hangul':{
+  '차트 제목의 그림자를 지정하는 곳은?':'한글 문서의 차트 제목을 선택했다. 제목에 그림자 효과를 넣을 때 사용할 설정 경로는?'
+ },
+ 'computer-skills-1':{
+  '매크로 이름으로 쓸 수 없는 것은?':'분기별 판매량 집계를 자동화하려 한다. 다음 중 매크로를 기록할 때 이름 규칙에 어긋나는 것은?'
+ },
+ 'computer-skills-2':{
+  '매크로 이름으로 쓸 수 없는 것은?':'인쇄 준비 과정을 매크로로 저장하려 한다. 다음 이름 후보 중 수정해야 하는 것은?'
+ }
+};
 function practiceQuestionAt(pack,r,i){
  const n=r.deck[i],raw=n===-1?labSchedule(pack,r,i):restoredPool(pack,r).rows[n];
- const q=pack.tier==='book'?raw:incidentPractice(pack.e.scope,raw);
+ const base=pack.tier==='book'?raw:incidentPractice(pack.e.scope,raw);
+ const prompt=base.lesson&&pack.tier!=='book'&&lessonWording[pack.e.scope]?.[base.prompt];
+ const q=typeof prompt==='string'?{...base,prompt}:base;
  const order=q.fixed?ramp(q.choices.length):toss(ramp(q.choices.length),rnd(intSeed([r.seed,i,r.stage].join('/'))));
  // 진행 중인 판의 식별값은 건드리지 않고 다섯 팀의 검사 순서를 읽기 쉽게 표시한다.
  if(q.checkedItem&&/^[1-5]번째 순서는\?$/.test(q.prompt)&&q.cond.includes('다섯 팀이')){
