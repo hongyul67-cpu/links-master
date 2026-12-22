@@ -17,6 +17,15 @@ article.two{grid-template-columns:minmax(0,42fr) minmax(0,58fr);align-items:star
 figure{margin:0;background:white;border:1px solid #d9e5ed;border-radius:12px;padding:12px;display:grid;gap:9px;position:sticky;top:12px}
 img{display:block;width:100%;height:auto;max-height:52dvh;object-fit:contain}
 figcaption{font-size:.74em;color:#46607b}
+.case-choices,.case-nav{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.case-choices{margin-top:10px}
+.case-choices button{background:#edf6fb;color:#133e59;text-align:left;overflow-wrap:anywhere}
+.case-choices button:disabled{cursor:default;opacity:.8}
+.case-choices button.yes{background:#087056;color:white;opacity:1}
+.case-choices button.no{background:#923d20;color:white;opacity:1}
+.case-count{flex:1;font-size:.8em;color:#37637b}
+.case-nav{margin-bottom:9px}
+.case-feedback:not(:empty){margin-top:10px;padding:10px 13px;border-radius:9px;background:#f1f6fa;font-size:.87em}
 main{display:grid;gap:13px}
 section{background:white;border-radius:13px;border:1px solid #d9e5ed;padding:15px 19px}
 section>small{color:#266784;display:block;margin-bottom:5px}
@@ -54,6 +63,45 @@ function el(tag,label){
 function button(label,fn){
  const b=el('button',label);b.type='button';b.onclick=fn;return b;
 }
+function compareRecords(terms,id){
+ const panel=el('div'),nav=el('div'),status=el('p'),description=el('h3'),choices=el('div'),feedback=el('div');
+ const order=terms.map((_,i)=>i);
+ for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+ const forward=button('다음 기록 →',()=>{pos++;draw()}),unfold=el('details');
+ let pos=0;
+ nav.className='case-nav';choices.className='case-choices';
+ feedback.className='case-feedback';feedback.setAttribute('aria-live','polite');
+ status.className='case-count';description.tabIndex=-1;
+ nav.append(status);panel.append(nav,description,choices,feedback,forward,unfold);
+ unfold.append(el('summary','모든 개념 비교'));
+ for(const [term,meaning] of terms){
+  const p=el('p');p.append(el('b',term),document.createTextNode('　'+meaning));unfold.append(p);
+ }
+ function draw(){
+  const current=order[pos],last=pos===order.length-1;
+  status.textContent='기록 '+(pos+1)+' / '+terms.length+'　맞는 이름을 고르세요';
+  description.textContent=terms[current][1];
+  feedback.replaceChildren();choices.replaceChildren();forward.hidden=true;unfold.open=false;
+  const offset=(id+Math.floor(id/3)+terms.length-1)%terms.length;
+  for(let i=0;i<terms.length;i++){
+   const k=(i+offset)%terms.length;
+   const b=button(terms[k][0],()=>{
+    for(const option of choices.children)option.disabled=true;
+    b.className=k===current?'yes':'no';
+    const correct=terms[current],title=el('b',k===current?'맞았습니다 · '+correct[0]:'다시 비교해요 · '+correct[0]);
+    feedback.append(title,el('p',correct[1]));
+    if(k!==current)feedback.append(el('p',terms[k].join(' — ')));
+    if(last){
+     status.textContent='기록 '+terms.length+'개 모두 비교했습니다';
+     feedback.append(el('p','짝에게 두 용어를 구분한 단서를 설명해 보세요.'));
+    }else{forward.hidden=false;forward.focus({preventScroll:true})}
+   });
+   choices.append(b);
+  }
+  if(pos>0)description.focus();
+ }
+ draw();return panel;
+}
 export async function showExample(origin,page,slide,load){
  if(document.getElementById('drawing-talk-host'))return;
  const data=await(library ||= load().catch(err=>{library=null;throw err}));
@@ -80,13 +128,9 @@ export async function showExample(origin,page,slide,load){
  }
  function block(label,content){const card=el('section');card.append(el('small',label),content);main.append(card);return card}
  if(data.stories){
-  const terms=entry[4],panel=el('div');
-  for(const [term,meaning] of terms){
-   const p=el('p');p.append(el('b',term),document.createTextNode('　'+meaning));panel.append(p);
-  }
-  block('이 단원의 핵심 비교',panel);
+  block('이 단원에서 해 보기',compareRecords(entry[4],id));
  }
- block(data.stories?'01　과목 적용 사례':'01　상황 제시',el('h3',job));
+ block(data.stories?(level==='단원 적용'?'01　단원 적용 사례':'01　관련 분야 확장 사례'):'01　상황 제시',el('h3',job));
  block('02　칠판에서 설명하기',el('p',explain));
  const q=block('03　조건을 바꿔 묻기',el('h3',ask)),fold=el('details'),summary=el('summary','풀이 보기');
  fold.append(summary,el('p',reason));
