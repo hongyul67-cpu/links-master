@@ -102,6 +102,11 @@ document.addEventListener('click',ev=>{
  if(a&&so?.k&&so.pack?.e?.sid===a.dataset.stageFrom)lastStageFrom={k:so.k,sid:so.pack.e.sid,stage:a.hash}
 });
 // 실습이 자체적으로 표시한 판정만 반영한다. 문제, 답, 점수, 입력 값은 읽거나 복제하지 않는다.
+window.addEventListener('message',event=>{
+ const frame=document.querySelector('iframe[data-exercise]');
+ if(!frame||event.source!==frame.contentWindow||event.origin!==location.origin||event.data?.action!=='drawing-workshop-return'||so.k!=='drafting'||so.mode!=='workshop')return;
+ location.hash=so.param==='all'?fieldPath(so.k):fieldPath(so.k,so.param)+'/select';
+});
 function watchExercise(){
  const frame=document.querySelector('iframe[data-exercise]');
  if(!frame)return;
@@ -109,7 +114,7 @@ function watchExercise(){
   let doc;
   try{doc=frame.contentDocument}catch{return}
   if(!doc?.body||!frame.isConnected||doc.location.origin!==location.origin)return;
-  if(!doc.location.search.includes('hubPlay=')&&!doc.location.pathname.endsWith('/line-mission.html'))return;
+  if(!/[?&](hubPlay|practice)=p\d+/.test(doc.location.search)&&!doc.location.pathname.endsWith('/line-mission.html'))return;
   // 클릭한 보기 자체나 명시적인 피드백 영역의 판정이 바뀐 때만 반응한다.
   // 오답 직후 나란히 공개하는 다른 보기의 정답 표시는 무시한다.
   let clicked=null,deadline=0;
