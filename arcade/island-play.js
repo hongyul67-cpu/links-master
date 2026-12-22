@@ -41,6 +41,8 @@ function islandNew(pack,duration){
  // 미출제 전용 문제는 실제로 보이는 1번과 실습 직후 자리부터 채운다.
  // 새 판에서만 순서를 바꾼다. 이미 저장된 판의 문제와 답 위치는 그대로 둔다.
  if(pack.pagePool&&r.bench.required){
+  // 저장한 판의 문항과 복습 답은 해당 판을 시작한 버전으로 재구성한다.
+  if(typeof benchCases!=='undefined'&&benchCases[r.sid])r.caseVersion=1;
   const slots=r.bench.plan.map((_,j)=>j+1).filter(i=>i<r.deck.length&&bwFollow(pack,r,i));
   if(slots.length){
    const visible=ramp(r.deck.length).filter(i=>!slots.includes(i)),order=r.deck.slice();

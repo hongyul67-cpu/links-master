@@ -7,10 +7,19 @@ function bwFollow(pack,r,i){
   const order=toss(ramp(choices.length),rand);
   return {prompt,cond:'실습 기록 · '+p.name+'\n'+cond,choices,answer,ex,table,order}
  }
+ const lesson=r.caseVersion===1?benchCases[r.sid]?.[i-1]:null;
+ const variant=lesson?.variant;
+ if(lesson){
+  const item=lesson[r.tier];
+  if(item){
+   const [prompt,cond,choices,ex,table]=item;
+   return question(prompt,'새 사례 · '+cond,choices,0,ex,table)
+  }
+ }
  if(p.station)return stQuestion(p,rand,question);
  if(p.studio)return dlFollow(p,rand,question);
  if(p.kind==='wire'){
-  const n=rand(p.plan.length),entry=p.plan[n],other=(n+1+rand(p.plan.length-1))%p.plan.length,wrong=p.plan[other];
+  const n=variant??rand(p.plan.length),entry=p.plan[n],other=(n+1+rand(p.plan.length-1))%p.plan.length,wrong=p.plan[other];
   const choices=p.plan.map(([id,label])=>id+' · '+label);
   return question('두 선의 끝이 서로 뒤바뀌었다면 함께 잘못 연결된 신호는?',
    entry[0]+'만 눌렀는데 '+wrong[2]+'만 켜집니다. 아래는 복구 전후를 비교할 기준 접속표입니다.',choices,other,
@@ -90,8 +99,12 @@ function bwFollow(pack,r,i){
   return question('다음 기록에 맞는 두 항목을 순서대로 고르면?',s.rule+'\n'+story+'\n검토 순서  '+s.labelX+' → '+s.labelY,choices,0,reason)
  }
  if(p.kind==='tune'){
-  const s=p.s,axis=rand(2),change=rand(2),at=p.goal.slice();
-  at[change]=(at[change]+1+rand(3))%4;
+  // 원래 설정이 같아도 이웃 장은 서로 다른 계기, 조절 항목, 변경 폭을 사용한다.
+  const s=p.s,at=p.goal.slice();
+  const axis=variant==null?rand(2):variant%2;
+  const change=variant==null?rand(2):Math.floor(variant/2)%2;
+  const delta=variant==null?rand(3):Math.floor(variant/4);
+  at[change]=(at[change]+1+delta)%4;
   const cell=s.cells[at[0]*4+at[1]],v=reading(cell.val[axis]);
   const alt=toss([...new Set(s.cells.map(x=>reading(x.val[axis])))].filter(x=>x!==v),rand).slice(0,3);
   if(alt.length<2)return null;
