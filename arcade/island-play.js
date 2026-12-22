@@ -66,7 +66,7 @@ function islandLaunch(e,level){
  <p>${site?site.mission:help}</p>${bwInfo(e)}<div class="row">
  ${showRun?'<a class="prime" href="'+path+'">'+(saved.prize?'완주 결과 보기':'이어서 하기 · '+(saved.i+1)+'/'+saved.count)+' ›</a>':''}
  ${soloButton('i-start',4,showRun?'4문제 새 판':'게임 시작 · 4문제',showRun?'':'prime')}${soloButton('i-start',8,'8문제')}${classLongGames(k,tier)}
- </div><small>같은 분야에서 안 본 문제부터 무작위로 나와요. ${saved&&!saved.prize&&!same?'<a href="'+islandPath(k,saved.sid,saved.tier)+'">진행 중인 판으로 ›</a>':''}</small></div></section>${site?fxLocker(profiles[k]):''}`
+ </div><small>${e.pack?'':'수업에서 푼 문제를 먼저 고릅니다. '}한 바퀴 동안 본 문제를 빼고 무작위로 출제합니다. ${saved&&!saved.prize&&!same?'<a href="'+islandPath(k,saved.sid,saved.tier)+'">진행 중인 판으로 ›</a>':''}</small></div></section>${site?fxLocker(profiles[k]):''}`
 }
 function islandRunOK(pack,r){
  return !!r&&r.sid===pack.e.sid&&r.ver===pack.ver&&r.tier===pack.tier&&practiceCompatible(pack,r)&&bwCompatible(pack,r)
@@ -102,7 +102,7 @@ function islandPage(){
  const board=(r.fx&&site&&part==='fab'?fxArena(site,world.p,r):arena({...world,lessonRun:r,site:r.fx?site:null})).replaceAll('data-cmd="','data-solo="i-').replaceAll('data-val="','data-i="');
  return head+board+bwPrompt(pack,r)+`<section class="quiz islandQuiz"><div class="row"><b>${WORLDS[part][1]} · ${tierName(r.tier)}　${r.i+1} / ${r.count}</b><span>정답 ${r.points}　·　${r.combo}연속</span></div>
  ${q.lesson?'<small class="sGold">'+esc(q.source)+'</small>':''}<h2>${esc(q.prompt)}</h2>${caseView(q)}${q.art||''}
- ${r.answer<0?drillButtons(q,q.order,-1,'i-pick'):answerRecord(q,r.answer,r.marked?.[r.i])+'<p>'+esc(q.ex)+'</p>'+(r.acted?soloButton('i-next',0,r.i+1===r.count?'완주 결과 · 다음 단원 →':'다음 문제 →','prime'):'<b class="sGold">↑ 위에서 '+(bonusRound(r)?'드론을 회수하세요.':'행동을 고르세요.')+'</b>')}</section>`
+ ${r.answer<0?drillButtons(q,q.order,-1,'i-pick'):answerRecord(q,r.answer,r.marked?.[r.i])+'<p>'+esc(q.ex)+'</p>'+slideReview(pack,q)+(r.acted?soloButton('i-next',0,r.i+1===r.count?'완주 결과 · 다음 단원 →':'다음 문제 →','prime'):'<b class="sGold">↑ 위에서 '+(bonusRound(r)?'드론을 회수하세요.':'행동을 고르세요.')+'</b>')}</section>`
 }
 function islandAct(cmd,n,mask=0){
  if(cmd==='i-chip')return fxEquip(n);

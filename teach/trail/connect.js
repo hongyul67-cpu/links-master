@@ -51,8 +51,11 @@
     for(const c of path)n=(Math.imul(n,31)+c.charCodeAt(0))>>>0;
     return '/links-master/arcade/#solo/'+id+'/s'+n.toString(36);
   }
+  function gamePath(id,path){
+    return challengePath(id,path).replace('/'+id+'/s','/'+id+'/field/s');
+  }
   function gamesForSlide(id,path,links){
-    const target=challengePath(id,path).replace('/'+id+'/s','/'+id+'/field/s');
+    const target=gamePath(id,path);
     links.append(anchor('🎮 이 장 게임 · 과제',target,'match'));
   }
   if(!here.startsWith('/links-master/')&&!loc.searchParams.has('paper')&&!loc.searchParams.has('hubPlay')){
@@ -173,6 +176,75 @@
     main.append(tools,el('small','자료는 새 탭에서 열립니다. 이 창을 닫으면 보던 화면으로 돌아갑니다.','note'));
     dlg.scrollTop=0;
   }
+  function locateSlide(course,info){
+    const {units}=course;
+    let u=0,s=0;
+    const path=info.path||'';
+    let found=false;
+    for(let i=0;i<units.length&&!found;i++){
+      const list=units[i][2];
+      for (let j=0;j<list.length;j++){
+        const url=new URL(list[j][1],location.origin);
+        if (!path||route(url)!==route(path))continue;
+        const params=new URL(path,location.origin).searchParams;
+        const slide=info.bp||params.get('bp-slide')||params.get('bp-sheet');
+        if(!info.module&&!info.bp&&['module-stage','teacherUnit','w'].some(k=>params.has(k)&&params.get(k)!==url.searchParams.get(k)))continue;
+        if(info.bp&&url.searchParams.get('bp-slide')!==info.bp)continue;
+        if(info.module){
+          const a=norm(list[j][0]),b=norm(info.module.title);
+          if(b && a!==b && !a.endsWith(b) && !b.endsWith(a))continue;
+          if(info.module.number && +url.searchParams.get('module-stage')!==info.module.number && list.some(row=>norm(row[0])===b&&new URL(row[1],location.origin).searchParams.get('module-stage')===String(info.module.number)))continue;
+        } else if(slide && url.searchParams.get('bp-slide')!==slide) continue;
+        u=i;s=j;found=true;break;
+      }
+    }
+    return {u,s,found};
+  }
+  // 화면을 넘긴 후에도 단원 첫 장이 아니라 지금 보이는 장의 주소를 사용한다.
+  const pending=new Map();
+  function connectGame(id,near,board){
+    const key=board?'bp-game-link':'module-game-link';
+    let link=document.getElementById(key);
+    if(board&&(near.hidden||!near.dataset.trailSlide)){
+      if(link)link.hidden=true;
+      return;
+    }
+    if(!courses[id]){
+      if(!pending.has(id))pending.set(id,get(id).then(data=>{
+        courses[id]=data;
+        bind();
+      }).catch(()=>{}).finally(()=>pending.delete(id)));
+      return;
+    }
+    const course=courses[id];
+    function target(){
+      const info=board?{path:location.href,bp:near.dataset.trailSlide}:context();
+      if(board&&!info.bp)return '';
+      const {u,s,found}=locateSlide(course,info);
+      if(!found)return '';
+      return gamePath(id,course.units[u][2][s][1]);
+    }
+    function update(){
+      const path=target();
+      if(path)link.href=anchor('',path).href;
+      else link.removeAttribute('href');
+      link.hidden=!path;
+      return !!path;
+    }
+    if(!link){
+      link=el('a',board?'🎮 게임':'🎮 이 장 게임','trail-game');
+      link.id=key;link.target='_blank';link.rel='noopener noreferrer';
+      link.setAttribute('aria-label','이 장 게임 열기');link.title='지금 보고 있는 장의 수업 문제로 게임하기';
+      link.addEventListener('pointerdown',update);
+      link.addEventListener('focus',update);
+      link.addEventListener('click',e=>{
+        e.stopPropagation();
+        if(!update()){e.preventDefault();open(id,near,context())}
+      });
+      near.after(link);
+    }
+    update();
+  }
   async function open(id,button,info={}){
     mount();actor=button;active=id;
     if(!dlg.open)dlg.showModal();
@@ -181,27 +253,8 @@
       const course=courses[id]||(courses[id]=await get(id));
       if(active!==id||!dlg.open)return;
       label.textContent=course.name;
-      const {units}=course;
-      let u=0,s=0;
-      const path=info.path||'';
-      let found=false;
-      for(let i=0;i<units.length&&!found;i++){
-        const list=units[i][2];
-        for (let j=0;j<list.length;j++){
-          const url=new URL(list[j][1],location.origin);
-          if (!path||route(url)!==route(path))continue;
-          const params=new URL(path,location.origin).searchParams;
-          const slide=info.bp||params.get('bp-slide')||params.get('bp-sheet');
-          if(!info.module&&!info.bp&&['module-stage','teacherUnit','w'].some(k=>params.has(k)&&params.get(k)!==url.searchParams.get(k)))continue;
-          if(info.bp&&url.searchParams.get('bp-slide')!==info.bp)continue;
-          if(info.module){
-            const a=norm(list[j][0]),b=norm(info.module.title);
-            if(b && a!==b && !a.endsWith(b) && !b.endsWith(a))continue;
-            if(info.module.number && +url.searchParams.get('module-stage')!==info.module.number && list.some(row=>norm(row[0])===b&&new URL(row[1],location.origin).searchParams.get('module-stage')===String(info.module.number)))continue;
-          } else if(slide && url.searchParams.get('bp-slide')!==slide) continue;
-          u=i;s=j;found=true;break;
-        }
-      }
+      const {units}=course,path=info.path||'';
+      let {u,s,found}=locateSlide(course,info);
       if(!found && path && !info.bp && !info.module && here===route(path)){
         const headings=[...document.querySelectorAll('h1,h2,h3,.chapter-title')].filter(e=>e.getClientRects().length).slice(0,5).map(e=>norm(e.innerText));
         const idx=units.findIndex(([book,name])=>norm(name).length>=4&&headings.some(t=>t.includes(norm(name))));
@@ -232,7 +285,8 @@
     '@media(max-width:1040px){#bp #bp-head:has(.draw-example:not([hidden])){flex-wrap:wrap;row-gap:4px}#bp #bp-head:has(.draw-example:not([hidden]))>div:first-child{flex:1 1 100%!important}}',
     '#campus-gate{box-sizing:border-box;display:flex;grid-column:1/-1;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;width:100%;max-width:960px;min-width:0;margin:12px auto;padding:10px;border:1px solid #47767b;border-radius:14px;background:#102b3c}#campus-gate a{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:7px 12px;border-radius:10px;text-decoration:none;background:#21435a;color:#eff8ff;font:700 14px/1.45 system-ui,sans-serif;white-space:normal}#campus-gate a:first-child{background:#9ee8d3;color:#113431}#campus-gate a:hover{outline:2px solid #ffcb70}body:has(#campus-gate[data-training=yes]) [data-mission-entry],#screen-start:has(#campus-gate) #start-progress button[onclick^="goMode("],#screen-start .mode-grid>[data-camp-fold]{display:none!important}#screen-start .mode-grid>[onclick="goBoard()"]{order:-1}@media print{#campus-gate{display:none!important}}',
     '@media print{button.draw-example,#drawing-talk-host{display:none!important}}',
-    '@media print{button.trail-button,#course-trail{display:none!important}}'
+    'a.trail-game,#bp #bp-head a.trail-game{display:inline-flex;vertical-align:middle;align-items:center;justify-content:center;flex:none;min-height:34px;box-sizing:border-box;padding:5px 9px;border-radius:9px;background:#10635c;color:#fff;text-decoration:none;font:700 14px/1.35 system-ui,sans-serif;white-space:nowrap}a.trail-game:focus-visible{outline:3px solid #ef9518}a.trail-game[hidden],#bp #bp-head a.trail-game[hidden]{display:none!important}#module-game-link{margin:3px 5px}@media(max-width:780px){#bp #bp-head a.trail-game{font-size:12px;padding:4px 6px}}',
+    '@media print{button.trail-button,#course-trail,a.trail-game,#bp #bp-head a.trail-game{display:none!important}}'
   ].join('\n');
   function trigger(id,txt,info){
     const b=btn(txt,e=>{e.preventDefault();e.stopPropagation();open(id,b,info?.());},'trail-button');
@@ -349,12 +403,14 @@
       attachExample(id,sheet,moduleOpen);
       if(sheet){
         let b=$('#bp-head .trail-button');
-        if(!b){b=trigger(id,'🎮 연결',context);b.title='이 장의 실습과 관련 자료';sheet.after(b);}
+        if(!b){b=trigger(id,'자료',context);b.title='이 장의 실습과 관련 자료';sheet.after(b);}
         if(b.hidden!==sheet.hidden)b.hidden=sheet.hidden;
+        connectGame(id,sheet,true);
       }
       if(moduleOpen&&!$('#trail-module')){
-        const b=trigger(id,'🎮 이 장 자료 연결',context);b.id='trail-module';moduleOpen.after(b);
+        const b=trigger(id,'자료 연결',context);b.id='trail-module';moduleOpen.after(b);
       }
+      if(moduleOpen)connectGame(id,moduleOpen,false);
       if(!moduleOpen&&!$('#campus-gate')&&!$('#trail-home')&&!sheet?.getClientRects().length&&!loc.searchParams.has('hubPlay')&&!/cbt|exam\/(quiz|test)/i.test(here)){
         const launch=[...document.querySelectorAll('a,button')].find(el=>
           el.id!=='bp-sheet-button'&&!el.closest('#bp,dialog,nav,form,#slides,#campus-gate')&&
@@ -383,6 +439,6 @@
     new MutationObserver(records=>{
       if(!records.some(r=>r.type==='attributes'?r.target.id==='bp-sheet-button':r.addedNodes.length))return;
       if(!tick)tick=setTimeout(()=>{tick=0;bind();},80);
-    }).observe(target||document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+    }).observe(target||document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','data-trail-slide']});
   }).catch(()=>{ /* 기존 교재 열기와 인쇄는 독립적으로 동작한다. */ });
 })();

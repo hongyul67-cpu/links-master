@@ -29,6 +29,11 @@
 .islandHead{margin-bottom:10px;color:var(--tone)}.islandHead button{margin-left:auto}
 .islandQuiz h2{font-size:20px;line-height:1.4}.islandQuiz p{line-height:1.6}.islandQuiz .drillAnswers{margin:0}
 .islandQuiz .schoolCond{white-space:pre-wrap}
+.classCircuit{display:grid;place-items:center;width:min(100%,420px);margin:10px auto;padding:10px;background:#fff;color:#142134;border-radius:12px;box-sizing:border-box}
+.classCircuit svg{width:100%;max-height:210px;height:auto}
+.classBack{display:flex;min-width:0;max-width:100%;margin:5px 0 9px}
+.classBack a.chip{display:inline-flex;align-items:center;text-align:left;min-width:0;max-width:100%;min-height:38px;height:auto;padding:8px 13px;background:#113a42;border:1px solid #5acebd;color:#bafbf1;line-height:1.4;white-space:normal;overflow-wrap:anywhere;word-break:keep-all;font-size:14px}
+.classBack a.chip:focus-visible{outline:3px solid #f9c164}
 @media(max-width:760px){
  .islandLaunch{grid-template-columns:minmax(0,1fr)}.islandBanner{min-height:115px;padding:14px 16px}.islandBanner .cast{width:min(145px,34vw)}
  .islandPath{padding:8px 0;gap:6px;font-size:13px;min-height:44px}.islandPath>a+a:before,.islandPath>a+b:before{margin-right:6px}

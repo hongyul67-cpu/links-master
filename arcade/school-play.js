@@ -105,7 +105,7 @@ function schoolReview(pack,r){
  const items=r.answers.map((n,i)=>{
   const q=retroQ(pack,r,i);
   if(gameRight(q,n))return '';
-  return `<section class="sReview wrong"><b>${i+1}. ${esc(q.prompt)}</b>${caseView(q)}${q.art||''}${q.station?machineSummary(q,n):''}<p>선택　${esc(markedNames(q,n,r.marked?.[i]))}</p><p>정답　${esc(answerNames(q))}</p><small>${esc(q.ex)}</small></section>`
+  return `<section class="sReview wrong"><b>${i+1}. ${esc(q.prompt)}</b>${caseView(q)}${q.art||''}${q.station?machineSummary(q,n):''}<p>선택　${esc(markedNames(q,n,r.marked?.[i]))}</p><p>정답　${esc(answerNames(q))}</p><small>${esc(q.ex)}</small>${slideReview(pack,q)}</section>`
  }).join('');
  return items?'<details><summary>오답 근거 다시 읽기</summary>'+items+'</details>':''
 }

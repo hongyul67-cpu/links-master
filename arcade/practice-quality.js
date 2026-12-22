@@ -130,6 +130,8 @@ function restoredPool(pack,r){
  if(r.catalog===base.sig||base.book)return base;
  const original=reviewedPool(pack,base);
  if(r.catalog===original.sig)return original;
+ const former=withClassQuestions(pack,original,true);
+ if(r.catalog===former.sig)return former;
  const last=reviewedPool(pack,base,'a189845');
  return r.catalog===last.sig?last:reviewedPool(pack,base,true)
 }
@@ -159,10 +161,13 @@ function chooseReviewed(rows,pack,count,prev,rand){
  const cases=rows.some(q=>q.group==='local');
  for(let n=0;n<count;n++){
   const want=target[n%target.length],slot=tier===3?0:tier===2?1:2;
-  let best=-Infinity,take;
+  let best=-Infinity,take,priority=-1;
   for(const i of order){
    if(used.has(i)||n<fresh&&recent.has(i))continue;
    const q=rows[i],d=data[i],seenAnswer=answers.get(d.answer)||0;
+   // 같은 단원 수업 문제 → 수업 개념 → 응용. 한 바퀴 경계에서 직전 문제를 다시 뽑지 않는다.
+   const band=n===fresh&&i===prev.at(-1)&&rows.length-n>1?0:1+lessonPriority(q);
+   if(band<priority)continue;
    let score=d.score-((topics.get(d.topic)||0)*6)-(families.has(q.family)?5000:0);
    if(d.format&&d.format!=='판정')score-=Math.min(180,(formats.get(d.format)||0)*(d.format==='용어'?9:55));
    if(d.format==='대조'&&(formats.get(d.format)||0)>=3)score-=360;
@@ -180,10 +185,10 @@ function chooseReviewed(rows,pack,count,prev,rand){
     if(q.lesson>=2)score+=125+rand(120);
     if(q.lesson===3)score+=34
    }
-   if(n===fresh&&i===prev.at(-1)&&rows.length-n>1)score-=9000;
+   // 같은 우선순위 안에서는 난이도와 유형, 무작위 점수를 함께 적용한다.
    if(n>0&&cases&&n===slot&&q.group==='local'&&(tier===1||q.grade>1))score+=360;
    if(q.kind==='reason'&&(tier===3?n===1:tier===2?n===2:n===7))score+=85;
-   if(score>best){best=score;take=i}
+   if(band>priority||score>best){priority=band;best=score;take=i}
   }
   if(take==null)throw Error('review deck');
   const d=data[take],inc=(m,key)=>m.set(key,(m.get(key)||0)+1);

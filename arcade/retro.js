@@ -123,7 +123,7 @@ function retroPage(){
  <div class="rHint">${help} ${g===2?'직전 카드는 한 턴 쉬어요.':''}</div>
  ${r.wave&&picked<0&&!r.mods?.[r.wave]?`<div class="rUpgrade"><b>이번 임무에 쓸 장비를 고르세요</b>${retroChoices(r)}</div>`:r.mods?.[r.wave]?`<small>장착 · ${m.bounty?'완주 보너스':retroTools[g]}</small>`:''}
  <div class="rQuiz"><b class="sGold">${instructions}</b>
- ${picked<0&&r.wave&&!r.mods?.[r.wave]?'':picked<0?`${q.source?'<small>자료　'+esc(q.source)+'</small>':''}<h2>${esc(q.prompt)}</h2>${caseView(q)}${q.art||''}${q.station?machinePreview(q,tier):drillButtons(q,q.order,-1,'r-pick')}`:`${answerRecord(q,picked,r.marked?.[r.wave])}${machineSummary(q,picked)}<p>${esc(q.ex)}</p>`}
+ ${picked<0&&r.wave&&!r.mods?.[r.wave]?'':picked<0?`${q.source?'<small>자료　'+esc(q.source)+'</small>':''}<h2>${esc(q.prompt)}</h2>${caseView(q)}${q.art||''}${q.station?machinePreview(q,tier):drillButtons(q,q.order,-1,'r-pick')}`:`${answerRecord(q,picked,r.marked?.[r.wave])}${machineSummary(q,picked)}<p>${esc(q.ex)}</p>${slideReview(pack,q)}`}
  </div></section>`
 }
 function retroAction(cmd,n,mask=0){

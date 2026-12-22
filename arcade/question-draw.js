@@ -9,30 +9,44 @@ const quizSketches={
 };
 function lessonArt(key){
  if(!key)return '';
+ if(Object.hasOwn(classFigures,key))return '<figure class="classCircuit">'+classFigures[key]+'</figure>';
  const [alt,body]=quizSketches[key];
  return `<svg viewBox="0 0 330 96" role="img" aria-label="${alt}" style="display:block;width:min(100%,390px);margin:10px auto;background:#edf7ff;border-radius:10px;color:#12314b;font:bold 16px sans-serif"><g stroke="#184763" fill="none" stroke-width="1.5">${body.replaceAll('<text ','<text fill="#12314b" stroke="none" ')}</g></svg>`
 }
-function withClassQuestions(pack,base){
- if(base.book||pack.withLessons)return pack.withLessons||base;
+// 이전 판은 당시에 저장한 문항 순서 그대로 복원한다.
+function withClassQuestions(pack,base,previous=false){
+ const cache=previous?'previousLessons':'withLessons';
+ if(base.book||pack[cache])return pack[cache]||base;
  const {scope:k,u,i}=pack.e,id=examTracks[k]?.parent||k;
- const slides=lessonQuiz[id]||[];
+ const slides=previous?lessonQuiz[id]||[]:[...lessonQuiz[id]||[],...lessonChecks[id]||[]];
  if(pack.e.pack)return base;
  const rows=base.rows.slice(),ids=new Map(rows.map((q,n)=>[questionKey(q),n]));
  const match=practiceAffinity(pack);
- for(const [unit,slide,prompt,choices,answer,ex,sketch] of slides){
-  if(scopeOf(id,unit,slide)!==k)continue;
+ for(const [rawUnit,rawSlide,prompt,choices,answer,ex,sketch,kind] of slides){
+  const [unit,slide]=(!previous&&lessonPins[id]?.[prompt])||[rawUnit,rawSlide];
+  if(scopeOf(id,unit,slide)!==k||!previous&&unit!==u)continue;
   const q={prompt,choices,answer,ex},affinity=match(q);
   if(unit!==u&&affinity<6)continue;
   const depth=unit!==u?1:slide===i?3:2;
-  const key=questionKey(q),idx=ids.get(key),source='수업 확인 문제';
+  if(sketch==='rail-time')q.table={
+   head:['환승역','출발','환승역 도착','환승역 출발','최종 도착'],
+   rows:[['바다역','10:04','10:16','10:23','10:40'],['한빛역','10:06','10:19','10:28','10:43'],['정원역','10:08','10:20','10:25','10:36']]
+  };
+  const key=questionKey(q),idx=ids.get(key);
+  const caption=kind==='발문'?'수업 발문':kind==='주제'?'수업 주제 문제':kind==='형성평가'?'수업 형성평가':kind==='연습'?'수업 연습 문제':'수업 확인 문제';
+  const source=previous?'수업 확인 문제':caption+(depth===3?' · 이 장':' · 같은 단원');
+  if(sketch&&sketch!=='rail-time')q.art=lessonArt(sketch);
+  const origin=previous?{}:{slide,unit};
   if(idx!=null){
    const old=rows[idx];
-   if(old.choices[old.answer]===choices[answer])rows[idx]={...old,lesson:depth,source};
+   if(old.choices[old.answer]===choices[answer]){
+    rows[idx]=previous?{...old,lesson:depth,source}:
+     {...q,...origin,lesson:depth,source,group:'lesson',topic:pack.name,affinity,grade:ratePractice(q,'lesson'),family:practiceCluster(q)}
+   }
    continue
   }
-  if(sketch)q.art=lessonArt(sketch);
   ids.set(key,rows.length);
-  rows.push({...q,lesson:depth,topic:pack.material?.chapters?.[unit]?.[0],group:'lesson',affinity,
+  rows.push({...q,...origin,lesson:depth,topic:pack.material?.chapters?.[unit]?.[0],group:'lesson',affinity,
    source,grade:ratePractice(q,'lesson'),family:practiceCluster(q)})
  }
  // 별도 확인 퀴즈가 없는 장은 수업의 '기록 대조'에서 쓰는 실제 용어와 설명을 쓴다.
@@ -56,9 +70,25 @@ function withClassQuestions(pack,base){
    rows.push({...q,grade:2,group:'lesson',lesson:2,topic:pack.name,affinity:50,kind:'match',source:'수업 기록 대조',family:'class-pair/'+pack.e.u})
   }
  }
- if(rows.length===base.rows.length)return pack.withLessons={...base,rows};
- const sig=intSeed('slides-1|'+base.sig+'|'+JSON.stringify(rows.slice(base.rows.length)));
- return pack.withLessons={sig,rows,book:false}
+ if(rows.length===base.rows.length&&(previous||!rows.some(q=>q.slide!=null)))return pack[cache]={...base,rows};
+ const signature=previous?rows.slice(base.rows.length):rows.filter(q=>q.lesson);
+ const sig=intSeed((previous?'slides-1|':'slides-2|')+base.sig+'|'+JSON.stringify(signature));
+ return pack[cache]={sig,rows,book:false}
+}
+// 아직 보지 않은 문제 안에서만 우선순위를 비교한다. 과목·난이도와 무관하게 이 장의 수업 문제를 먼저 낸다.
+function lessonPriority(q){
+ if(q.slide!=null)return q.lesson===3?4:3;
+ if(q.lesson||q.group==='focus'||q.group==='local')return 2;
+ return q.group==='unit'?1:0
+}
+// 채점 후에만 장 제목과 링크를 공개한다. 코드 원문은 일반 슬라이드 문항과 섞지 않는다.
+function slideReview(pack,q){
+ if(pack.tier==='book'||pack.e.pack)return '';
+ const e=pack.e;
+ const ref=q.slide!=null?so.data?.units[q.unit]?.[2]?.[q.slide]:e.row;
+ if(!ref?.[1])return '';
+ const label=q.slide!=null?'문제가 나온 수업':lessonPriority(q)?'단원 수업':'선택한 수업';
+ return '<div class="classBack">'+outLink(label+' · '+ref[0],ref[1])+'</div>'
 }
 // 보기 위치가 바뀌어도 같은 문제다. 숫자·표·도형과 문제를 구별하는 조건은 남긴다.
 const drawKeys=new WeakMap();
@@ -95,7 +125,7 @@ function showDraw(p,pack,r,i){
   const earlier=new Set(r.deck.slice(0,i));
   const fresh=list.filter(n=>!used.has(n)&&!earlier.has(n));
   if(fresh.length){
-   const selected=mix(fresh)[0],at=r.deck.indexOf(selected);
+   const selected=mix(fresh).sort((a,b)=>lessonPriority(rows[b])-lessonPriority(rows[a]))[0],at=r.deck.indexOf(selected);
    if(at>=0)r.deck[at]=r.deck[i];
    r.deck[i]=selected
   }
