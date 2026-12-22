@@ -24,6 +24,7 @@ function conceptCheck(ps,i){
   ex:'① '+byIndex[i]+' · '+ps[i].join(' — ')+'\n② '+byIndex[j]+' · '+ps[j].join(' — ')}
 }
 function practiceCluster(q,original=q){
+ if(q.reviewFamily)return q.reviewFamily;
  const text=q.prompt,cond=q.cond||'',answer=q.choices[q.answer];
  if(/raw 데이터|측정값.*그 자체/.test(q.prompt))return '자료와정보';
  if(!q.table&&!q.cond&&!q.art&&/^[가-힣A-Z]{2,10}$/.test(answer)&&!original.pairKey&&!directPrompt.test(text))return '단답/'+answer;
@@ -50,6 +51,7 @@ function practiceCluster(q,original=q){
  return patternText(text+'|'+cond)
 }
 function ratePractice(q,group){
+ if(q.checkedItem)return q.level;
  if(q.incident)return /\d/.test(q.choices[0])||/판단|조건|구간|역할|인계|입력/.test(q.prompt)?2:1;
  if(q.kind==='reason'||q.kind==='rewrite')return 3;
  if(q.kind==='match')return 2;
@@ -70,11 +72,11 @@ function ratePractice(q,group){
 }
 function reviewedPool(pack,base,previous=false){
  if(base.book)return base;
- const cache=previous?'priorReviewed':'reviewed';
+ const cache=previous===true?'priorReviewed':previous?'dec22Reviewed':'reviewed';
  if(pack[cache])return pack[cache];
  const k=pack.e.scope,rows=[],seen=new Set(),match=practiceAffinity(pack);
  function accept(original){
-  let q=revisedQuestion(original,previous);
+  let q=revisedQuestion(original,previous===true,!!previous);
   const group=q.group||'exam';
   if(q===original&&q.reverseOf&&pack.tier!=='h1'){
    const [pairs,i]=q.reverseOf;
@@ -126,7 +128,8 @@ function restoredPool(pack,r){
  const revised=practicePool(pack),base=oldPracticePool(pack);
  if(r.catalog===revised.sig)return revised;
  if(r.catalog===base.sig||base.book)return base;
- return reviewedPool(pack,base,true)
+ const last=reviewedPool(pack,base,'a189845');
+ return r.catalog===last.sig?last:reviewedPool(pack,base,true)
 }
 function chooseReviewed(rows,pack,count,prev,rand){
  const tier=Number(pack.tier.slice(1)),deck=[],used=new Set(),families=new Set(),topics=new Map(),formats=new Map(),answers=new Map();

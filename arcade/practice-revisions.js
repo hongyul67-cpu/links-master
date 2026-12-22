@@ -105,7 +105,13 @@ const followupRevisions=new Map([
  '길이 1,500 mm인 작업대 양끝에 각각 50 mm의 여백을 둔다. 너비 250 mm의 부품함을 한 줄로 놓고 이웃한 함 사이에만 20 mm의 간격을 둔다.',
  '놓을 수 있는 최대 개수와 양끝 여백 외에 남는 길이는?', '5개 · 70 mm','5개 · 50 mm','6개 · 0 mm','4개 · 340 mm','사용 폭은 1,400 mm다. 다섯 함 사이에 간격이 네 곳이므로 1,250+80=1,330 mm를 쓴다. 여섯 개는 함만으로도 1,500 mm다.']
 ].map(([prompt,first,cond,question,a,b,c,d,ex])=>[prompt+'||'+first,{prompt:question,choices:[a,b,c,d],cond,answer:0,ex}]));
-function revisedQuestion(q,previous=false){
+function revisedQuestion(q,previous=false,skipReview=false){
+ if(!skipReview&&!previous&&typeof checkedPractice!=='undefined'){
+  const correction=checkedPractice.get(practiceIdentity(q));
+  if(correction&&q.choices[q.answer]===correction.originalAnswer){
+   return {...q,...correction,fixed:false,kind:'checked'}
+  }
+ }
  const key=q.prompt+'||'+q.choices[0];
  const change=practiceRevisions.get(key)||(!previous&&followupRevisions.get(key));
  if(!change)return q;

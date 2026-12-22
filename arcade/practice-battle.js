@@ -4,15 +4,22 @@ const battlePools=new Map();
 function battleBank(u){
  if(battlePools.has(u.id))return battlePools.get(u.id);
  const subject=findSubject(u.id),pool=new Map(),terms=u.pairs.map(([term])=>term.toLowerCase().replace(/\s/g,''));
+ function eligible(q){
+  if(q.choices.length!==4||q.fixed||q.art||q.table||q.figures||q.group==='concept'||q.group==='case')return false;
+  const content=[q.topic,q.prompt,q.cond,...q.choices].join(' ').replace(/\s/g,'');
+  return q.unit?q.unit===u.id:unitKeywords[u.id]?.test(content)||terms.some(t=>t.length>=2&&content.toLowerCase().includes(t))
+ }
  for(const item of [...practiceGroupsFor(subject),...judgementSet(subject)]){
   const q=revisedQuestion(item);
-  if(q.choices.length!==4||q.fixed||q.art||q.table||q.figures||q.group==='concept'||q.group==='case')continue;
-  const content=[q.topic,q.prompt,q.cond,...q.choices].join(' ').replace(/\s/g,'');
-  const ok=q.unit?q.unit===u.id:unitKeywords[u.id]?.test(content)||terms.some(t=>t.length>=2&&content.toLowerCase().includes(t));
-  if(!ok)continue;
+  // 새 표 문항은 실전에서만 표시된다. 지난 전투의 오답은 예전 번호로 다시 찾는다.
+  if(q.checkedItem&&eligible(item)){
+   const prior=intSeed(practiceIdentity(item)+JSON.stringify(item.choices));
+   if(prior)pool.set(prior,{...item,archived:true})
+  }
+  if(!eligible(q))continue;
   const hash=intSeed(practiceIdentity(q)+JSON.stringify(q.choices));
   if(hash)pool.set(hash,q);
-  if(item!==q){const prior=intSeed(practiceIdentity(item)+JSON.stringify(item.choices));pool.set(prior,{...item,archived:true})}
+  if(item!==q&&!q.checkedItem){const prior=intSeed(practiceIdentity(item)+JSON.stringify(item.choices));pool.set(prior,{...item,archived:true})}
  }
  battlePools.set(u.id,pool);return pool
 }
