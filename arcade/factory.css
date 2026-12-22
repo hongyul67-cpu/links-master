@@ -1,0 +1,126 @@
+.fxPreview,.fxScreen{position:relative;isolation:isolate;overflow:hidden;min-height:215px;background:#102341}
+.fxScape{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.fxActor{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 3px 1px #050e2366)}
+.fxLeft,.fxRight{position:absolute;bottom:14%;width:29%;height:62%;left:8%}
+.fxRight{left:auto;right:8%}
+.fxTop,.fxMeters,.fxTags,.fxFoot{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:5px;z-index:2}
+.fxTop{top:0;padding:10px 16px 25px;background:linear-gradient(#05152df5,#0a153294,transparent);text-shadow:0 1px 4px #031121;align-items:flex-start}
+.fxTop small{font-weight:700;color:#b7ffec}
+.fxTop h2{font-size:22px;margin:0;color:white}
+.fxTags,.fxFoot{bottom:0;padding:4px 11px}
+.fxTags span,.fxFoot span,.fxStars{background:#07152dec;color:#fff;font-size:12px;font-weight:750;border-radius:7px;padding:4px 10px}
+.fxStars{white-space:nowrap;color:#ffda73;font-style:normal;padding:3px 6px;letter-spacing:1px}
+.fxStars i{color:#829bbc;font-style:normal}
+.fxUnit{border-radius:10px;display:flex;align-items:center;background:linear-gradient(115deg,var(--fb),#142644 46%);padding:3px 9px;gap:9px;margin:8px 0;min-height:64px}
+.fxUnit .fxActor{width:56px;height:56px}
+.fxUnit>div{display:grid;gap:2px}
+.fxUnit>div small{font-size:12px;color:var(--fc)}
+.fxUnit>div b{color:white;font-size:15px}
+.fxUnit .fxStars{margin-left:auto}
+.fxUnit.boss{outline:1px solid #ffc355ab}
+.fxUnit .fxActor *,.fxNext .fxActor *,.fxLine .fxActor *{animation:none}
+.fxLocker{margin:10px 0;background:#102237;border-radius:14px;border:1px solid #30445d;overflow:hidden}
+.fxLocker>summary{display:flex;align-items:center;gap:10px;list-style:none;padding:6px 14px;cursor:pointer}
+.fxLocker>summary::-webkit-details-marker{display:none}
+.fxLocker>summary>.fxActor{width:51px;height:51px;flex:none}
+.fxLocker>summary>b{margin-left:auto;color:#78eeda;order:1;font-size:14px}
+.fxLocker>summary>b:after{content:" ＋"}
+.fxLocker[open]>summary>b:after{content:" −"}
+.fxLocker>summary>span{font-size:13px;color:#ffd476;margin-left:8px}
+.fxLocker .fxContents{padding:10px 14px 18px;border-top:1px solid #29415a}
+.fxProgress{display:grid;gap:4px 10px;align-items:center;grid-template-columns:auto 1fr;min-width:min(232px,100%);font-size:14px}
+.fxProgress progress,.fxMeters progress{appearance:none;border:0;height:7px;width:100%;background:#324458;border-radius:20px;overflow:hidden;min-width:30px}
+.fxProgress progress::-webkit-progress-bar,.fxMeters progress::-webkit-progress-bar{background:#324458}
+.fxProgress progress::-webkit-progress-value,.fxMeters progress::-webkit-progress-value{background:linear-gradient(90deg,#1db7be,#81ffbe);border-radius:12px}
+.fxProgress small{grid-column:1/-1;line-height:1.2;font-size:12px;color:#aec8df}
+.fxLine,.fxRegions,.fxChips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:6px 0}
+.fxLine>div,.fxRegions>div{padding:9px 2px;background:#0b1b2f;border-radius:10px;display:grid;justify-items:center;text-align:center;font-size:14px}
+.fxLine svg{height:82px}
+.fxLine .locked svg{filter:grayscale(.87);opacity:.5}
+.fxLine .current{outline:1px solid #78ffcf;background:#18474e}
+.fxChips{grid-template-columns:repeat(3,minmax(0,1fr))}
+.fxChips button{font-size:14px}
+.fxContents p{font-size:13px;margin:9px 0 13px;color:#cde1ef}
+.fxRegions small,.fxContents small{color:#abc6da;font-size:12px}
+.fFinal .gameContinue .nextGame span{color:#063e38}
+.fxResult{display:flex;align-items:center;background:linear-gradient(115deg,#224065,#162a48 52%,#162235);gap:12px;margin:10px 0;padding:8px 14px;border-radius:13px}
+.fxResult>.fxActor{width:85px;height:85px}
+.fxResult>div>b{color:#8dfade}
+.fxResult>div>small{display:block;margin:4px 0 7px;line-height:1.8}
+.fxResult .fxProgress{grid-template-columns:auto 1fr}
+.fxResult .fxProgress small{grid-column:1/-1}
+.fxResult.evolve{background:radial-gradient(circle at 55px 50%,#fed38282,transparent 16%),linear-gradient(110deg,#3b3560,#112139);outline:1px solid #ecbd60}
+.fxResult.evolve>div>b{color:#ffde77}
+.fxResult.evolve>.fxActor{animation:fxEvolve 1.15s ease-out}
+.fxNext{display:flex;align-items:center;gap:6px;margin-left:auto;font-size:13px}
+.fxNext svg{width:75px;height:75px}
+.fxNext b{display:block;color:#91dff6}
+.fxScreen{height:clamp(200px,29vh,310px);min-height:0}
+.fxScreen .fxLeft,.fxScreen .fxRight{width:24%;height:66%;bottom:14%}
+.fxScreen .fxLeft{left:12%}.fxScreen .fxRight{right:12%}
+.fxArena.boss .fxRight{width:28%;height:72%;right:10%}
+.fxMeters{top:6px;align-items:flex-start;padding:0 10px;color:white}
+.fxMeters>div{width:29%;background:#07132eea;padding:6px 10px;border-radius:9px;display:grid;gap:4px;font-size:14px}
+.fxMeters>div:nth-child(2){width:auto;min-width:22%;text-align:center;font-size:12px;font-weight:bold;line-height:1.2}
+.fxMeters>div:nth-child(2) small{color:#ffdd8c;font-size:14px}
+.fxMeters b{display:flex;justify-content:space-between;gap:4px}
+.fxMeters b span{font-size:12px;font-weight:500}
+.fxMeters>div:last-child progress::-webkit-progress-value{background:linear-gradient(90deg,#ff6847,#ffb351)}
+.fxFoot .upgrade{position:static;padding:4px 10px;font-size:13px;min-height:26px}
+.fxHint,.fxMoves{display:flex;align-items:center;gap:8px;padding:6px 10px}
+.fxHint{justify-content:space-between;background:#19344b;font-size:14px;color:#ccefee;min-height:42px}
+.fxHint button{font-size:13px;padding:5px 9px;color:#fff2bc;background:#443753;border:1px solid #ffc864}
+.fxHint button:disabled{color:#afc4d9;opacity:1;border-color:transparent;background:#233f56}
+.fxMoves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:8px}
+.fxMoves button{padding:8px 4px;display:grid;justify-items:center;gap:3px;border:1px solid #446079;font-size:15px}
+.fxMoves button:disabled{opacity:.68}
+.fxMoves small{font-size:13px;color:#c4ddf4}
+.fxMoves b span{font-size:13px;color:#ffdc85}
+.fxMoves .fxWeak{border:1px solid #76ffe0;background:#12494a}
+.fxMoves .fxWeak i{font-size:11px;font-style:normal;background:#8cffda;padding:1px 5px;border-radius:4px;color:#052f2a}
+.fxMoves button:not(:disabled):hover{background:#346e80}
+.fxMoves button:not(:disabled):active{transform:scale(.96)}
+.fxNum{position:absolute;right:22%;top:32%;color:#ffe478;text-shadow:2px 2px #651d37,-1px -1px #651d37;font-size:36px;animation:fxPop 1.1s .25s both;pointer-events:none}
+.fxNum.back{right:auto;left:22%;color:#ff927a;animation-delay:.64s}
+.fxBolt{position:absolute;left:30%;top:54%;width:13%;height:5%;border-radius:120% 38% 60% 100%;background:linear-gradient(90deg,transparent,#78ffed,white);box-shadow:7px 0 9px #61ffff;animation:fxShot .32s ease-in .15s both}
+.move1 .fxBolt{box-shadow:0 12px 1px #c6fffa,0 -12px 1px #c6fffa}.move2 .fxBolt{height:10%;background:#fff8ae;box-shadow:8px 0 10px 6px orange}
+.fxSway,.fxBreath,.fxRobot,.fxStrike,.fxSpin,.fxScarf{transform-box:fill-box;transform-origin:center}
+.fxSway{animation:fxFloat 2.3s ease-in-out infinite}.float .fxSway{animation-duration:1.6s}
+.fxSpin{animation:fxSpin 9s linear infinite}
+.fxBreath{animation:fxBreath 1.8s ease-in-out infinite;transform-origin:center bottom}
+.fxScarf{animation:fxFlutter 1.1s ease-in-out infinite;transform-origin:right}
+.fxGlow{animation:fxGlow 1.5s ease-in-out infinite}
+.fxRobot{transform-origin:left bottom;animation:fxRobot 5s ease-in-out infinite}
+.fxBelt{animation:fxBelt 2.8s linear infinite}
+.fxBob{animation:fxFloat 2s ease-in-out infinite}
+.fxScan{animation:fxScan 3s ease-in-out infinite}
+.struck .fxStrike{animation:fxStrike .48s ease-out;transform-origin:left}
+.struck .fxHero{animation:fxLunge .55s ease-out}
+.struck .fxRight{animation:fxHit .36s ease-out .4s}
+.struck .vanish{animation:fxVanish .7s ease-in .4s forwards}
+.ouch .fxLeft{animation:fxHit .38s .73s ease-out}
+@keyframes fxSpin{to{transform:rotate(360deg)}}@keyframes fxBelt{to{stroke-dashoffset:-120}}
+@keyframes fxFloat{50%{transform:translateY(-7px) rotate(2deg)}}@keyframes fxGlow{50%{opacity:.4}}
+@keyframes fxBreath{50%{transform:translateY(-2px) rotate(-2deg)}}@keyframes fxFlutter{50%{transform:skewY(-12deg) scaleX(.89)}}
+@keyframes fxRobot{50%{transform:rotate(15deg)}}@keyframes fxScan{50%{transform:translateY(68px)}}
+@keyframes fxEvolve{0%{transform:scale(.55);filter:brightness(4)}48%{filter:brightness(2);transform:scale(1.22)}}
+@keyframes fxStrike{20%{transform:rotate(-38deg)}58%{transform:rotate(20deg)}}@keyframes fxLunge{40%{transform:translateX(26%) rotate(9deg)}}
+@keyframes fxShot{0%{transform:scaleX(.4);opacity:0}20%,88%{opacity:1}100%{transform:translateX(290%) scaleX(1.3);opacity:0}}
+@keyframes fxHit{30%{transform:translateX(10%) rotate(7deg);filter:brightness(2)}60%{transform:translateX(-3%)}}
+@keyframes fxVanish{45%{filter:brightness(3)}to{opacity:.12;transform:translateY(20%) rotate(30deg) scale(.4)}}
+@keyframes fxPop{0%{opacity:0;transform:scale(.4)}30%{opacity:1;transform:scale(1.1)}to{opacity:0;transform:translateY(-32px)}}
+@media(max-width:760px){
+ .fxPreview{min-height:177px}.fxTop{padding:8px 12px 20px}.fxTop h2{font-size:18px}
+ .fxScreen{height:clamp(162px,24vh,218px)}.fxMeters{padding:0 4px;top:4px;gap:3px}.fxMeters>div{width:32%;padding:4px;font-size:11px}.fxMeters>div:nth-child(2){font-size:10px}.fxMeters>div:nth-child(2) small{font-size:11px}
+ .fxMeters b{display:block;text-align:center}.fxMeters b span{display:block;font-size:10px}.fxMeters progress{height:4px}
+ .fxScreen .fxLeft,.fxScreen .fxRight{width:30%;height:59%}.fxScreen .fxLeft{left:6%}.fxScreen .fxRight{right:6%}
+ .fxArena.boss .fxRight{height:62%;width:33%;right:4%}
+ .fxFoot{padding:3px 5px}.fxFoot span,.fxFoot .upgrade{font-size:11px;padding:3px 5px}
+ .fxHint,.fxMoves{font-size:12px;gap:4px;padding:5px}.fxHint button{font-size:11px;padding:4px;max-width:47%}
+ .fxMoves button{font-size:12px;padding:6px 1px;gap:4px}.fxMoves small,.fxMoves b span{font-size:10px}.fxMoves .fxWeak i{padding:1px 2px;font-size:10px}
+ .fxProgress{min-width:0;grid-template-columns:auto;gap:3px}.fxProgress small{font-size:11px}
+ .fxLocker>summary{gap:7px;padding:7px}.fxLocker>summary>span{display:none}.fxLocker>summary>b{font-size:12px}
+ .fxChips button{font-size:12px;padding:6px}.fxLine,.fxRegions{grid-template-columns:repeat(3,1fr)}.fxLine svg{height:63px}
+ .fxResult{gap:6px;flex-wrap:wrap;padding:8px}.fxResult>.fxActor{width:58px;height:58px}.fxResult>div{flex:1;font-size:13px}.fxNext{min-width:100%}.fxNext svg{width:41px;height:41px}
+}
+@media(prefers-reduced-motion:reduce){.fxActor *,.fxActor,.fxScape *,.fxScreen *,.fxResult *{animation:none!important}.fxBolt,.fxNum{display:none}.fxRight.vanish{opacity:.2}}

@@ -13,11 +13,11 @@ function islandValid(x){
  if(!x)return true;
  const r=x.run;
  if(!x.won||typeof x.won!=='object'||Array.isArray(x.won)||Object.keys(x.won).length>600||!Object.entries(x.won).every(([sid,v])=>fieldSid(sid)&&natural(v,101)&&v>0))return false;
- return (!r||validIslandRun(r))&&(x.recent==null||Array.isArray(x.recent)&&x.recent.length<=4&&x.recent.every(v=>v?.prize&&validIslandRun(v)))
+ return fxValidData(x.factory)&&(!r||validIslandRun(r))&&(x.recent==null||Array.isArray(x.recent)&&x.recent.length<=4&&x.recent.every(v=>v?.prize&&validIslandRun(v)))
 }
 function validIslandRun(r){
  const vector=(a,n,max)=>Array.isArray(a)&&a.length===n&&a.every(i=>natural(i,max));
- return r.island===true&&fieldSid(r.sid)&&['h1','h2','h3'].includes(r.tier)&&[4,8].includes(r.count)&&validPracticeRun(r)&&!r.lab&&r.deck&&
+ return fxValidRun(r.fx)&&r.island===true&&fieldSid(r.sid)&&['h1','h2','h3'].includes(r.tier)&&[4,8].includes(r.count)&&validPracticeRun(r)&&!r.lab&&r.deck&&
  natural(r.seed,0xffffffff)&&natural(r.ver,0xffffffff)&&natural(r.i,r.count-1)&&natural(r.d,2)&&natural(r.s,2)&&r.mode===0&&
  vector(r.queue,r.count,7)&&vector(r.towers,3,9)&&vector(r.cards,3,5)&&natural(r.pet,2)&&natural(r.enemy,2)&&natural(r.charge,9)&&
  [r.hp,r.foe,r.max,r.points,r.focus,r.peak,r.combo,r.active,r.cool,r.hits,r.reward].every(v=>natural(v,9999))&&
@@ -48,7 +48,7 @@ function islandNew(pack,duration){
   r.deck[0]=first.i;
   r.seen=[...new Set([...r.seen,...r.deck])].slice(-80)
  }
- pick(r);return r
+ fxStart(pack,r,p);pick(r);return r
 }
 function studyFold(pack){
  const e=pack.e;
@@ -62,16 +62,17 @@ function findIslandRun(p,sid,tier){
  return [p.island?.run,...(p.island?.recent||[])].find(r=>r?.sid===sid&&r.tier===tier)
 }
 function islandLaunch(e,level){
- const k=e.scope,{k:part,p}=islandContext(k),[name,title,type,help]=WORLDS[part];
+ const site=factorySite(e),k=e.scope,{k:part,p}=islandContext(k),[name,title,type,help]=WORLDS[part];
  const tier=soTier(e,level),saved=findIslandRun(profiles[k],e.sid,tier)||profiles[k].island?.run,here=saved?.sid===e.sid;
  const path=islandPath(k,e.sid,tier),same=here&&saved.tier===tier;
  const showRun=same&&so.mode!=='main'&&saved.ver===applySchoolPack(so.pack,k,tier)?.ver;
- return `<section class="islandLaunch" style="--tone:${WORLDS[part][4]}"><div class="banner islandBanner">${sky(part)}<div class="cast">${hero(part,p)}</div><div><b>${name}　·　${type}</b><h2>${title}</h2>${xp(p)}</div></div>
+ return `<section class="islandLaunch" style="--tone:${WORLDS[part][4]}">
+ ${site?fxPreview(site,profiles[k]):`<div class="banner islandBanner">${sky(part)}<div class="cast">${hero(part,p)}</div><div><b>${name}　·　${type}</b><h2>${title}</h2>${xp(p)}</div></div>`}
  <div class="islandPick"><div class="row"><span>학습 난이도</span><div class="levelTabs">${['h1','h2','h3'].map(t=>'<a href="'+islandPath(k,e.sid,t)+'" '+(tier===t?'aria-current="page"':'')+'>'+tierName(t)+'</a>').join('')}</div></div>
- <p>${help}</p><div class="row">
+ <p>${site?site.mission:help}</p><div class="row">
  ${showRun?'<a class="prime" href="'+path+'">'+(saved.prize?'완주 결과 보기':'이어서 하기 · '+(saved.i+1)+'/'+saved.count)+' ›</a>':''}
  ${soloButton('i-start',4,showRun?'4문제 새 판':'게임 시작 · 4문제',showRun?'':'prime')}${soloButton('i-start',8,'8문제')}
- </div><small>이 장에서 출발해 과목 문제로 이어져요. ${saved&&!saved.prize&&!same?'<a href="'+islandPath(k,saved.sid,saved.tier)+'">진행 중인 판으로 ›</a>':''}</small></div></section>`
+ </div><small>이 장에서 출발해 과목 문제로 이어져요. ${saved&&!saved.prize&&!same?'<a href="'+islandPath(k,saved.sid,saved.tier)+'">진행 중인 판으로 ›</a>':''}</small></div></section>${site?fxLocker(profiles[k]):''}`
 }
 function islandRunOK(pack,r){
  return !!r&&r.sid===pack.e.sid&&r.ver===pack.ver&&r.tier===pack.tier&&practiceCompatible(pack,r)
@@ -95,17 +96,19 @@ function islandPage(){
   const score=islandScore(pack,r);
   return head+`<section class="sCard fFinal"><div><p class="eyebrow">${WORLDS[part][1]} · ${tierName(r.tier)}</p><h1>${r.hp&&!r.foe?'전투 승리':'학습 완주'}　${score.score}점</h1></div>
   <div class="fResult"><b>첫 답 ${score.correct} / ${r.count}</b><b>최고 ${r.peak}연속</b><span>동료 경험치 +${r.prize} · 부품 +${r.loot}</span></div>
-  ${gameResultLinks(e,r)}${schoolReview(pack,r)}
+  ${fxResult(p,e,r)}${gameResultLinks(e,r)}${r.fx?fxLocker(p):''}${schoolReview(pack,r)}
   <div class="row">${score.wrong.length?soloButton('r-review',0,'오답만 다시 풀기','prime'):''}${soloButton('i-start',r.count,'한 판 더')}${tag('복습 · 다른 게임',k+'/field/'+e.sid+'/more')}</div>
   ${so.mended?'<small>오답 복습 완료 · 첫 점수는 유지됩니다.</small>':''}</section>`
  }
  const q=retroQ(pack,r,r.i);
- const board=arena({...world,lessonRun:r}).replaceAll('data-cmd="','data-solo="i-').replaceAll('data-val="','data-i="');
+ const site=factorySite(e);
+ const board=(r.fx&&site?fxArena(site,world.p,r):arena({...world,lessonRun:r})).replaceAll('data-cmd="','data-solo="i-').replaceAll('data-val="','data-i="');
  return head+board+`<section class="quiz islandQuiz"><div class="row"><b>${WORLDS[part][1]} · ${tierName(r.tier)}　${r.i+1} / ${r.count}</b><span>정답 ${r.points}　·　${r.combo}연속</span></div>
  <h2>${esc(q.prompt)}</h2>${caseView(q)}${q.art||''}
  ${r.answer<0?drillButtons(q,q.order,-1,'i-pick'):answerRecord(q,r.answer,r.marked?.[r.i])+'<p>'+esc(q.ex)+'</p>'+(r.acted?soloButton('i-next',0,r.i+1===r.count?'완주 결과 · 다음 단원 →':'다음 문제 →','prime'):'<b class="sGold">↑ 위에서 '+(bonusRound(r)?'드론을 회수하세요.':'행동을 고르세요.')+'</b>')}</section>`
 }
 function islandAct(cmd,n,mask=0){
+ if(cmd==='i-chip')return fxEquip(n);
  const {k,p,pack,hash}=so;if(!pack||!['field','main'].includes(so.mode))return;
  const world=islandContext(k),part=world.k,account=world.p,current=p.island?.run,r=so.mode==='main'?findIslandRun(p,pack.e.sid,so.lev):current;
  if(cmd==='i-start'){
@@ -137,7 +140,7 @@ function islandAct(cmd,n,mask=0){
  }else if(cmd==='i-next'&&r.acted){
   if(r.i+1<r.count){r.i++;pick(r)}
   else{
-   award(account,r,{});r.prize=4+2*r.points;r.elapsed=Math.max(1,Math.round((Date.now()-r.startedAt)/1000));
+   award(account,r,{});fxAward(p,r);r.prize=4+2*r.points;r.elapsed=Math.max(1,Math.round((Date.now()-r.startedAt)/1000));
    p.island.won[r.sid]=Math.max(p.island.won[r.sid]||0,1+Math.round(100*r.points/r.count));
    p.wins++;p.metal+=r.loot;p.xp+=r.prize;gainCompanion(p,r.prize);
    if(team.includes(k)&&!p.done.includes(k))p.done.push(k);
@@ -147,7 +150,10 @@ function islandAct(cmd,n,mask=0){
   collect(account);if(account.gear<30&&account.coins>=cost(account)){account.coins-=cost(account);account.gear++}
  }else if(r.answer<0||r.acted)return;
  else if(cmd==='i-power')powerUp(part,account,r,world.s);
- else if(cmd==='i-act'&&natural(n,3)&&!bonusRound(r))action(account,part,r,n);
+ else if(cmd==='i-act'&&natural(n,3)&&!bonusRound(r)){
+  if(r.fx&&factorySite(pack.e))fxAct(account,factorySite(pack.e),r,n);
+  else action(account,part,r,n)
+ }
  else if(bonusRound(r)&&['i-charge','i-catch','i-collect'].includes(cmd)){
   let accuracy=r.practice[r.i]>0?1:0;
   if(cmd==='i-charge')accuracy=n===chargePuzzle(r).b?2:0;

@@ -215,7 +215,7 @@ function fieldMenu(list){
   const e=rows[0];
   const rowLink=x=>`<a href="${fieldPath(x.scope,x.sid)}/select"><small>${shortCode(x.i+1)}</small> ${esc(x.row[0])} ${fieldBadge(profiles[x.scope],x.sid)} ›</a>`;
   return `<article class="sCard fUnit" data-filter="${esc([e.book,e.name,...rows.map(x=>x.row[0])].join(' '))}"><small>${shortCode(u+1)}　${esc(e.book)}</small><h3><a href="${fieldPath(e.scope,e.sid)}/select">${esc(e.name)} ›</a></h3>
-  ${unitGameStatus(rows)}${gamePill(e.scope,e.sid,'게임 시작')}${e.pack?'':`<details><summary>수업 장 선택 · ${rows.length}장</summary>${rows.map(rowLink).join('')}</details>`}</article>`
+  ${fxUnit(e)}${unitGameStatus(rows)}${gamePill(e.scope,e.sid,'게임 시작')}${e.pack?'':`<details><summary>수업 장 선택 · ${rows.length}장</summary>${rows.map(rowLink).join('')}</details>`}</article>`
  }).join('');
  return subjectMenu(list,groups,cards,f)
 }
