@@ -123,11 +123,13 @@ function reviewedPool(pack,base,previous=false){
  }
  return pack[cache]={rows,sig,book:false}
 }
-function practicePool(pack){return reviewedPool(pack,oldPracticePool(pack))}
+function practicePool(pack){return withClassQuestions(pack,reviewedPool(pack,oldPracticePool(pack)))}
 function restoredPool(pack,r){
  const revised=practicePool(pack),base=oldPracticePool(pack);
  if(r.catalog===revised.sig)return revised;
  if(r.catalog===base.sig||base.book)return base;
+ const original=reviewedPool(pack,base);
+ if(r.catalog===original.sig)return original;
  const last=reviewedPool(pack,base,'a189845');
  return r.catalog===last.sig?last:reviewedPool(pack,base,true)
 }
@@ -149,16 +151,17 @@ function chooseReviewed(rows,pack,count,prev,rand){
   const topic=q.topic||q.group,answer=cleanPractice(q.choices[q.answer]);
   const format=q.kind==='match'?'대조':q.unit&&q.cond?'기호':q.kind==='reason'?'판정':directPrompt.test(q.prompt)?'용어':'';
   const related=relevant?.test([q.topic,q.prompt,q.cond].join(' '));
-  const score=rand(17)+(related?55:0)+Math.min(50,q.affinity||0)+(focus?28:unit?12:0)-(recent.has(i)?100:oldFamilies.has(q.family)?32:0);
+  const score=rand(112)+(q.lesson?35+q.lesson*30:0)+(related?55:0)+Math.min(50,q.affinity||0)+(focus?28:unit?12:0)-(recent.has(i)?100:oldFamilies.has(q.family)?32:0);
   return {topic,answer,format,focus,score}
  });
  const target=[null,[1,1,2,1,2,1,2,3],[2,2,3,2,3,1,2,3],[3,3,2,3,3,3,2,3]][tier];
+ const fresh=rows.length-recent.size;
  const cases=rows.some(q=>q.group==='local');
  for(let n=0;n<count;n++){
   const want=target[n%target.length],slot=tier===3?0:tier===2?1:2;
   let best=-Infinity,take;
   for(const i of order){
-   if(used.has(i))continue;
+   if(used.has(i)||n<fresh&&recent.has(i))continue;
    const q=rows[i],d=data[i],seenAnswer=answers.get(d.answer)||0;
    let score=d.score-((topics.get(d.topic)||0)*6)-(families.has(q.family)?5000:0);
    if(d.format&&d.format!=='판정')score-=Math.min(180,(formats.get(d.format)||0)*(d.format==='용어'?9:55));
@@ -172,8 +175,13 @@ function chooseReviewed(rows,pack,count,prev,rand){
    if(want===q.grade)score+=tier===3?45:55;
    if(tier===1&&q.grade===3&&want!==3)score-=73;
    if(tier===2&&q.grade===1&&want!==1)score-=100;
-   if(tier===1&&n===0&&q.group==='focus')score+=350;
-   if(cases&&n===slot&&q.group==='local'&&(tier===1||q.grade>1))score+=360;
+   if(n===0){
+    if(q.group==='focus'||q.group==='local')score+=165;
+    if(q.lesson>=2)score+=125+rand(120);
+    if(q.lesson===3)score+=34
+   }
+   if(n===fresh&&i===prev.at(-1)&&rows.length-n>1)score-=9000;
+   if(n>0&&cases&&n===slot&&q.group==='local'&&(tier===1||q.grade>1))score+=360;
    if(q.kind==='reason'&&(tier===3?n===1:tier===2?n===2:n===7))score+=85;
    if(score>best){best=score;take=i}
   }

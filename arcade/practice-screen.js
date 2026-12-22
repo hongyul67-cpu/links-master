@@ -5,7 +5,7 @@ function practiceStart(pack,r,g){
  const choices=pool.book&&vaultCourse(k)==='automation'&&!bookAllowed(k)?autoFields.map((title,i)=>[i,title,bookIndexes(pack,i).length]).filter(x=>x[2]>=3):[];
  const section=choices.some(v=>v[0]===so.section)?so.section:r?.section||0;
  const max=practiceMax(pack,section),suggest=Math.min(8,max),sizes=[...new Set([4,8,12,20,...(pool.book?[40,60]:[]),max].filter(n=>n<=max))].sort((a,b)=>a-b);
- const label=pool.book?'원문 '+bookIndexes(pack,section).length+'문항 · 순서대로 순환':pool.rows.length+'문항 후보 · 새 문제 우선';
+ const label=pool.book?'원문 '+bookIndexes(pack,section).length+'문항 · 무작위 · 중복 제외':pool.rows.length+'문항 후보 · 안 본 문제부터 무작위';
  const guide={h1:'먼저 개념을 확인하고 같은 단원의 판단 문제를 풀어요.',h2:'두 조건을 대조하고 작업 기록에서 오류를 찾아요.',h3:'수치와 조건을 함께 따져 판정하세요. 80점부터 다음 도전을 추천해요.'}[pack.tier];
  return '<section class="practiceChoose"><div class="practiceTop"><b>한 판의 문제 수</b><small>'+label+'</small></div>'+
   (choices.length?'<label>기출 범위 <select id="practiceSection">'+choices.map(([i,v,n])=>'<option value="'+i+'" '+(i===section?'selected':'')+'>'+v+' · '+n+'문항</option>').join('')+'</select></label>':'')+

@@ -35,19 +35,7 @@ function islandNew(pack,duration){
  const {k,p}=islandContext(pack.e.scope),d=Number(pack.tier[1])-1;
  const r=newBattle(p,k,ramp(duration),false,d,p.s,0);
  Object.assign(r,{island:true,tier:pack.tier,stage:1,lab:false,seed:Math.floor(Math.random()*4294967296),sid:pack.e.sid,ver:pack.ver,start:r.startedAt,practice:[],retries:0});
- const owner=profiles[pack.e.scope],previous=owner.island?.run;
- choosePractice({retro:previous?{0:{run:previous}}:{}},pack,r,duration);
- const rows=practicePool(pack).rows;
- // 단원 수업에서 출발했으므로 첫 문항은 해당 장의 개념이나 사례를 먼저 배치한다.
- const local=rows.map((q,i)=>({q,i})).filter(({q})=>q.group==='local'||q.group==='focus'&&(d<2||q.grade>1));
- const available=local.filter(v=>!previous?.seen?.includes(v.i));
- const first=mix(available.length?available:local).sort((a,b)=>Number(b.q.group===(d?'local':'focus'))-Number(a.q.group===(d?'local':'focus')))[0];
- if(first){
-  const swap=r.deck.findIndex(i=>rows[i].family===first.q.family);
-  if(swap>0)r.deck[swap]=r.deck[0];
-  r.deck[0]=first.i;
-  r.seen=[...new Set([...r.seen,...r.deck])].slice(-80)
- }
+ choosePractice(profiles[pack.e.scope],pack,r,duration);
  fxStart(pack,r,p);bwInit(pack,r);pick(r);return r
 }
 function studyFold(pack){
@@ -78,7 +66,7 @@ function islandLaunch(e,level){
  <p>${site?site.mission:help}</p>${bwInfo(e)}<div class="row">
  ${showRun?'<a class="prime" href="'+path+'">'+(saved.prize?'완주 결과 보기':'이어서 하기 · '+(saved.i+1)+'/'+saved.count)+' ›</a>':''}
  ${soloButton('i-start',4,showRun?'4문제 새 판':'게임 시작 · 4문제',showRun?'':'prime')}${soloButton('i-start',8,'8문제')}${classLongGames(k,tier)}
- </div><small>이 장에서 출발해 과목 문제로 이어져요. ${saved&&!saved.prize&&!same?'<a href="'+islandPath(k,saved.sid,saved.tier)+'">진행 중인 판으로 ›</a>':''}</small></div></section>${site?fxLocker(profiles[k]):''}`
+ </div><small>같은 분야에서 안 본 문제부터 무작위로 나와요. ${saved&&!saved.prize&&!same?'<a href="'+islandPath(k,saved.sid,saved.tier)+'">진행 중인 판으로 ›</a>':''}</small></div></section>${site?fxLocker(profiles[k]):''}`
 }
 function islandRunOK(pack,r){
  return !!r&&r.sid===pack.e.sid&&r.ver===pack.ver&&r.tier===pack.tier&&practiceCompatible(pack,r)&&bwCompatible(pack,r)
@@ -108,11 +96,12 @@ function islandPage(){
   ${so.mended?'<small>오답 복습 완료 · 첫 점수는 유지됩니다.</small>':''}</section>`
  }
  if(r.bench?.status===1||r.bench?.status===2)return head+bwView(pack,r);
+ showDraw(p,pack,r,r.i);
  const q=retroQ(pack,r,r.i);
  const site=factorySite(e);
  const board=(r.fx&&site&&part==='fab'?fxArena(site,world.p,r):arena({...world,lessonRun:r,site:r.fx?site:null})).replaceAll('data-cmd="','data-solo="i-').replaceAll('data-val="','data-i="');
  return head+board+bwPrompt(pack,r)+`<section class="quiz islandQuiz"><div class="row"><b>${WORLDS[part][1]} · ${tierName(r.tier)}　${r.i+1} / ${r.count}</b><span>정답 ${r.points}　·　${r.combo}연속</span></div>
- <h2>${esc(q.prompt)}</h2>${caseView(q)}${q.art||''}
+ ${q.lesson?'<small class="sGold">'+esc(q.source)+'</small>':''}<h2>${esc(q.prompt)}</h2>${caseView(q)}${q.art||''}
  ${r.answer<0?drillButtons(q,q.order,-1,'i-pick'):answerRecord(q,r.answer,r.marked?.[r.i])+'<p>'+esc(q.ex)+'</p>'+(r.acted?soloButton('i-next',0,r.i+1===r.count?'완주 결과 · 다음 단원 →':'다음 문제 →','prime'):'<b class="sGold">↑ 위에서 '+(bonusRound(r)?'드론을 회수하세요.':'행동을 고르세요.')+'</b>')}</section>`
 }
 function islandAct(cmd,n,mask=0){

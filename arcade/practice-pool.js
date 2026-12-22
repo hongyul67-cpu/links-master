@@ -175,19 +175,15 @@ function choosePractice(p,pack,r,want,section=0){
  const {rows,book,sig}=practicePool(pack),k=pack.e.scope;
  if(!book||!natural(section,6)||bookIndexes(pack,section).length<3)section=0;
  const count=Math.min(practiceMax(pack,section),Math.max(3,want));
- const prior=Object.values(p.retro||{}).map(v=>v.run).filter(x=>x?.deck&&x.catalog===sig&&x.section===section&&x.tier===pack.tier).sort((x,y)=>y.start-x.start)[0];
  const rand=rnd(r.seed);
- r.catalog=sig;r.section=section;r.cycle=prior?.cycle??r.seed;r.cursor=0;
+ r.catalog=sig;r.section=section;r.cycle=r.seed;r.cursor=0;r.shuffle=true;
+ const {list,seen}=drawOrder(p,pack,practicePool(pack),section);
  if(book){
-  const progress=p.bookTurns??={},last=progress[section];
-  const saved=last?.[0]===sig&&natural(last[1],0xffffffff)&&natural(last[2],100000);
-  if(saved)r.cycle=last[1];
-  const ids=toss(bookIndexes(pack,section),rnd(r.cycle)),start=(saved?last[2]:prior?.cursor||0)%ids.length;
-  r.deck=ramp(count).map(i=>ids[(start+i)%ids.length]);r.cursor=(start+count)%ids.length;
-  progress[section]=[sig,r.cycle,r.cursor];
+  const used=new Set(seen),last=seen.at(-1);
+  const order=toss(list,rand).sort((a,b)=>Number(used.has(a))-Number(used.has(b))||Number(a===last)-Number(b===last));
+  r.deck=order.slice(0,count)
  }else{
-  const prev=prior?.seen||[],deck=chooseReviewed(rows,pack,count-Number(r.lab),prev,rand);
-  r.seen=[...prev.filter(n=>!deck.includes(n)),...deck].slice(-80);
+  const deck=chooseReviewed(rows,pack,count-Number(!!r.lab),seen,rand);
   if(r.lab)deck.splice(pack.tier==='h3'?0:1,0,-1);
   r.deck=deck
  }
