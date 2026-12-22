@@ -36,10 +36,16 @@ function courseActivities(){
  const {k,id,t,data}=so;
  if(!data||t?.type==='cert'||t?.type==='basic')return [];
  const groups={'문제해결능력':'problem','수리능력':'math','의사소통능력':'comm','자기개발능력':'self','자원관리능력':'resource','대인관계능력':'relation','정보능력':'info','기술능력':'tech','조직이해능력':'org','직업윤리':'ethic'};
- return (data.games||[]).filter(([name,path,hint])=>{
+ const games=(data.games||[]).filter(([name,path,hint])=>{
   if(!/^\/[a-z0-9-]+\//.test(path)||path.includes('..')||path.includes('\\')||!/(?:[?&]hubPlay=p\d+|\/line-mission\.html$)/.test(path))return false;
   return id!=='career-ncs'||!k.startsWith('ncs-')||'ncs-'+groups[hint]===k
- }).map(([name,path,hint])=>({name,path,hint,key:activityID(path)}))
+ });
+ const names=new Map();
+ for(const [name] of games)names.set(name,(names.get(name)||0)+1);
+ return games.map(([name,path,hint])=>{
+  const caption=names.get(name)>1&&hint ? hint.split(' · ')[0]+' · '+name : name;
+  return {name,caption,path,hint,key:activityID(path)}
+ })
 }
 function activityRank(e,game){
  if(!e||e.pack)return 0;
@@ -69,7 +75,7 @@ function activityList(k,sid){
  return k+'/workshop/'+sid+'/list/'+workTier()
 }
 function activityLink(game,sid,sub=true){
- return `<a class="workItem" href="#solo/${so.k}/workshop/${sid||'all'}/${game.key}/${workTier()}"><b>${esc(game.name)} ›</b>${sub&&game.hint?'<small>'+esc(game.hint)+'</small>':''}</a>`
+ return `<a class="workItem" href="#solo/${so.k}/workshop/${sid||'all'}/${game.key}/${workTier()}"><b>${esc(game.caption)} ›</b>${sub&&game.hint?'<small>'+esc(game.hint)+'</small>':''}</a>`
 }
 function activityStrip(e){
  const {k,id}=so,all=courseActivities(),sid=e?.sid||'all';
@@ -92,8 +98,8 @@ function activityRoom(){
  const ranked=entries.map(x=>[x,activityRank(x,g)]).filter(v=>v[1]>1).sort((a,b)=>b[1]-a[1]);
  const dest=e||ranked[0]?.[0],next=all[all.indexOf(g)+1];
  const test=dest?fieldPath(dest.scope,dest.sid)+'/select':back;
- return header+`<section class="sCard workRoom"><div class="row"><h2>${esc(g.name)}</h2><a class="prime" href="${test}">${e?'이 장 게임으로':dest?'관련 단원 게임':'단원 게임 고르기'} ›</a>${next?tag('다음 훈련 · '+next.name,k+'/workshop/all/'+next.key+'/'+tier):''}<a class="chip" href="${esc(g.path)}" target="_blank" rel="noopener noreferrer">새 탭으로 열기 ↗</a></div>
- <iframe data-exercise title="${esc(g.name)} 실습" src="${esc(g.path)}" referrerpolicy="no-referrer" allowfullscreen></iframe>
+ return header+`<section class="sCard workRoom"><div class="row"><h2>${esc(g.caption)}</h2><a class="prime" href="${test}">${e?'이 장 게임으로':dest?'관련 단원 게임':'단원 게임 고르기'} ›</a>${next?tag('다음 훈련 · '+next.caption,k+'/workshop/'+sid+'/'+next.key+'/'+tier):''}<a class="chip" href="${esc(g.path)}" target="_blank" rel="noopener noreferrer">새 탭으로 열기 ↗</a></div>
+ <iframe data-exercise title="${esc(g.caption)} 실습" src="${esc(g.path)}" referrerpolicy="no-referrer" allowfullscreen></iframe>
  <small>실습 기록은 각 도구에 남아요. 게임 진도와 과제 제출은 단원 게임에서 확인하세요.</small></section>`
 }
 let lastStageFrom=null;
