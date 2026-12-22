@@ -61,9 +61,7 @@ function soTier(e,level){
 function findIslandRun(p,sid,tier){
  return [p.island?.run,...(p.island?.recent||[])].find(r=>r?.sid===sid&&r.tier===tier)
 }
-const drawingCourses=['drafting','projection','drawing-symbols','cad'];
-function dlLongGames(k,tier){
- if(!drawingCourses.includes(k))return '';
+function classLongGames(k,tier){
  const prepared=applySchoolPack(so.pack,k,tier);
  if(!prepared)return '';
  const total=practicePool(prepared).rows.length;
@@ -79,7 +77,7 @@ function islandLaunch(e,level){
  <div class="islandPick"><div class="row"><span>학습 난이도</span><div class="levelTabs">${['h1','h2','h3'].map(t=>'<a href="'+islandPath(k,e.sid,t)+'" '+(tier===t?'aria-current="page"':'')+'>'+tierName(t)+'</a>').join('')}</div></div>
  <p>${site?site.mission:help}</p>${bwInfo(e)}<div class="row">
  ${showRun?'<a class="prime" href="'+path+'">'+(saved.prize?'완주 결과 보기':'이어서 하기 · '+(saved.i+1)+'/'+saved.count)+' ›</a>':''}
- ${soloButton('i-start',4,showRun?'4문제 새 판':'게임 시작 · 4문제',showRun?'':'prime')}${soloButton('i-start',8,'8문제')}${dlLongGames(k,tier)}
+ ${soloButton('i-start',4,showRun?'4문제 새 판':'게임 시작 · 4문제',showRun?'':'prime')}${soloButton('i-start',8,'8문제')}${classLongGames(k,tier)}
  </div><small>이 장에서 출발해 과목 문제로 이어져요. ${saved&&!saved.prize&&!same?'<a href="'+islandPath(k,saved.sid,saved.tier)+'">진행 중인 판으로 ›</a>':''}</small></div></section>${site?fxLocker(profiles[k]):''}`
 }
 function islandRunOK(pack,r){
@@ -122,7 +120,7 @@ function islandAct(cmd,n,mask=0){
  const {k,p,pack,hash}=so;if(!pack||!['field','main'].includes(so.mode))return;
  const world=islandContext(k),part=world.k,account=world.p,current=p.island?.run,r=so.mode==='main'?findIslandRun(p,pack.e.sid,so.lev):current;
  if(cmd==='i-start'){
-  if(![4,8].includes(n)&&!(drawingCourses.includes(k)&&[12,16].includes(n)))return;
+  if(![4,8,12,16].includes(n))return;
   const tier=soTier(pack.e,so.lev);
   if(current&&!current.prize&&!confirm('이 과목의 대표 게임에 진행 중인 판이 있어요. 새 판으로 바꿀까요? 완료 기록은 유지돼요.'))return;
   const prepared=pack.tier===tier?pack:applySchoolPack(pack,k,tier);

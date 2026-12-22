@@ -230,6 +230,7 @@
     'button.draw-example,#bp #bp-head button.draw-example{display:inline-flex;align-items:center;cursor:pointer;font:700 14px/1.35 "Malgun Gothic",system-ui,sans-serif;min-height:34px;min-width:0;white-space:nowrap;border:1px solid #edc879;border-radius:9px;background:#fff0c5;color:#653507;padding:6px 10px;margin:2px 5px;box-shadow:none}',
     '#bp #bp-head button.draw-example{float:right;margin:0 0 2px 7px}#bp #bp-head button.draw-example[hidden]{display:none!important}button.draw-example:focus-visible{outline:3px solid #14655e}',
     '@media(max-width:1040px){#bp #bp-head:has(.draw-example:not([hidden])){flex-wrap:wrap;row-gap:4px}#bp #bp-head:has(.draw-example:not([hidden]))>div:first-child{flex:1 1 100%!important}}',
+    '#campus-gate{box-sizing:border-box;display:flex;grid-column:1/-1;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;width:100%;max-width:960px;min-width:0;margin:12px auto;padding:10px;border:1px solid #47767b;border-radius:14px;background:#102b3c}#campus-gate a{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:7px 12px;border-radius:10px;text-decoration:none;background:#21435a;color:#eff8ff;font:700 14px/1.45 system-ui,sans-serif;white-space:normal}#campus-gate a:first-child{background:#9ee8d3;color:#113431}#campus-gate a:hover{outline:2px solid #ffcb70}body:has(#campus-gate[data-training=yes]) [data-mission-entry],#screen-start:has(#campus-gate) #start-progress button[onclick^="goMode("],#screen-start .mode-grid>[data-camp-fold]{display:none!important}#screen-start .mode-grid>[onclick="goBoard()"]{order:-1}@media print{#campus-gate{display:none!important}}',
     '@media print{button.draw-example,#drawing-talk-host{display:none!important}}',
     '@media print{button.trail-button,#course-trail{display:none!important}}'
   ].join('\n');
@@ -239,7 +240,7 @@
   }
   // 원래 장의 식별자를 사용하므로, 수업 순서나 퀴즈·과제에는 장이 추가되지 않는다.
   function attachExample(subject,sheet,mod){
-    if(!['drafting','projection','drawing-symbols','cad'].includes(subject))return;
+    const drawing=['drafting','projection','drawing-symbols','cad'].includes(subject);
     function make(moduleMode){
       const b=btn('수업 예시',async event=>{
         event.preventDefault();event.stopPropagation();
@@ -247,8 +248,8 @@
         const slide=moduleMode?'*':sheet.dataset.trailSlide;
         b.disabled=true;
         try{
-          const api=await import(new URL('drawing-talk.js?v=1',base).href);
-          await api.showExample(b,here,slide,()=>get('drawing-talk'));
+          const api=await import(new URL('drawing-talk.js?v=3',base).href);
+          await api.showExample(b,here,slide,()=>get(drawing?'drawing-talk':'field-talk'));
           b.textContent='수업 예시';
         }catch{b.textContent='예시 다시 열기'}
         finally{b.disabled=false}
@@ -265,6 +266,36 @@
     if(mod&&!$('#draw-module-example')){
       const b=make(true);b.id='draw-module-example';mod.after(b);
     }
+  }
+  // 게임 내부에서는 원래 메뉴를 그대로 둔다. 과목 첫 화면만 과목별 교실을 안내한다.
+  function connectHome(id){
+    if(['drafting','projection','drawing-symbols','cad'].includes(id)||$('#campus-gate')||
+       window.self!==window.top||loc.searchParams.has('hubPlay')||loc.searchParams.has('bp-slide')||
+       loc.searchParams.has('bp-sheet')||loc.searchParams.has('module-stage')||loc.searchParams.has('tool'))return;
+    const main=here===registry[id][0],plc=here==='/sequence-plc-master/'&&id==='automation';
+    if(!main||[...document.querySelectorAll('input[type=password]')].some(e=>e.getClientRects().length))return;
+    const grid=plc&&$('#screen-start .mode-grid');
+    const visible=e=>e.getClientRects().length&&!e.closest('nav,dialog,form,#bp,#slides,[aria-hidden=true],a,button');
+    const heading=[...document.querySelectorAll('h1, .hero h2, .home-title')].find(visible);
+    const launch=[...document.querySelectorAll('button,a')].find(e=>
+      e.getClientRects().length&&!e.closest('nav,dialog,#bp,#slides,form,.trail-button')&&e.textContent.length<90&&/수업 슬라이드|교사용 슬라이드|수업 자료 보기/.test(e.textContent));
+    const header=heading?.closest('header,.hero');
+    const target=grid||header||heading||launch;
+    if(!target||target.closest('button,a')&&target!==launch||target.closest('#lock,.lock-screen'))return;
+    if(!grid&&getComputedStyle(target).position==='fixed')return;
+    const gate=el('div');gate.id='campus-gate';gate.setAttribute('role','navigation');gate.setAttribute('aria-label','과목 수업과 게임');
+    const path='/links-master/arcade/#solo/'+id;
+    gate.append(anchor('수업 슬라이드 · 차시',path+'/class'),anchor('대표 게임 · 훈련',path+'/field'),anchor('종합시험',path+'/check'));
+    // 별도 현장 미션을 실제 보유한 과목에서만 기존 바로가기를 훈련 목록에 통합한다.
+    if(['materials','semiconductor','smart-factory','automation','sequence','computer-skills-1','computer-skills-2','digital-logic','electronics','gas','heat-treatment','assembly','welding','cnc','machining','drones','airframe','career-ncs','ai-literacy'].includes(id)){
+      gate.dataset.training='yes';
+      if(!grid)gate.append(anchor('실습 훈련',path+'/workshop/all/list/h2'));
+    }
+    if(grid){
+      grid.before(gate);
+      for(const card of grid.querySelectorAll('div.mode-card[onclick^="goMode("]'))card.setAttribute('data-camp-fold','');
+      gate.append(anchor('배선·래더 등 17개 실습',path+'/workshop/all/list/h2'));
+    }else target.after(gate);
   }
   function bind(){
     const entries=Object.entries(registry);
@@ -309,6 +340,8 @@
         }
       }
     } else {
+      const entry=entries.find(([id,r])=>r[0]===here);
+      if(entry)connectHome(entry[0]);
       const match=entries.find(([id,r])=>r[1].includes(here));
       if(!match)return;
       const [id]=match;
@@ -322,9 +355,9 @@
       if(moduleOpen&&!$('#trail-module')){
         const b=trigger(id,'🎮 이 장 자료 연결',context);b.id='trail-module';moduleOpen.after(b);
       }
-      if(!moduleOpen&&!$('#trail-home')&&!sheet?.getClientRects().length&&!loc.searchParams.has('hubPlay')&&!/cbt|exam\/(quiz|test)/i.test(here)){
+      if(!moduleOpen&&!$('#campus-gate')&&!$('#trail-home')&&!sheet?.getClientRects().length&&!loc.searchParams.has('hubPlay')&&!/cbt|exam\/(quiz|test)/i.test(here)){
         const launch=[...document.querySelectorAll('a,button')].find(el=>
-          el.id!=='bp-sheet-button'&&!el.closest('#bp,dialog,nav,form,#slides')&&
+          el.id!=='bp-sheet-button'&&!el.closest('#bp,dialog,nav,form,#slides,#campus-gate')&&
           el.getClientRects().length&&el.textContent.length<90&&/수업 슬라이드|교사용 슬라이드|수업 자료 보기/.test(el.textContent));
         if(launch&&!launch.closest('a a,button button')&&launch.parentElement?.tagName!=='BUTTON'&&launch.parentElement?.tagName!=='A'){
           const b=trigger(id,'수업 이어가기',context);b.id='trail-home';launch.after(b);
@@ -342,7 +375,7 @@
   window.CourseTrail={context,bind};
   get('list').then(data=>{
     registry=data;
-    if(!here.startsWith('/links-master/')&&!Object.values(registry).some(r=>r[1].includes(here)))return;
+    if(!here.startsWith('/links-master/')&&!Object.values(registry).some(r=>r[1].includes(here)||r[0]===here))return;
     document.head.append(hookStyle);
     bind();
     let tick;

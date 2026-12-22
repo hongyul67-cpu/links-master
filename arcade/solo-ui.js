@@ -49,7 +49,7 @@ async function soloRoute(){
     soloCache.set(id,unpack(await res.json()))
    }
    data=soloCache.get(id)
-   if((mode==='field'||mode==='retro'||mode==='main')&&param&&t?.type!=='cert')chapters=await fieldChapters(id,data)
+   if(((mode==='field'||mode==='retro'||mode==='main')&&param||mode==='check')&&t?.type!=='cert')chapters=await fieldChapters(id,data)
   }catch{
    if(serial===pageSerial&&hash===location.hash)$main.innerHTML='<p class="sWait">수업 목차 연결을 확인해 주세요.</p><a class="chip" href="#solo">과목 목록</a> '+soloButton('reload',0,'다시 불러오기');
    return
@@ -229,7 +229,7 @@ function playRoom(){
 function paintSolo(){
  const {p,k,hash,mode,run,t,data,lesson}=so;
  if(!p||p!==profiles[k]||hash!==location.hash)return;
- $main.innerHTML=soloNav()+(mode==='main'&&data?islandPage():mode==='workshop'&&data?activityRoom():(mode==='retro'&&data)?retroPage():(mode==='field'&&data)?fieldPage():run?playRoom():k!=='solo'&&mode==='map'?voyagePage():k!=='solo'&&mode==='drill'?drillPage():mode==='growth'?growthPage():mode==='fusion'?fusionPage():mode==='room'?atelier():mode==='crew'?crewRoom()+(k==='solo'||k==='career-ncs'?'':retroGallery(k,p,true))+treasureShelf()+rivalGuide(k,p)+collectedLessons():mode==='games'?gameMenu():t&&mode==='cbt'?testPage(k,p):t&&mode==='learn'?learnExam(k,p):lesson?lessonRoom():data&&/^u\d+$/.test(mode)?unitMenu():catalogue())
+ $main.innerHTML=soloNav()+(mode==='class'&&data&&t?.type!=='cert'?courseHome():mode==='check'&&data&&t?.type!=='cert'&&k!=='drafting'?courseCheck():mode==='main'&&data?islandPage():mode==='workshop'&&data?activityRoom():(mode==='retro'&&data)?retroPage():(mode==='field'&&data)?fieldPage():run?playRoom():k!=='solo'&&mode==='map'?voyagePage():k!=='solo'&&mode==='drill'?drillPage():mode==='growth'?growthPage():mode==='fusion'?fusionPage():mode==='room'?atelier():mode==='crew'?crewRoom()+(k==='solo'||k==='career-ncs'?'':retroGallery(k,p,true))+treasureShelf()+rivalGuide(k,p)+collectedLessons():mode==='games'?gameMenu():t&&mode==='cbt'?testPage(k,p):t&&mode==='learn'?learnExam(k,p):lesson?lessonRoom():data&&/^u\d+$/.test(mode)?unitMenu():catalogue())
  if(mode==='main')refreshCoins();
  soloTask();if(mode==='workshop')watchExercise();if(mode==='retro'){if(so.pack?.tier==='book')hydrateSchoolPictures();retroMount()}
 }

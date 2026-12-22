@@ -321,7 +321,7 @@
 </style>
 <link rel="stylesheet" href="teach/share.css?v=1218c">
 <link rel="stylesheet" href="desk.css?v=4">
-<link rel="stylesheet" href="lessons.css?v=1">
+<link rel="stylesheet" href="lessons.css?v=1"><style>.studentEntry{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0;align-items:center}.studentEntry a,.studentEntry button{cursor:pointer;font:700 13px/1.5 system-ui;border-radius:8px;padding:6px 9px;border:1px solid #4e8789;color:#c1fff3;background:#143d46;text-decoration:none}.studentEntry a{background:#9ee8d3;color:#102d36}</style>
 </head>
 <body>
 <div class="wrap">
@@ -766,7 +766,7 @@ function rankT(t){ return (t.type && t.type in TYPE_ORDER) ? TYPE_ORDER[t.type] 
 /* ord: 손으로 정한 표시 순서(제도처럼 ①②③ 시리즈가 있는 과목용). 없으면 유형 순서를 그대로 씀 */
 function ordT(t){ return (typeof t.ord === "number") ? t.ord : 9999; }
 // 교과 대표 화면에만 수업 입구를 둔다. 시험·게임·개별 파일은 해당 활동으로 바로 연다.
-const courseEntry={"drafting":"/drawing-master-hub/","projection":"/section-view-explorer/","drawing-symbols":"/mechanical-drawing-symbols/","cad":"/cad-3d-master/","assembly":"/manual-assembly-master/","machine-elements":"/machine-element-master/","welding":"/welding-master/","cnc":"/cnc-master/","machining":"/machining-master/","3d-printing":"/3dprinter-master/","heat-treatment":"/heat-treatment-master/","materials":"/metal-materials-master/","sequence":"/sequence-master/","automation":"/sequence-plc-master/","smart-factory":"/smart-factory-master/","fluid-power":"/pneumatic-master/","electronics":"/electronic-circuit-master/","digital-logic":"/digital-logic-master/","electromechanics":"/jeonja-gigye-master/","gas":"/gas-craftsman-master/","industry":"/gongeop-ilban-master/","railway":"/cheolgyoan-master/teach.html","railway-transfer":"/cheolgyoan-master/teach.html","drones":"/drone-master/","airframe":"/aircraft-airframe-master/","itq-hangul":"/itq-hangul/","itq-excel":"/itq-excel/","itq-presentation":"/itq-powerpoint/","work-life":"/job-life-master/","career-ncs":"/ncs-master/","interview":"/interview-master/","social-life":"/social-life-tools/","geometry":"/math-dohyeong-master/","ai-steps":"/ai-step-master/","ai-literacy":"/ai-literacy-master/","capstone":"/capstone-master/"};
+const courseEntry={"semiconductor":"/semicon-maintenance-master/","electrical":"/electrician-written-exam/","renewable-energy":"/sinjaesaeng-master/","hvac":"/hvac-master/game.html","computer-skills-1":"/comhwal/","computer-skills-2":"/comhwal2/","basic-skills":"/gicho-hakryeok-master/","drafting":"/drawing-master-hub/","projection":"/section-view-explorer/","drawing-symbols":"/mechanical-drawing-symbols/","cad":"/cad-3d-master/","assembly":"/manual-assembly-master/","machine-elements":"/machine-element-master/","welding":"/welding-master/","cnc":"/cnc-master/","machining":"/machining-master/","3d-printing":"/3dprinter-master/","heat-treatment":"/heat-treatment-master/","materials":"/metal-materials-master/","sequence":"/sequence-master/","automation":"/sequence-plc-master/","smart-factory":"/smart-factory-master/","fluid-power":"/pneumatic-master/","electronics":"/electronic-circuit-master/","digital-logic":"/digital-logic-master/","electromechanics":"/jeonja-gigye-master/","gas":"/gas-craftsman-master/","industry":"/gongeop-ilban-master/","railway":"/cheolgyoan-master/teach.html","railway-transfer":"/cheolgyoan-master/teach.html","drones":"/drone-master/","airframe":"/aircraft-airframe-master/","itq-hangul":"/itq-hangul/","itq-excel":"/itq-excel/","itq-presentation":"/itq-powerpoint/","work-life":"/job-life-master/","career-ncs":"/ncs-master/","interview":"/interview-master/","social-life":"/social-life-tools/","geometry":"/math-dohyeong-master/","ai-steps":"/ai-step-master/","ai-literacy":"/ai-literacy-master/","capstone":"/capstone-master/"};
 function cardCourses(t){
   const path=new URL(toolUrl(t),location.href).pathname.replace(/\/index\.html$/,'/');
   if(path==='/drone-master/'&&!/수업 슬라이드/.test(t.name))return [];
@@ -788,6 +788,15 @@ function relatedTools(t){
   if(!targets.length) return "";
   return '<nav class="related-tools" aria-label="함께 보기">'+targets.map(other =>
     resourceLink(other, other.name+" ↗", toolUrl(other))).join("")+'</nav>';
+}
+function studentClassLinks(t){
+ const path=new URL(toolUrl(t),location.href).pathname.replace(/\/index\.html$/,'/');
+ if(path==='/drone-master/'&&!/수업 슬라이드/.test(t.name))return '';
+ return Object.keys(courseEntry).filter(k=>courseEntry[k]===path&&!['drafting','projection','drawing-symbols','cad'].includes(k)).map(k=>{
+  const url='https://'+GH_USER+'.github.io/links-master/arcade/#solo/'+k+'/class';
+  const title=k==='railway-transfer'?'환승 교실':k==='railway'?'철도 교실':'학생용 교실';
+  return '<div class="studentEntry"><a href="'+esc(url)+'" target="_blank" rel="noopener">'+title+' ↗</a><button type="button" data-copy="'+esc(url)+'" aria-label="'+title+' 주소 복사">복사</button><button type="button" data-class-qr="'+esc(url)+'" data-label="'+esc(t.name+' · '+title)+'">QR</button></div>';
+ }).join('');
 }
 function itemHTML(o,compact=false){
   const t = o.t;
@@ -812,6 +821,7 @@ function itemHTML(o,compact=false){
         </span>
 
         ${detail?`<details class="deskInfo"><summary>${hasFiles?"설명 · 과제 자료":"설명 · 관련 자료"}</summary>${detail}</details>`:""}
+        ${compact?'':studentClassLinks(t)}
         <div>${compact?'':openClass(cardCourses(t))} ${compact?'':window.subjectArcade?.card(t)||''}</div>
 
       </div></div>`;
@@ -1348,6 +1358,8 @@ listEl.addEventListener("click", function(e){
     });
     return;
   }
+  const classroom=e.target.closest('[data-class-qr]');
+  if(classroom){e.preventDefault();e.stopPropagation();openToolQR({name:classroom.dataset.label,url:classroom.dataset.classQr});return}
   const qb = e.target.closest("[data-qr]");
   if(qb){ e.preventDefault(); e.stopPropagation(); openToolQR(TOOLS[+qb.dataset.qr]); }
 });
@@ -2121,6 +2133,6 @@ function wkFill(){
   window.addEventListener('pagehide',conceal);
 }
 </script>
-<script defer src="/links-master/teach/trail/connect.js?v=1221return"></script>
+<script defer src="/links-master/teach/trail/connect.js?v=camp01"></script>
 </body>
 </html>

@@ -256,10 +256,11 @@ function fieldPage(){
   return `<div class="sectionTitle"><h2>${esc(pack.title)}</h2>${fieldBadge(p,param)}${taskButton()}</div>
   ${!assigned?islandLaunch(e,so.lev):''}
   ${studyFold(pack)}
+  ${assigned?'':activityStrip(e)}
   ${!assigned&&k==='automation'&&e.row[0]==='그림보다 글자를 먼저 읽는다'?noteCheck():''}
   <details class="islandPanel" ${assigned||so.lev==='more'||Object.hasOwn(levelsSchool,so.lev)?'open':''}><summary>복습 · 다른 게임</summary>
   ${r?tag(r.prize?'복습 결과 · 제출':'진행 중인 복습으로 돌아가기',k+'/field/'+e.sid+'/review'):''}
-  ${assigned?'<b class="sGold">선생님이 지정한 복습 게임 중 하나를 선택하세요.</b>':retroPicker(pack)+activityStrip(e)+'<h2>복습 게임</h2>'}<div class="fPaths">${fieldTitle.map((title,i)=>{
+  ${assigned?'<b class="sGold">선생님이 지정한 복습 게임 중 하나를 선택하세요.</b>':retroPicker(pack)+'<h2>복습 게임</h2>'}<div class="fPaths">${fieldTitle.map((title,i)=>{
    const world=landscapes[2*a+i],won=f.medals[e.sid]&1<<i;
    return `<article>${fieldScene(a,i,n,x)}<div><small>${world[0]} · ${i?'체력 4칸':'횟수 제한 없음'} · ${pack.pairs.length+i*2}문제</small><h3>${won?'★ ':''}${title}</h3><p>${world[6]}</p>${soloButton('f-begin',i,(i?'☾ 대결':'☀ 복구')+' 시작',i?'':'prime')}</div></article>`
   }).join('')}</div>${scoutRoster(f,p)}</details>${fieldLinks(pack)}`

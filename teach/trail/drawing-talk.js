@@ -1,4 +1,4 @@
-/* 제도 수업 심화. 강의가 열린 상태에서만 원래 그림을 참고용으로 표시한다.
+/* 교과 수업 심화. 강의가 열린 상태에서만 원래 그림을 참고용으로 표시한다.
    수업 슬라이드와 평가, 인쇄, 과제의 내용과 순번은 수정하지 않는다. */
 let library;
 const css=`
@@ -62,12 +62,13 @@ export async function showExample(origin,page,slide,load){
  if(!entry)throw Error('범위 밖 수업');
  if(!origin.isConnected||!origin.getClientRects().length||document.getElementById('drawing-talk-host'))return;
  if(slide!=='*'&&document.getElementById('bp-sheet-button')?.dataset.trailSlide!==slide)return;
- const [unit,level,job,explain,ask,reason]=entry;
+ const [unit,level]=entry,subject=data.stories?entry[3]:'제도 수업';
+ const [job,explain,ask,reason]=data.stories?data.stories[entry[2]]:entry.slice(2);
  const host=el('div');host.id='drawing-talk-host';
  const root=host.attachShadow({mode:'open'}),dlg=el('dialog'),header=el('header');
  const close=()=>dlg.close(),title=el('div'),head=el('h2',unit);
  head.id='topic';dlg.setAttribute('aria-labelledby','topic');
- title.append(el('small','제도 수업   /   '+level),head);
+ title.append(el('small',subject+'   /   '+level),head);
  header.append(title,button('닫기',close));
  const body=el('article'),main=el('main');
  const image=slide!=='*'&&currentDrawing();
@@ -78,7 +79,14 @@ export async function showExample(origin,page,slide,load){
   body.className='two';body.append(fig);
  }
  function block(label,content){const card=el('section');card.append(el('small',label),content);main.append(card);return card}
- block('01　상황 제시',el('h3',job));
+ if(data.stories){
+  const terms=entry[4],panel=el('div');
+  for(const [term,meaning] of terms){
+   const p=el('p');p.append(el('b',term),document.createTextNode('　'+meaning));panel.append(p);
+  }
+  block('이 단원의 핵심 비교',panel);
+ }
+ block(data.stories?'01　과목 적용 사례':'01　상황 제시',el('h3',job));
  block('02　칠판에서 설명하기',el('p',explain));
  const q=block('03　조건을 바꿔 묻기',el('h3',ask)),fold=el('details'),summary=el('summary','풀이 보기');
  fold.append(summary,el('p',reason));

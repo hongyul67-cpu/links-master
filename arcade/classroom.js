@@ -46,6 +46,13 @@ function activityRank(e,game){
  const clean=x=>x.toLowerCase().replace(/[^a-z0-9가-힣]/g,'');
  const text=clean(e.name+' '+e.row[0]),hint=clean(game.hint||''),title=clean(game.name);
  const repo=game.path.split('/')[1],same=e.row[1].split('/')[1]===repo;
+ if(so.id==='automation'){
+  const n=Number(game.path.match(/hubPlay=p(\d+)/)?.[1]);
+  const slot=repo==='sequence-plc-master'?(n?8+n:10):
+    repo==='automation-practical-exam'?([0,1,24,7][n]??3):
+    repo==='automation-plc-exam'?([0,35,41,42][n]??-1):-1;
+  if(slot===e.u)return 50
+ }
  if(so.id==='drafting'){
   const unit=/외형선|숨은선|중심선|선읽기|선의종류|겹친선|선판독|보이는모서리|파선/.test(text)?'선의종류':/척도|표제란|도면양식|도면의크기|용지/.test(text)?'도면양식':/치수|반지름|지름|공차/.test(text)?'치수기입읽기':/기계요소|나사|베어링|키홈/.test(text)?'기계요소약도':'';
   if(unit&&unit===hint)return 25+(text.includes(title)?5:0);
@@ -75,15 +82,17 @@ function activityStrip(e){
 function activityRoom(){
  const {k,param,lev,entries}=so,e=entries.find(x=>x.scope===k&&x.sid===param),all=courseActivities();
  const g=all.find(x=>x.key===lev),sid=e?.sid||'all';
- const tier=workTier(),back=e?fieldPath(k,sid)+'/'+tier:fieldPath(k),title=e?e.row[0]:saveTitle(k);
+ const tier=workTier(),back=e?fieldPath(k,sid)+'/select':fieldPath(k),title=e?e.row[0]:saveTitle(k);
  const header=`<div class="workHead"><a class="chip" href="${back}">‹ ${e?'이 장 게임':'단원 선택'}</a><b>${esc(title)}</b>${e?outLink('수업 열기',e.row[1]):''}${g?tag('실습 바꾸기',activityList(k,sid)):''}</div>`;
  if(!g){
   const groups=new Map();
   for(const x of all){const key=x.hint||'과목 훈련';if(!groups.has(key))groups.set(key,[]);groups.get(key).push(x)}
   return header+`<section class="sCard"><h2>${esc(saveTitle(k))} · 실습 ${all.length}개</h2><p>실습을 마친 다음 단원 게임에서 문제를 풀면 동료가 성장해요. 수업 코드가 필요한 실습도 있어요.</p>${[...groups].map(([name,items])=>'<h3>'+esc(name)+'</h3><div class="workGrid">'+items.map(item=>activityLink(item,sid,false)).join('')+'</div>').join('')}</section>`
  }
- const test=e?retroPath(k,e.sid,schoolGame(k),1,tier==='base'?'':tier):back;
- return header+`<section class="sCard workRoom"><div class="row"><h2>${esc(g.name)}</h2><a class="prime" href="${test}">${e?'이 장 실전으로':'단원 게임 고르기'} ›</a><a class="chip" href="${esc(g.path)}" target="_blank" rel="noopener noreferrer">새 탭으로 열기 ↗</a></div>
+ const ranked=entries.map(x=>[x,activityRank(x,g)]).filter(v=>v[1]>1).sort((a,b)=>b[1]-a[1]);
+ const dest=e||ranked[0]?.[0],next=all[all.indexOf(g)+1];
+ const test=dest?fieldPath(dest.scope,dest.sid)+'/select':back;
+ return header+`<section class="sCard workRoom"><div class="row"><h2>${esc(g.name)}</h2><a class="prime" href="${test}">${e?'이 장 게임으로':dest?'관련 단원 게임':'단원 게임 고르기'} ›</a>${next?tag('다음 훈련 · '+next.name,k+'/workshop/all/'+next.key+'/'+tier):''}<a class="chip" href="${esc(g.path)}" target="_blank" rel="noopener noreferrer">새 탭으로 열기 ↗</a></div>
  <iframe data-exercise title="${esc(g.name)} 실습" src="${esc(g.path)}" referrerpolicy="no-referrer" allowfullscreen></iframe>
  <small>실습 기록은 각 도구에 남아요. 게임 진도와 과제 제출은 단원 게임에서 확인하세요.</small></section>`
 }
