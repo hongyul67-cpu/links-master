@@ -52,7 +52,7 @@ function machineTrial(k,seed,tier){
    plan=pick(plans);
    const {axis,other,bound,sign,aim,runner}=plan;
    answer=plan.answer;
-   prompt=labels[axis]+' '+reading(bound)+(sign>0?' 이상':' 이하')+'을 만족하면서 '+labels[other]+' 값을 가장 '+(aim>0?'크게':'작게')+' 만드세요.';
+   prompt=labels[axis]+' '+reading(bound)+(sign>0?' 이상':' 이하')+' 조건을 만족하면서 '+labels[other]+' 값을 가장 '+(aim>0?'크게':'작게')+' 만드세요.';
    const win=cells[answer],next=cells[runner];
    ex='조건을 만족하는 차순위 조합은 '+next.x+' / '+next.y+'이고 '+labels[other]+' 값이 '+reading(next.val[other])+'입니다. '+reading(win.val[other])+'이 최적입니다.'
   }else{

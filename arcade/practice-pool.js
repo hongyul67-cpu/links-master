@@ -197,5 +197,12 @@ function practiceQuestionAt(pack,r,i){
  const n=r.deck[i],raw=n===-1?labSchedule(pack,r,i):restoredPool(pack,r).rows[n];
  const q=pack.tier==='book'?raw:incidentPractice(pack.e.scope,raw);
  const order=q.fixed?ramp(q.choices.length):toss(ramp(q.choices.length),rnd(intSeed([r.seed,i,r.stage].join('/'))));
+ // 진행 중인 판의 식별값은 건드리지 않고 다섯 팀의 검사 순서를 읽기 쉽게 표시한다.
+ if(q.checkedItem&&/^[1-5]번째 순서는\?$/.test(q.prompt)&&q.cond.includes('다섯 팀이')){
+  const place=['첫','두','세','네','다섯'][Number(q.prompt[0])-1]+' 번째';
+  const cond=q.cond.replaceAll('은(는)','는').replaceAll('이(가)','가');
+  const prompt=place+'로 검사를 받는 팀은?';
+  return {...q,order,cond,prompt,ex:q.ex.split('. ')[0]+'. '+place+'로 검사를 받는 팀은 '+q.choices[q.answer]+'팀이다.'}
+ }
  return {...q,order}
 }
