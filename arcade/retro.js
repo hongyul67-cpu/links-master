@@ -73,7 +73,7 @@ function retroPicker(pack){
  ${schoolNav(k,sid,tier)}<div class="rGrid">${[schoolGame(k),...retroRank(id).filter(x=>x!==schoolGame(k))].map((g,j)=>{
   const [name,genre,,,icon,color]=cabinets[g],v=p.retro?.[g],r=(v?.run?.tier||'base')===tier?v?.run:null,mask=v?.won[sid]||0;
   const level=r?.sid===sid?r.stage:1;
-  return `<a class="rTicket" href="${retroPath(k,sid,g,level,tier)}" style="--ink:${color}"><i>${icon}</i><span><small>${j?'':'추천 · '}${genre}</small><b>${name}</b><small>${r?.sid===sid&&!r.prize?'이어서 '+(r.wave+1)+' / '+r.count:ramp(5).map(i=>mask&1<<i?'★':'☆').join('')}</small></span><strong>›</strong></a>`
+  return `<a class="rTicket" href="${retroPath(k,sid,g,level,tier)}" style="--ink:${color}"><i>${icon}</i><span><small>${j?'':'추천 · '}${genre}</small><b>${name}</b>${mask?'<span class="gameStamp">✓ 게임 완료</span>':''}<small>${r?.sid===sid&&!r.prize?'이어서 '+(r.wave+1)+' / '+r.count:ramp(5).map(i=>mask&1<<i?'★':'☆').join('')}</small></span><strong>›</strong></a>`
  }).join('')}</div></section>`
 }
 function retroResume(p,k){
@@ -95,17 +95,18 @@ function retroPage(){
  const updated=old?.sid===param&&old.stage===stage&&(old.tier||'')===tier&&old.ver!==pack.ver;
  const start=practiceStart(pack,r,g);
  if(so.mend&&r?.prize)return top+practiceReview(pack,r);
- const strip=`<div class="rStrip">${scoutArt(f.selected,f.levels[f.selected])}<div><small>${world[0]} · ${genre} · 최고 ${v?.best[stage-1]||0}점</small><h2>${esc(pack.title)}</h2></div></div>`;
+ const strip=`<div class="rStrip">${scoutArt(f.selected,f.levels[f.selected])}<div><small>${world[0]} · ${genre} · 최고 ${v?.best[stage-1]||0}점</small><h2>${esc(pack.title)}</h2>${!r&&(v?.won[param]&(1<<(stage-1)))?'<span class="gameStamp">✓ 이 단계 완료</span>':''}</div></div>`;
  if(!r)return top+`<section class="sCard rBox">${strip}${schoolNav(k,param,tier||'base',g,stage)}${nav}<p class="rStory">${esc(incident(k)[0])}</p>
  ${hasMachine(k)&&pack.school&&tier!=='book'?'<div class="labTrophy"><strong>'+esc(machineName(lessonMachine(pack)))+'</strong><p>두 설정을 함께 골라 확정하세요. 실습을 맞히고 완주한 단계마다 표식을 모읍니다.</p></div>':''}<p>${help}</p><p class="sGold">정답 보너스　${power}</p><small>${pack.school?'문제 수를 골라':schoolCount(pack)+'문항으로'} 한 판을 완주하면 과제를 제출할 수 있어요.</small>
  ${pack.school?'<details><summary>출발 단원 개념 복습</summary>'+studyTable(pack.pairs)+'</details>':studyTable(pack.pairs)}<div class="row">${start}${old&&!old.prize?updated?'<small>문제가 수정되어 이번 판은 새로 시작해요. 이전에 획득한 보상은 그대로예요.</small>':tag('진행 중인 판으로',retroPath(k,old.sid,g,old.stage,old.tier).slice(6)):''}</div></section>`;
  if(r.prize){
   const score=retroScore(pack,r);
-  return top+`<section class="sCard rBox fFinal">${strip}<h1>★ ${name} 완주</h1><p>${esc(incident(k)[8])}</p><b class="sGold">${retroRelics[g]} · 완주 단계 ${retroStars(v).reduce((a,b)=>a+b,0)}/5</b>
+  return top+`<section class="sCard rBox fFinal">${strip}<h1>★ ${name} 완주</h1><p>${esc(incident(k)[8])}</p><b class="sGold">${retroRelics[g]} · 이 장에서 완주한 단계 ${ramp(5).filter(i=>v.won[param]&1<<i).length}/5</b>
   <div class="fResult"><b>게임 ${r.points}점</b><b>학습 ${score.correct}/${r.count} · ${score.score}점</b></div>
   <p class="sGold">${landscapes[r.scout][1]} · 경험치 +${r.prize}　◆ +${r.metal}　재도전 ${r.retries}회</p>
+  ${taskSlot()}${gameContinue(e,r)}
   ${pack.school?schoolReview(pack,r):score.wrong.length?'<details><summary>오답 다시 보기</summary>'+score.wrong.map(x=>'<p>'+esc(x)+'</p>').join('')+studyTable(pack.pairs)+'</details>':''}
-  ${taskSlot()}${so.mended?'<p class="sGold">✓ 오답 복습 완료 · 첫 점수는 유지됩니다.</p>':''}${practiceNext(pack,r,score)}${r.lab?machineAward(k,p)+labTaskLine(k,param):''}${nav}<div class="row">${start}${tag('단원 목록',k+'/field')}</div></section>${retroPicker(pack)}`
+  ${so.mended?'<p class="sGold">✓ 오답 복습 완료 · 첫 점수는 유지됩니다.</p>':''}${practiceNext(pack,r,score)}${r.lab?machineAward(k,p)+labTaskLine(k,param):''}${nav}<div class="row">${start}${tag('단원 목록',k+'/field')}</div></section>${retroPicker(pack)}`
  }
  const picked=r.answers[r.wave],q=retroQ(pack,r),m=so.machine=retroModelFor(pack,r);
  const instructions=picked<0&&r.wave&&!r.mods?.[r.wave]?'장비 선택 후 다음 문제가 열려요.':picked<0?'아래 문제를 풀면 조작을 시작해요.':m.boost?'✓ 정답 · '+power:'✕ 오답 · 기본 장비로 도전해요. 조작은 다시 할 수 있어요.';
@@ -132,7 +133,7 @@ function retroAction(cmd,n){
   so.mend=null;so.mended=false;so.section=section;
   retroStart(p,pack,areaNumber(id),g,stage,cmd==='r-size'?n:8,section)
  }else if(cmd==='r-mod'&&retroSetMod(r,n)){}else if(cmd==='r-pick'&&r&&!r.prize&&natural(n,retroQ(pack,r).choices.length-1)&&retroPick(r,n))answerFlash(n===retroQ(pack,r).answer);
- else if(cmd==='r-again'&&m?.end&&m.claimed){paintSolo();$('#retroBox')?.scrollIntoView({block:'start'});return}
+ else if(cmd==='r-again'&&m?.end&&m.claimed){paintSolo();if(r?.prize)scrollTo(0,0);else $('#retroBox')?.scrollIntoView({block:'start'});return}
  else return;
  p.last=hash;save(k);paintSolo();
  const box=$('#retroBox');if(box)box.scrollIntoView({block:'start'})

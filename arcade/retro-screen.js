@@ -166,7 +166,7 @@ function retroMount(){
   if(m.end){
    abort.abort();if(!retroClaim(p,pack,r,m))return;
    p.last=hash;save(k);ring(m.end>0);
-   note.hidden=m.end>0;note.textContent=m.note;ctrl.innerHTML='';over.innerHTML=`<b>${m.end>0?'★ '+m.note:'다시 도전해요'}</b>${soloButton('r-again',0,m.end<0?'같은 문제로 조작 재도전':r.prize?'완주 결과 · 과제 제출':'다음 임무 ›','prime')}`;
+   note.hidden=m.end>0;note.textContent=m.note;ctrl.innerHTML='';over.innerHTML=`<b>${m.end>0?'★ '+m.note:'다시 도전해요'}</b>${soloButton('r-again',0,m.end<0?'같은 문제로 조작 재도전':r.prize?'✓ 게임 완료 · 제출과 다음 단원':'다음 임무 ›','prime')}`;
    return
   }
   if(live!==m.live)show();

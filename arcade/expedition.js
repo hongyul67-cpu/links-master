@@ -22,10 +22,58 @@ const scoutArt=(n,x=0,style='')=>petArt(n,scoutStage(x),'scout '+style);
 const sentinel=n=>petArt(n,1,'sentinel');
 const fieldSave=(p,a)=>p.field||{selected:2*a,levels:ramp(12).map(i=>(i>>1)===a?0:-1),medals:{},wins:0};
 const lessonWon=(p,sid)=>!!p?.field?.medals[sid]||Object.values(p?.retro||{}).some(v=>v.won[sid])||p?.proof[sid]===3;
-const fieldBadge=(p,sid)=>(Object.values(p?.retro||{}).some(v=>v.won[sid])?' ★':'')+['',' ☀',' ☾',' ☀☾'][p?.field?.medals[sid]||0];
+const fieldBadge=(p,sid)=>lessonWon(p,sid)?' <span class="gameStamp">✓ 게임 완료</span>':'';
 const fieldPath=(k,sid)=>'#solo/'+k+'/field'+(sid?'/'+sid:'');
-const gamePill=(k,sid,label='게임')=>`<a class="fPill" href="${fieldPath(k,sid)}">🎮 ${label}${fieldBadge(profiles[k],sid)} ›</a>`;
+const gamePill=(k,sid,label='게임')=>`<a class="fPill" href="${fieldPath(k,sid)}">🎮 ${lessonWon(profiles[k],sid)?'게임 다시 열기':label} ›</a>`;
 const fieldSid=s=>typeof s==='string'&&/^(s[a-z0-9]{1,8}|t[0-9]{1,2})$/.test(s);
+// 게임 완료는 수업 장별로 저장된 완주 기록에서 읽는다. 자격증과 NCS는 자기 과목 안에서만 이동한다.
+function unitGames(list){
+ const groups=new Map();
+ for(const e of list){
+  const id=e.scope+'/'+e.u;
+  if(!groups.has(id))groups.set(id,{first:e,rows:[],done:0});
+  const block=groups.get(id);
+  block.rows.push(e);
+  if(lessonWon(profiles[e.scope],e.sid))block.done++
+ }
+ return [...groups.values()]
+}
+function unitGameStatus(rows){
+ const done=rows.filter(e=>lessonWon(profiles[e.scope],e.sid)).length;
+ if(!done)return '';
+ return '<span class="gameStamp">✓ 게임 완료'+(rows.length===1?'':' · '+done+'/'+rows.length+'장')+'</span>'
+}
+function nextGameFor(e){
+ const units=unitGames(fieldRows(so).filter(x=>x.scope===e.scope));
+ const index=units.findIndex(b=>b.first.u===e.u);
+ if(index<0)return null;
+ const group=units[index],at=group.rows.findIndex(x=>x.sid===e.sid);
+ if(at<0)return null;
+ return {units,next:units[index+1]?.first,page:group.rows[at+1],total:units.filter(b=>b.done).length}
+}
+function gameProgress(list){
+ const units=unitGames(list),done=units.filter(b=>b.done).length;
+ if(!units.length||!done)return '';
+ const unplayed=units.find(b=>!b.done)?.first;
+ return '<section class="gameProgress"><div><strong>✓ 게임 완료 '+done+' / '+units.length+'단원</strong><progress aria-label="게임을 완주한 단원" value="'+done+'" max="'+units.length+'"></progress><small>단원 안에서 한 장이라도 게임을 완주하면 표시돼요.</small></div>'+
+ (unplayed?'<a class="chip" href="'+fieldPath(unplayed.scope,unplayed.sid)+'/select">아직 안 한 단원 · '+esc(unplayed.name)+' ›</a>':'<b>모든 단원에서 게임을 마쳤어요!</b>')+'</section>'
+}
+function gameContinue(e,r=null){
+ const route=nextGameFor(e);if(!route)return '';
+ const {units,next,page,total}=route;
+ const dest=x=>r?retroPath(e.scope,x.sid,r.g,r.stage,r.tier):fieldPath(e.scope,x.sid)+'/select';
+ const other=!next&&units.find(b=>!b.done)?.first;
+ const target=next||other;
+ const label=next?'다음 단원':other?'아직 안 한 단원':'단원 목록';
+ const href=target?dest(target):fieldPath(e.scope);
+ const title=target?target.name:'전체 단원 다시 보기';
+ const note=r?cabinets[r.g][0]+' · '+tierName(r.tier)+' · '+r.stage+'단계':'게임 선택';
+ return `<section class="gameContinue" aria-label="게임 완료와 다음 단원">
+ <div class="gameDone"><b>✓ 게임 완료</b><span>${total} / ${units.length}단원 완주</span></div>
+ <a class="nextGame" href="${href}"><span>${label} →</span><strong>${esc(title)}</strong>${target?'<small>'+esc(note)+(lessonWon(profiles[e.scope],target.sid)?' · 완료한 장':'')+'</small>':''}</a>
+ <div class="gameShortcuts">${page?'<a href="'+dest(page)+'">이 단원 다음 장 · '+esc(page.row[0])+' ›</a>':''}
+ ${target?'<a href="'+fieldPath(e.scope)+'">단원 목록 ›</a>':''}</div></section>`
+}
 function validField(f){
  if(f==null)return true;
  if(!natural(f.selected,11)||!natural(f.wins)||!Array.isArray(f.levels)||f.levels.length!==12||!f.levels.every(x=>x===-1||natural(x))||f.levels[f.selected]<0)return false;
@@ -157,10 +205,10 @@ function fieldMenu(list){
   const e=rows[0];
   const rowLink=x=>`<a href="${fieldPath(x.scope,x.sid)}"><small>${shortCode(x.i+1)}</small> ${esc(x.row[0])} ${fieldBadge(profiles[x.scope],x.sid)} ›</a>`;
   return `<article class="sCard fUnit" data-filter="${esc([e.book,e.name,...rows.map(x=>x.row[0])].join(' '))}"><small>${shortCode(u+1)}　${esc(e.book)}</small><h3>${esc(e.name)}</h3>
-  ${gamePill(e.scope,e.sid,'게임 시작')}${e.pack?'':`<details><summary>수업 장 선택 · ${rows.length}장</summary>${rows.map(rowLink).join('')}</details>`}</article>`
+  ${unitGameStatus(rows)}${gamePill(e.scope,e.sid,'게임 시작')}${e.pack?'':`<details><summary>수업 장 선택 · ${rows.length}장</summary>${rows.map(rowLink).join('')}</details>`}</article>`
  }).join('');
  return `<div class="sectionTitle"><h1>${saveTitle(k)} · ${t?'게임 연습':'소단원 게임'}</h1>${tag('과목으로',k)}</div>
- ${schoolEntry(k,list)}<div class="fIntro"><div>${fieldScene(a,0,f.selected,f.levels[f.selected])}</div><div><p class="eyebrow">${esc(incident(k)[0])}</p>
+ ${gameProgress(list)}${schoolEntry(k,list)}<div class="fIntro"><div>${fieldScene(a,0,f.selected,f.levels[f.selected])}</div><div><p class="eyebrow">${esc(incident(k)[0])}</p>
  <h2>어느 단원부터든 완주할 수 있어요</h2><p>단원을 열어 조작 게임 6종은 기초·적용·심화에서 한 판에 최대 20문제, 원문은 최대 60문제예요. 짧게 복습하려면 복습 게임 2종을 이용하세요. 한 판을 끝내면 보상과 제출 버튼이 열려요.</p>
  ${r?`<a class="chip" href="${fieldPath(k,r.sid)}">${r.prize?'최근 결과 · 과제 제출':'진행 중인 게임으로'} ›</a>`:''}</div></div>
  ${activityStrip(null)}${retroGallery(k,p)}${retroResume(p,k)}${retroHistory(k,p,list)}${historyLinks(f,list,k)}
@@ -184,7 +232,7 @@ function fieldPage(){
  const stored=r!==f.run;
  const n=f.selected,x=f.levels[n];
  if(!r||so.prep||so.lev==='select'||Object.hasOwn(levelsSchool,so.lev)){
-  return `<div class="sectionTitle"><h2>${esc(pack.title)}</h2>${taskButton()}</div>
+  return `<div class="sectionTitle"><h2>${esc(pack.title)}</h2>${fieldBadge(p,param)}${taskButton()}</div>
   ${so.lev==='select'&&r?tag('진행 중인 복습 게임으로 돌아가기',k+'/field/'+e.sid):''}
   <section class="sCard"><div class="row"><b>먼저 배우기 · ${esc(pack.name)}</b>${e.pack?'':outLink('설명 보기',e.row[1])}</div><div>${studyTable(pack.pairs)}</div>
   <small>${thisScene&&!assigned?'조작 게임 또는 복습 게임 하나를 마친 뒤 선생님께 과제를 제출하세요.':'한 게임만 마치면 이 장을 완주합니다. 과제는 첫 답을 채점해요.'}</small></section>
@@ -201,7 +249,7 @@ function fieldPage(){
   ${win&&r.before!==next?`<h2 class="sGold">${landscapes[r.scout][1]} · ${next}단계 진화!</h2>`:''}
   <div class="fResult"><b>첫 답 ${score.correct}/${r.count} · ${score.score}점</b><span>최고 ${r.peak}연속 · ${r.turn}회 응답</span></div>
   ${score.wrong.length?`<details><summary>첫 답 다시 보기 · ${score.wrong.length}개</summary>${score.wrong.map(v=>`<p>${esc(v)}</p>`).join('')}</details>`:''}
-  ${win?taskSlot():''}<div class="row">${soloButton('f-prepare',0,'다시 배우기 · 지도 선택',win?'':'prime')}${win?tag('탐사대 · 다른 단원',k+'/field')+tag('과목 이야기 계속하기',k+'/map'):''}</div>
+  ${win?taskSlot()+gameContinue(e):''}<div class="row">${soloButton('f-prepare',0,'다시 배우기 · 지도 선택',win?'':'prime')}${win?tag('탐사대 · 다른 단원',k+'/field')+tag('과목 이야기 계속하기',k+'/map'):''}</div>
   ${fieldLinks(pack)}</section>${retroPicker(pack)}`
  }
  const picked=r.pick>=0,q=fieldQuestion(pack,r,picked?r.last:r.queue[0]),ok=r.pick===q.answer,redo=r.answers[r.queue[0]]>=0;

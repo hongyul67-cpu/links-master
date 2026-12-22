@@ -131,9 +131,9 @@ function catalogue(){
  const lessonList=data.units.map(([book,name],u)=>{
   const rows=entries.filter(x=>x.u===u);if(!rows.length)return '';
   const done=rows.filter(x=>lessonWon(profiles[x.scope],x.sid)).length;
-  return `<article class="sCard fUnit" data-filter="${esc([book,name,...rows.map(a=>a.row[0])].join(' '))}"><a href="${root}/u${u+1}"><small>${shortCode(u+1)}　 ${esc(book)}</small><h3>${esc(name)}</h3><span>${done} / ${rows.length}장 완료　›</span></a>${gamePill(rows[0].scope,rows[0].sid,'게임 시작')}</article>`
+  return `<article class="sCard fUnit" data-filter="${esc([book,name,...rows.map(a=>a.row[0])].join(' '))}"><a href="${root}/u${u+1}"><small>${shortCode(u+1)}　 ${esc(book)}</small><h3>${esc(name)}</h3><span>${done} / ${rows.length}장 완료　›</span></a>${unitGameStatus(rows)}${gamePill(rows[0].scope,rows[0].sid,'게임 시작')}</article>`
  }).join('');
- return schoolEntry(k,fieldRows(so))+storyPanel()+fieldEntry()+mapLink()+roomSceneHeader(k,p,id)+companionLinks(k,p)+`<div class="sNav">${p.last&&p.last!==root?`<a class="prime" href="${esc(p.last)}">이어서 하기 ›</a>`:''}${tag('동료 키우기',k+'/crew')}${tag('미니게임 10종',k+'/games')}
+ return gameProgress(fieldRows(so))+schoolEntry(k,fieldRows(so))+storyPanel()+fieldEntry()+mapLink()+roomSceneHeader(k,p,id)+companionLinks(k,p)+`<div class="sNav">${p.last&&p.last!==root?`<a class="prime" href="${esc(p.last)}">이어서 하기 ›</a>`:''}${tag('동료 키우기',k+'/crew')}${tag('미니게임 10종',k+'/games')}
  ${!t&&COURSES[id]?`<a class="chip" href="#${COURSES[id].part}/${id}">단원 문제 · 전투 ›</a>`:''}
  ${t?tag('연결 과목 · '+saveTitle(id),id):related.map(x=>tag(saveTitle(x)+' 연습',x)).join('')}</div>`+
  (t?examControls(k,p):sideQuestLink(id,p))+
@@ -143,7 +143,7 @@ function catalogue(){
 function unitMenu(){
  const {data,entries,mode,k}=so,u=Number(mode.slice(1))-1,rows=entries.filter(x=>x.u===u);
  if(!rows.length)return catalogue();
- return `<div class="sectionTitle"><h2>${esc(data.units[u][1])}</h2>${tag('다른 단원',k)}</div><section class="sGrid">${rows.map(({row,sid,i,scope})=>`<article class="sCard fUnit"><a href="#solo/${scope}/${sid}"><small>${shortCode(i+1)}　 ${saveTitle(scope)}</small><h3>${esc(row[0])}</h3><span>${lessonWon(profiles[scope],sid)?'★ 임무 완료':['도전 시작','기록 복원 완료','실습 완료'][profiles[scope].proof[sid]||0]} ›</span></a>${gamePill(scope,sid,'이 장 게임')}</article>`).join('')}</section>`
+ return `<div class="sectionTitle"><h2>${esc(data.units[u][1])}</h2>${tag('다른 단원',k)}</div><section class="sGrid">${rows.map(({row,sid,i,scope})=>`<article class="sCard fUnit"><a href="#solo/${scope}/${sid}"><small>${shortCode(i+1)}　 ${saveTitle(scope)}</small><h3>${esc(row[0])}</h3><span>${lessonWon(profiles[scope],sid)?'★ 임무 완료':['도전 시작','기록 복원 완료','실습 완료'][profiles[scope].proof[sid]||0]} ›</span></a>${fieldBadge(profiles[scope],sid)}${gamePill(scope,sid,'이 장 게임')}</article>`).join('')}</section>`
 }
 function lessonRoom(){
  const {k,id,p,root,lesson:{row,name,u,i,sid},entries}=so,proof=p.proof[sid]||0;
@@ -153,7 +153,7 @@ function lessonRoom(){
  const point=focused?practiceList(k).findIndex(x=>x.pairs===focused):recommended.length?c.units.indexOf(recommended[0]):-1;
  return `<section class="sCard mission"><div class="row">${tag(name,k+'/u'+(u+1))}${soloButton('share',0,'이 장 링크 복사')}</div>
  <p class="eyebrow">${activeChapter(k,id)[0]}　 /　 ${shortCode(i+1)}장</p><h1>${esc(row[0])}</h1><p>${activeChapter(k,id)[1]}</p>
- <div class="row">${gamePill(k,sid,'이 장 게임')}${vaultFor(k)?tag('🔒 원문 게임',retroPath(k,sid,schoolGame(k),1,'book').slice(6)):''}${tag(point>=0?'반복 훈련 · '+practiceList(k)[point].name+' → 실전':'과목 훈련 선택 → 실전',k+'/drill/'+(point>=0?point:'list')+'/'+sid)}${tag('과목 탐험',k+'/map')}${outLink('이 장 설명',row[1])}${outLink(row[3]?'PC 활동지':'활동지',row[2])}${outLink('A4 인쇄',row[3])}</div></section>
+ <div class="row">${fieldBadge(p,sid)}${gamePill(k,sid,'이 장 게임')}${vaultFor(k)?tag('🔒 원문 게임',retroPath(k,sid,schoolGame(k),1,'book').slice(6)):''}${tag(point>=0?'반복 훈련 · '+practiceList(k)[point].name+' → 실전':'과목 훈련 선택 → 실전',k+'/drill/'+(point>=0?point:'list')+'/'+sid)}${tag('과목 탐험',k+'/map')}${outLink('이 장 설명',row[1])}${outLink(row[3]?'PC 활동지':'활동지',row[2])}${outLink('A4 인쇄',row[3])}</div></section>
  <div class="sExam"><div class="sCard"><h2>${proof&1?'✓':'01'}　수업 기록 복원</h2><p>설명을 읽은 뒤 이 장의 제목 조각을 순서대로 모아 보세요.</p>
  <a class="prime" href="${root}/${sid}/restore/1">제목 복원하기 ›</a>
  ${recommended.length?'<small>관련 단원 전투</small>'+recommended.map(v=>`<a class="chip" href="${pathOf(v.id)}">${v.name} ›</a>`).join(''):c?`<a class="chip" href="#${c.part}/${id}">관련 단원 문제 선택</a>`:''}</div>
@@ -238,8 +238,9 @@ function playRoom(){
   const evolved=r.before!==r.after;
   return `<section class="sCard sVictory">${petArt(r.pet,r.after,'float')}<p class="stars">${'★'.repeat(r.stars)}</p><h1>${evolved?crewNames[r.pet]+' 진화!':name+' 완료!'}</h1>
   <p>부품 ◆ +${r.reward}　경험치 +${r.xp}　·　${crewNames[r.pet]} ${r.after}단계</p>${taskSlot()}
+  ${lesson&&lessonWon(p,lesson.sid)?gameContinue(lesson):''}
   ${r.promoted?`<h2>★ ${activeChapter(k,so.id)[2]} 획득</h2><p>${activeChapter(k,so.id)[0]} 임무를 완수했습니다.</p>`:''}
-  <div class="row">${lesson?`<a class="prime" href="${back}">${lessonWon(p,lesson.sid)?'다음 수업 선택':'남은 임무 도전'} ›</a>`:r.stage<12?`<a class="prime" href="${root}/play/${r.kind}/${r.stage+1}">다음 단계 →</a>`:''}
+  <div class="row">${lesson?`<a class="prime" href="${back}">${lessonWon(p,lesson.sid)?'이 장으로 돌아가기':'남은 임무 도전'} ›</a>`:r.stage<12?`<a class="prime" href="${root}/play/${r.kind}/${r.stage+1}">다음 단계 →</a>`:''}
   ${tag('동료 키우기',k+'/crew')}${k==='solo'?'':tag('탐험으로',k+'/map')}${soloButton('again',0,'한 판 더')}${lesson?'':leave}</div></section>`
  }
  const ready=r.started;

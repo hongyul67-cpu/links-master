@@ -62,3 +62,24 @@ a.fPill:hover{color:#102737;background:#90ffd9}
  .fPlay .row{gap:6px}.fPlay>.row .chip{padding:5px 9px}.fPlay .drillAnswers button{font-size:15px}
  .fPosts{top:28%}.fPosts i{font-size:12px;padding:3px 8px}
 }
+
+/* 색과 글자로 완료한 장과 다음 수업을 구별한다. */
+.gameStamp,.sCard .gameStamp,.rTicket .gameStamp,.options .gameStamp{display:inline-flex;justify-self:start;align-items:center;width:fit-content;max-width:100%;border-radius:8px;padding:4px 9px;background:#b6f6da;color:#083e34;font-size:14px;font-weight:800;line-height:1.35;letter-spacing:0;white-space:normal}
+.fUnit:has(.gameStamp),.options a:has(.gameStamp),.rTicket:has(.gameStamp){border-color:#54cfaa;background:linear-gradient(140deg,#133c3a,#102237)}
+.gameProgress,.gameContinue,.gameDone,.gameShortcuts{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.gameProgress,.gameContinue{padding:15px 17px;background:#102f33;border:1px solid #469886;border-radius:16px;margin:12px 0;color:#cdffec;min-width:0;text-align:left}
+.gameProgress>div{display:grid;gap:6px;flex:1 1 240px}
+.gameProgress progress{accent-color:#6ff0c8;width:100%;height:9px;max-width:420px}
+.gameContinue{display:grid;grid-template-columns:minmax(0,1fr);width:100%;margin:4px 0}
+.gameDone b{color:#a8ffda;font-size:18px}.gameDone span{font-size:14px}
+a.nextGame,.sCard a.nextGame,.result a.nextGame{background:#8df2ce;display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 16px;align-items:center;color:#092f2c;text-align:left;line-height:1.4;padding:13px 18px;border-radius:12px;text-shadow:none;overflow-wrap:anywhere;min-height:54px}
+.nextGame span{grid-row:1 / span 2;font-size:18px;font-weight:900}.nextGame strong{font-size:17px}.gameContinue .nextGame small,.result .nextGame small{color:#22554c;font-size:14px}
+a.nextGame:hover,a.nextGame:focus-visible{background:#bdffe7;outline:3px solid #fff;outline-offset:2px}
+.gameShortcuts:empty{display:none}.gameShortcuts a{color:#d1eeff;font-weight:650;line-height:1.45;padding:8px 2px;overflow-wrap:anywhere}
+.gameProgress .chip,.gameShortcuts a{max-width:100%;white-space:normal}
+.gameShortcuts a:hover{text-decoration:underline}
+@media(max-width:580px){
+ .sCard a.nextGame,.result a.nextGame,a.nextGame{grid-template-columns:minmax(0,1fr);padding:12px 14px}
+ .nextGame span{grid-row:auto}.nextGame strong{font-size:15px}.gameProgress,.gameContinue{padding:12px}
+ .rTicket .gameStamp{font-size:12px;padding:3px 5px}.gameShortcuts{gap:3px 9px}
+}
