@@ -75,7 +75,31 @@ function withClassQuestions(pack,base,previous=false){
  const sig=intSeed((previous?'slides-1|':'slides-2|')+base.sig+'|'+JSON.stringify(signature));
  return pack[cache]={sig,rows,book:false}
 }
-// 아직 보지 않은 문제 안에서만 우선순위를 비교한다. 과목·난이도와 무관하게 이 장의 수업 문제를 먼저 낸다.
+// 활동지 문항은 현재 단원에만 보탠다. 수업 목차가 바뀌면 같은 주소의 장만 연결한다.
+function withSheetQuestions(pack,prior){
+ if(prior.book||pack.e.pack||typeof sheetLessons==='undefined'||typeof worksheetSketch!=='function')return prior;
+ if(pack.sheetPool)return pack.sheetPool;
+ const {scope:k,u,i}=pack.e,id=examTracks[k]?.parent||k;
+ const source=sheetLessons[id];
+ if(!source)return prior;
+ const unitRows=so.data?.id===id&&so.data.units[u]?.[2];
+ const items=source.filter(v=>v[0]===u&&scopeOf(id,u,v[1])===k);
+ if(!items.length)return pack.sheetPool=prior;
+ const added=[],match=practiceAffinity(pack);
+ for(const [unit,index,prompt,choices,answer,reason,spec,sid] of items){
+  const slide=unitRows&&lessonId(unitRows[index]?.[1]||'')!==sid?unitRows.findIndex(row=>lessonId(row[1])===sid):index;
+  if(slide<0||scopeOf(id,unit,slide)!==k)continue;
+  const lesson=slide===i?3:2,art=worksheetSketch(spec);
+  if(spec&&!art)continue;
+  const q={unit,slide,lesson,prompt,choices,answer,ex:reason,art,group:'lesson',topic:pack.name,
+   source:(spec?'그림·자료 판독':'수업 활동지 응용')+(lesson===3?' · 이 장':' · 같은 단원')};
+  added.push({...q,affinity:match(q),grade:ratePractice(q,'lesson'),family:practiceCluster(q)})
+ }
+ if(!added.length)return pack.sheetPool=prior;
+ const sig=intSeed('sheet-1|'+prior.sig+'|'+JSON.stringify(added.map(q=>[q.slide,q.prompt,q.choices,q.answer])));
+ return pack.sheetPool={rows:prior.rows.concat(added),book:false,sig}
+}
+// 아직 보지 않은 문제 중 이 장의 문항을 우선한다.
 function lessonPriority(q){
  if(q.slide!=null)return q.lesson===3?4:3;
  if(q.lesson||q.group==='focus'||q.group==='local')return 2;
@@ -88,7 +112,7 @@ function slideReview(pack,q){
  const ref=q.slide!=null?so.data?.units[q.unit]?.[2]?.[q.slide]:e.row;
  if(!ref?.[1])return '';
  const label=q.slide!=null?'문제가 나온 수업':lessonPriority(q)?'단원 수업':'선택한 수업';
- return '<div class="classBack">'+outLink(label+' · '+ref[0],ref[1])+'</div>'
+ return '<div class="classBack">'+outLink(label+' · '+ref[0],ref[1])+(ref[2]&&q.slide!=null?outLink('이 장의 활동지',ref[2]):'')+'</div>'
 }
 // 보기 위치가 바뀌어도 같은 문제다. 숫자·표·도형과 문제를 구별하는 조건은 남긴다.
 const drawKeys=new WeakMap();

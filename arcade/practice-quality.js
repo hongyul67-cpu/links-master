@@ -123,10 +123,14 @@ function reviewedPool(pack,base,previous=false){
  }
  return pack[cache]={rows,sig,book:false}
 }
-function practicePool(pack){return withClassQuestions(pack,reviewedPool(pack,oldPracticePool(pack)))}
+function practicePool(pack){
+ const prior=withClassQuestions(pack,reviewedPool(pack,oldPracticePool(pack)));
+ return typeof withSheetQuestions==='function'?withSheetQuestions(pack,prior):prior
+}
 function restoredPool(pack,r){
  const revised=practicePool(pack),base=oldPracticePool(pack);
  if(r.catalog===revised.sig)return revised;
+ if(pack.withLessons&&r.catalog===pack.withLessons.sig)return pack.withLessons;
  if(r.catalog===base.sig||base.book)return base;
  const original=reviewedPool(pack,base);
  if(r.catalog===original.sig)return original;
