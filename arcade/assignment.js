@@ -165,7 +165,7 @@ async function assignmentPlanner(){
 function battleTask(c,u,k,r){
  const wrong=[],fields=[],route=pathOf(u.id)+'/'+[r.d,r.s,r.mode||0].join('-');
  r.queue.forEach((n,i)=>{
-  const item=r.paper?.[i],q=item&&trialQuestion(u,{...r,i,order:item.slice(1)}),label=q?.prompt||u.pairs[n%4][0],ok=item?item[0]===n%4:r.practice?.[i]>=0;
+  const item=r.paper?.[i],q=item&&trialQuestion(u,{...r,i,order:item.slice(1)}),label=q?.prompt||u.pairs[n%4][0],ok=item?gameRight(q,item[0],n%4):r.practice?.[i]>=0;
   const value=item?q.choices[item[0]]+(ok?' (정답)':' → '+q.choices[n%4]):ok?'정답':'다시 확인';
   if(!ok)wrong.push((i+1)+'번 '+(q?.variant?u.name:u.pairs[n%4][0])+' · '+value);
   fields.push({label:(i+1)+'. '+label,value})

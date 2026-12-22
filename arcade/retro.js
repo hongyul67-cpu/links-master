@@ -24,7 +24,10 @@ function retroStart(p,pack,a,g,stage,want=8,section=0){
  return v.run=run
 }
 function retroQ(pack,r,i=r.wave){
- if(pack.school)return schoolProblem(pack,r,i);
+ if(pack.school){
+  const q=schoolProblem(pack,r,i);
+  return pack.tier==='book'?{...q,singleKey:true}:drawingAnswers(q)
+ }
  return fieldQuestion(pack,{seed:r.seed,turn:i,pick:-1,map:0},i)
 }
 function retroPick(r,i){
@@ -33,7 +36,7 @@ function retroPick(r,i){
 }
 function retroModelFor(pack,r){
  const key=[r.seed,r.g,r.stage,r.wave].join('/');
- const m=retroModel(r.g,r.stage,intSeed(key),r.answers[r.wave]===retroQ(pack,r).answer);
+ const m=retroModel(r.g,r.stage,intSeed(key),gameRight(retroQ(pack,r),r.answers[r.wave]));
  m.wave=r.wave;return retroMod(m,r)
 }
 function retroClaim(p,pack,r,m){
@@ -104,7 +107,7 @@ function retroPage(){
   return top+`<section class="sCard rBox fFinal">${strip}<h1>★ ${name} 완주</h1><p>${esc(incident(k)[8])}</p><b class="sGold">${retroRelics[g]} · 이 장에서 완주한 단계 ${ramp(5).filter(i=>v.won[param]&1<<i).length}/5</b>
   <div class="fResult"><b>게임 ${r.points}점</b><b>학습 ${score.correct}/${r.count} · ${score.score}점</b></div>
   <p class="sGold">${landscapes[r.scout][1]} · 경험치 +${r.prize}　◆ +${r.metal}　재도전 ${r.retries}회</p>
-  ${taskSlot()}${gameContinue(e,r)}
+  ${gameResultLinks(e,r)}
   ${pack.school?schoolReview(pack,r):score.wrong.length?'<details><summary>오답 다시 보기</summary>'+score.wrong.map(x=>'<p>'+esc(x)+'</p>').join('')+studyTable(pack.pairs)+'</details>':''}
   ${so.mended?'<p class="sGold">✓ 오답 복습 완료 · 첫 점수는 유지됩니다.</p>':''}${practiceNext(pack,r,score)}${r.lab?machineAward(k,p)+labTaskLine(k,param):''}${nav}<div class="row">${start}${tag('단원 목록',k+'/field')}</div></section>${retroPicker(pack)}`
  }
@@ -119,20 +122,23 @@ function retroPage(){
  <div class="rHint">${help} ${g===2?'직전 카드는 한 턴 쉬어요.':''}</div>
  ${r.wave&&picked<0&&!r.mods?.[r.wave]?`<div class="rUpgrade"><b>이번 임무에 쓸 장비를 고르세요</b>${retroChoices(r)}</div>`:r.mods?.[r.wave]?`<small>장착 · ${m.bounty?'완주 보너스':retroTools[g]}</small>`:''}
  <div class="rQuiz"><b class="sGold">${instructions}</b>
- ${picked<0&&r.wave&&!r.mods?.[r.wave]?'':picked<0?`${q.source?'<small>자료　'+esc(q.source)+'</small>':''}<h2>${esc(q.prompt)}</h2>${caseView(q)}${q.art||''}${q.station?machinePreview(q,tier):drillButtons(q,q.order,-1,'r-pick')}`:`${answerRecord(q,picked)}${machineSummary(q,picked)}<p>${esc(q.ex)}</p>`}
+ ${picked<0&&r.wave&&!r.mods?.[r.wave]?'':picked<0?`${q.source?'<small>자료　'+esc(q.source)+'</small>':''}<h2>${esc(q.prompt)}</h2>${caseView(q)}${q.art||''}${q.station?machinePreview(q,tier):drillButtons(q,q.order,-1,'r-pick')}`:`${answerRecord(q,picked,r.marked?.[r.wave])}${machineSummary(q,picked)}<p>${esc(q.ex)}</p>`}
  </div></section>`
 }
-function retroAction(cmd,n){
+function retroAction(cmd,n,mask=0){
  const {p,pack,k,id,hash,g,stage,arc:r,machine:m}=so;
  if(!pack||pack.tier==='book'&&!openBookRows(k)){route();return}
- if(['r-review','r-return','r-mend','r-next'].includes(cmd))return practiceReviewAction(cmd,n,pack,r);
+ if(['r-review','r-return','r-mend','r-next'].includes(cmd))return practiceReviewAction(cmd,n,pack,r,mask);
  if(cmd==='r-begin'||cmd==='r-size'){
   const old=p.retro?.[g]?.run;
   if(old&&!old.prize&&!confirm('이 과목의 '+cabinets[g][0]+'에서 진행 중인 판을 새로 시작할까요? 다른 게임은 그대로예요.'))return;
   const section=Number(document.querySelector('#practiceSection')?.value||0);
   so.mend=null;so.mended=false;so.section=section;
   retroStart(p,pack,areaNumber(id),g,stage,cmd==='r-size'?n:8,section)
- }else if(cmd==='r-mod'&&retroSetMod(r,n)){}else if(cmd==='r-pick'&&r&&!r.prize&&natural(n,retroQ(pack,r).choices.length-1)&&retroPick(r,n))answerFlash(n===retroQ(pack,r).answer);
+ }else if(cmd==='r-mod'&&retroSetMod(r,n)){}else if(cmd==='r-pick'&&r&&!r.prize&&natural(n,retroQ(pack,r).choices.length-1)&&retroPick(r,n)){
+  if(mask)(r.marked??={})[r.wave]=mask;
+  answerFlash(gameRight(retroQ(pack,r),n))
+ }
  else if(cmd==='r-again'&&m?.end&&m.claimed){paintSolo();if(r?.prize)scrollTo(0,0);else $('#retroBox')?.scrollIntoView({block:'start'});return}
  else return;
  p.last=hash;save(k);paintSolo();

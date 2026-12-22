@@ -21,9 +21,11 @@ function answerFlash(ok,kind=''){
   if(area){area.classList.remove('judgeGlow','judgeShake');void area.offsetWidth;area.classList.add(ok?'judgeGlow':'judgeShake')}
  })
 }
-function answerRecord(q,n){
- const ok=q.answer===n;
- return `<div class="answerRecord ${ok?'judgeYes':'judgeNo'}"><strong>${ok?'✓ 정답':'✕ 오답'}</strong><div><b>내 선택</b> ${esc(q.choices[n]||'미응답')}</div>${ok?'':'<div class="judgeSolution"><b>정답</b> '+esc(q.choices[q.answer])+'</div>'}</div>`
+function answerRecord(q,n,mask=0){
+ const ok=gameRight(q,n),keys=correctOptions(q),many=keys.length>1;
+ const accepted=(q.order||keys).filter(i=>keys.includes(i));
+ const solution=many?accepted.map(i=>'✓ '+esc(q.choices[i])).join('<br>'):esc(q.choices[q.answer]);
+ return `<div class="answerRecord ${ok?'judgeYes':'judgeNo'}"><strong>${ok?'✓ 정답':'✕ 오답'}</strong><div><b>내 선택</b> ${esc(markedNames(q,n,mask))}</div>${ok&&!many?'':'<div class="judgeSolution"><b>'+(many?'인정 정답':'정답')+'</b> '+solution+'</div>'}</div>`
 }
 // 과목별 실습은 공개 수업 목록에서만 열며 임의 주소나 학급 정보를 넘기지 않는다.
 function activityID(url){

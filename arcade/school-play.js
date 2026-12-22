@@ -88,10 +88,10 @@ function schoolProblem(pack,r,i){
 function schoolGrade(pack,r){
  let correct=0;const fields=[],wrong=[];
  for(let i=0;i<r.count;i++){
-  const q=retroQ(pack,r,i),pick=r.answers[i],ok=pick===q.answer;
+  const q=retroQ(pack,r,i),pick=r.answers[i],ok=gameRight(q,pick);
   const letter=n=>q.station?(q.choices[n]||'미응답'):'①②③④⑤'[q.order.indexOf(n)]||'미응답';
   const label=pack.tier==='book'?'원문 '+(i+1)+'번':(i+1)+'. '+q.prompt;
-  const value=letter(pick)+(ok?' 정답':' → '+letter(q.answer));
+  const value=markedOptions(q,pick,r.marked?.[i]).map(letter).join('·')+(ok?' 정답':' → '+correctOptions(q).map(letter).join(' / '));
   if(ok)correct++;else wrong.push((i+1)+'번 '+value);
   fields.push({label,value})
  }
@@ -101,8 +101,8 @@ function schoolGrade(pack,r){
 function schoolReview(pack,r){
  const items=r.answers.map((n,i)=>{
   const q=retroQ(pack,r,i);
-  if(n===q.answer)return '';
-  return `<section class="sReview wrong"><b>${i+1}. ${esc(q.prompt)}</b>${caseView(q)}${q.art||''}${q.station?machineSummary(q,n):''}<p>선택　${esc(q.choices[n])}</p><p>정답　${esc(q.choices[q.answer])}</p><small>${esc(q.ex)}</small></section>`
+  if(gameRight(q,n))return '';
+  return `<section class="sReview wrong"><b>${i+1}. ${esc(q.prompt)}</b>${caseView(q)}${q.art||''}${q.station?machineSummary(q,n):''}<p>선택　${esc(markedNames(q,n,r.marked?.[i]))}</p><p>정답　${esc(answerNames(q))}</p><small>${esc(q.ex)}</small></section>`
  }).join('');
  return items?'<details><summary>오답 근거 다시 읽기</summary>'+items+'</details>':''
 }

@@ -58,6 +58,11 @@ function gameProgress(list){
  return '<section class="gameProgress"><div><strong>✓ 게임 완료 '+done+' / '+units.length+'단원</strong><progress aria-label="게임을 완주한 단원" value="'+done+'" max="'+units.length+'"></progress><small>단원 안에서 한 장이라도 게임을 완주하면 표시돼요.</small></div>'+
  (unplayed?'<a class="chip" href="'+fieldPath(unplayed.scope,unplayed.sid)+'/select">아직 안 한 단원 · '+esc(unplayed.name)+' ›</a>':'<b>모든 단원에서 게임을 마쳤어요!</b>')+'</section>'
 }
+function gameResultLinks(e,r=null){
+ const next=gameContinue(e,r);
+ const task=typeof location!=='undefined'&&/[?&](?:task|rc)=/.test(location.search);
+ return task?taskSlot()+next:next+taskSlot()
+}
 function gameContinue(e,r=null){
  const route=nextGameFor(e);if(!route)return '';
  const {units,next,page,total}=route;
@@ -126,13 +131,18 @@ function fieldQuestion(pack,r,pos){
  const prompt=reverse?'‘'+term+'’에 맞는 설명은?':def;
  const choices=pairs.map(a=>a[+reverse]);
  const order=toss(ramp(choices.length),rnd(intSeed([r.seed,pos,r.turn-Number(r.pick>=0)].join('/'))));
- return {prompt,choices,answer:i,order,ex:term+' · '+def}
+ return drawingAnswers({prompt,choices,answer:i,order,ex:term+' · '+def})
 }
 // 틀린 문제는 끝에 다시 넣고 첫 답을 유지한다. 패배한 경우에도 한 문항씩 복습 가능.
-function fieldMark(p,pack,r,n){
- if(!r||r!==p.field?.run||r.ver!==pack.ver||r.sid!==pack.e.sid||r.pick>=0||!r.queue.length||!r.hp||!natural(n,r.applied&&schoolNCS[pack.e.scope]?3:pack.pairs.length-1))return false;
- const pos=r.queue[0],q=fieldQuestion(pack,r,pos),ok=n===q.answer,role=r.scout%3;
- if(r.answers[pos]<0)r.answers[pos]=n;
+function fieldMark(p,pack,r,n,mask=0){
+ if(!r||r!==p.field?.run||r.ver!==pack.ver||r.sid!==pack.e.sid||r.pick>=0||!r.queue.length||!r.hp||!natural(n,3))return false;
+ const pos=r.queue[0],q=fieldQuestion(pack,r,pos),ok=gameRight(q,n),role=r.scout%3;
+ if(!q.order.includes(n))return false;
+ if(mask)r.lastMask=mask;else delete r.lastMask;
+ if(r.answers[pos]<0){
+  r.answers[pos]=n;
+  if(mask)(r.marked??={})[pos]=mask
+ }
  r.last=r.queue.shift();r.pick=n;r.turn++;
  if(ok){
   r.peak=Math.max(r.peak,++r.combo);
@@ -164,9 +174,9 @@ function fieldNext(r,heal=false){
 function fieldScore(pack,r){
  const wrong=[],fields=[];let correct=0;
  r.answers.forEach((ans,i)=>{
-  const q=fieldQuestion(pack,r,i),ok=q.answer===ans,choice=q.choices[ans]??'미응답';
-  if(ok)correct++;else wrong.push((i+1)+'번 '+choice+' → '+q.choices[q.answer]);
-  fields.push({label:(i+1)+'. '+q.prompt,value:choice+(ok?' (정답)':' → '+q.choices[q.answer])})
+  const q=fieldQuestion(pack,r,i),ok=gameRight(q,ans),choice=markedNames(q,ans,r.marked?.[i]);
+  if(ok)correct++;else wrong.push((i+1)+'번 '+choice+' → '+answerNames(q));
+  fields.push({label:(i+1)+'. '+q.prompt,value:choice+(ok?' (정답)':' → '+answerNames(q))})
  });
  fields.push({label:'다시 풀기',value:'오답 재도전 '+Math.max(0,r.turn-r.count)+'회 · 최고 '+r.peak+'연속 정답'});
  return {score:Math.round(100*correct/r.count),correct,total:r.count,wrong,fields,durationSec:r.elapsed}
@@ -236,6 +246,7 @@ function fieldPage(){
   ${so.lev==='select'&&r?tag('진행 중인 복습 게임으로 돌아가기',k+'/field/'+e.sid):''}
   <section class="sCard"><div class="row"><b>먼저 배우기 · ${esc(pack.name)}</b>${e.pack?'':outLink('설명 보기',e.row[1])}</div><div>${studyTable(pack.pairs)}</div>
   <small>${thisScene&&!assigned?'조작 게임 또는 복습 게임 하나를 마친 뒤 선생님께 과제를 제출하세요.':'한 게임만 마치면 이 장을 완주합니다. 과제는 첫 답을 채점해요.'}</small></section>
+  ${!assigned&&k==='automation'&&e.row[0]==='그림보다 글자를 먼저 읽는다'?noteCheck():''}
   ${assigned?'<b class="sGold">선생님이 지정한 복습 게임 중 하나를 선택하세요.</b>':retroPicker(pack)+activityStrip(e)+'<h2>복습 게임</h2>'}<div class="fPaths">${fieldTitle.map((title,i)=>{
    const world=landscapes[2*a+i],won=f.medals[e.sid]&1<<i;
    return `<article>${fieldScene(a,i,n,x)}<div><small>${world[0]} · ${i?'체력 4칸':'횟수 제한 없음'} · ${pack.pairs.length+i*2}문제</small><h3>${won?'★ ':''}${title}</h3><p>${world[6]}</p>${soloButton('f-begin',i,(i?'☾ 대결':'☀ 복구')+' 시작',i?'':'prime')}</div></article>`
@@ -248,19 +259,20 @@ function fieldPage(){
   <p>${win?(r.map?world[2]+' 격파! ':world[3]+'에서 '+world[5]+'까지 모든 신호를 복구했어요. ')+esc(incident(k)[8]):'설명을 다시 읽고 복구 임무로 시작할 수 있어요.'}</p>
   ${win&&r.before!==next?`<h2 class="sGold">${landscapes[r.scout][1]} · ${next}단계 진화!</h2>`:''}
   <div class="fResult"><b>첫 답 ${score.correct}/${r.count} · ${score.score}점</b><span>최고 ${r.peak}연속 · ${r.turn}회 응답</span></div>
+  ${r.marked?.[r.last]?answerRecord(fieldQuestion(pack,r,r.last),r.pick,r.lastMask):''}
   ${score.wrong.length?`<details><summary>첫 답 다시 보기 · ${score.wrong.length}개</summary>${score.wrong.map(v=>`<p>${esc(v)}</p>`).join('')}</details>`:''}
-  ${win?taskSlot()+gameContinue(e):''}<div class="row">${soloButton('f-prepare',0,'다시 배우기 · 지도 선택',win?'':'prime')}${win?tag('탐사대 · 다른 단원',k+'/field')+tag('과목 이야기 계속하기',k+'/map'):''}</div>
+  ${win?gameResultLinks(e):''}<div class="row">${soloButton('f-prepare',0,'다시 배우기 · 지도 선택',win?'':'prime')}${win?tag('탐사대 · 다른 단원',k+'/field')+tag('과목 이야기 계속하기',k+'/map'):''}</div>
   ${fieldLinks(pack)}</section>${retroPicker(pack)}`
  }
- const picked=r.pick>=0,q=fieldQuestion(pack,r,picked?r.last:r.queue[0]),ok=r.pick===q.answer,redo=r.answers[r.queue[0]]>=0;
+ const picked=r.pick>=0,q=fieldQuestion(pack,r,picked?r.last:r.queue[0]),ok=gameRight(q,r.pick),redo=r.answers[r.queue[0]]>=0;
  return `<section class="fPlay"><div class="row"><b>${world[0]}　·　${fieldTitle[r.map]}</b>${tag('다른 게임',k+'/field/'+pack.e.sid+'/select')}${tag('잠시 나가기',k+'/field')}</div>${scene}
  <div class="row"><b>${landscapes[r.scout][1]}　${r.map?'기력 '+'◆'.repeat(r.power)+'◇'.repeat(3-r.power):r.combo+'연속 정답'}</b><small>${r.map?'기력 2로 체력 1 회복':'신호 세 곳을 밝히세요'}</small></div>
  <section class="sCard"><p class="eyebrow">${picked?'결과 확인':redo?'오답 재도전':'문제 '+(r.queue[0]+1)+' / '+r.count}</p>
  <h2>${esc(q.prompt)}</h2>${caseView(q)}${drillButtons(q,q.order,r.pick,'f-pick')}
- ${picked?`${answerRecord(q,r.pick)}<div role="status" class="sReview"><b>${ok?r.map?'명중!':'신호 연결!':'다시 확인해요'}</b>　${esc(q.ex)}</div><div class="row">
+ ${picked?`${answerRecord(q,r.pick,r.lastMask)}<div role="status" class="sReview"><b>${ok?r.map?'명중!':'신호 연결!':'다시 확인해요'}</b>　${esc(q.ex)}</div><div class="row">
  ${r.map&&r.power>=2&&r.hp<4?soloButton('f-heal',0,'체력 회복 후 진행'):''}${soloButton('f-next',0,redo?'오답 다시 풀기':'다음 문제 ›','prime')}</div>`:''}</section></section>`
 }
-function fieldAction(cmd,i){
+function fieldAction(cmd,i,mask=0){
  const {p,k,id,hash,pack}=so,a=areaNumber(id),f=p.field??=fieldSave(p,a),r=f.run;
  if(cmd==='f-scout'&&natural(i,11)){
   if(f.levels[i]<0){if(p.metal<12)return;f.levels[i]=0;p.metal-=12}
@@ -273,7 +285,7 @@ function fieldAction(cmd,i){
  }else if(cmd==='f-prepare'&&so.fieldResult&&(!so.fieldResult.hp||so.fieldResult.prize)){so.prep=true;scrollTo(0,0);paintSolo();return}
  else if(!r||r.sid!==pack.e.sid||r.ver!==pack.ver)return;
 
- else if(cmd==='f-pick'&&fieldMark(p,pack,r,i)){answerFlash(!!r.combo);if(r.prize||!r.hp)scrollTo(0,0)}
+ else if(cmd==='f-pick'&&fieldMark(p,pack,r,i,mask)){answerFlash(!!r.combo);if(r.prize||!r.hp)scrollTo(0,0)}
  else if(!['f-next','f-heal'].includes(cmd)||!fieldNext(r,cmd==='f-heal'))return;
  p.last=so.hash;save(k);paintSolo()
 }

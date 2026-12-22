@@ -278,6 +278,22 @@ document.addEventListener('click',async e=>{
  const {k,p,run:r,model:m,lesson,hash,id}=so,cmd=b.dataset.solo,i=+b.dataset.i;
  if(cmd==='reload')return route();
  if(!p||hash!==location.hash||profiles[k]!==p)return;
+ const box=b.closest('.multiPick');
+ if(box){
+  if(!b.isConnected)return;
+  const ids=Array.from(box.querySelectorAll('input:checked'),x=>Number(x.value));
+  const q=cmd==='f-note'?noteQuestion():cmd==='f-pick'?fieldQuestion(so.pack,p.field.run,p.field.run.queue[0]):retroQ(so.pack,so.arc,cmd==='r-mend'?so.mend.queue[0]:so.arc.wave);
+  const result=checkSelection(q,ids);if(!result)return;
+  const {pick,mask}=result;
+  if(cmd==='f-note'){
+   if(so.notePick)return;
+   so.notePick=result;box.outerHTML=answerRecord(q,pick,mask)+'<p>'+esc(q.ex)+'</p>';
+   answerFlash(gameRight(q,pick));return
+  }
+  if(cmd==='f-pick')return fieldAction(cmd,pick,mask);
+  if(cmd==='r-pick'||cmd==='r-mend')return retroAction(cmd,pick,mask);
+  return
+ }
  if(k!=='solo'&&so.mode==='retro'&&cmd.startsWith('r-'))return retroAction(cmd,i);
  if(k!=='solo'&&so.mode==='field'&&cmd.startsWith('f-'))return fieldAction(cmd,i);
  if(k!=='solo'&&cmd.startsWith('d-'))return drillAction(cmd,i);

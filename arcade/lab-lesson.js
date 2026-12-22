@@ -56,12 +56,12 @@ function machineReward(p,pack,r){
  const i=pack.tier==='h3'?0:1,q=retroQ(pack,r,i);if(!q.station)return;
  const v=p.labMarks??={done:0,good:0,skills:0,perfect:0};
  v.done++;
- if(q.answer===r.answers[i]){
+ if(gameRight(q,r.answers[i])){
   v.good++;
   const bit=1<<(r.stage-1);
   if(!(v.skills&bit)){v.skills|=bit;r.metal+=5}
  }
- if(r.answers.every((x,j)=>retroQ(pack,r,j).answer===x)){
+ if(r.answers.every((x,j)=>gameRight(retroQ(pack,r,j),x))){
   v.perfect++;r.prize+=4
  }
 }

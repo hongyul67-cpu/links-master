@@ -219,7 +219,7 @@ function gameState(r,m){
   const found=[],bad=[];
   for(let i=1;i<len;i+=2){
    const a=q[i-1],b=q[i];
-   if(k==='match'?m.order[b-4]===a:m.tiles[a]===m.tiles[b])found.push(a,b);
+   if(k==='match'?(m.order[b-4]===a||m.set[a]?.[1]===m.set[m.order[b-4]]?.[1]||m.set[a]?.[0]===m.set[m.order[b-4]]?.[0]):m.tiles[a]===m.tiles[b])found.push(a,b);
    else if(i===len-1)bad.push(a,b)
   }
   return {found,bad,selected:len%2?q.at(-1):-1,won:found.length===(k==='match'?8:2*n)}

@@ -129,7 +129,7 @@ function arena(){
  </section>`
 }
 function quiz(){
- const {p,u}=ctx,r=p.runs[u.id],n=r.queue[r.i],a=r.answer,key=n%4,q=trialQuestion(u,r),correct=a===key;
+ const {p,u}=ctx,r=p.runs[u.id],n=r.queue[r.i],a=r.answer,key=n%4,q=trialQuestion(u,r),correct=gameRight(q,a,key);
  return `<section class="quiz">
  <div class="row"><b>${r.review?'오답 복습 · ':['','현장 · ','OX · ','보스 · '][r.mode||0]}${u.name}　${r.i+1} / ${r.queue.length}</b><span>정답 ${r.points}　·　${r.combo} 연속</span></div>
  <div class="question"><strong>${q.prompt}</strong>${q.art||''}</div>
@@ -228,7 +228,7 @@ document.addEventListener('click',async e=>{
  }
  if(!r)return;
  if(cmd==='answer'){
-  const lv=level(p);if(r.answer>=0)return;mark(p,k,u,+v);answerFlash(r.answer===r.queue[r.i]%4);
+  const lv=level(p);if(r.answer>=0)return;mark(p,k,u,+v);answerFlash(gameRight(trialQuestion(u,r),r.answer,r.queue[r.i]%4));
   if(level(p)>lv)toast('레벨 업!　Lv.'+level(p)+'　성장 완료!')
  }else if(cmd==='catch'||cmd==='collect'||cmd==='charge'){
   if(!bonusRound(r)||r.answer<0)return;
@@ -238,7 +238,7 @@ document.addEventListener('click',async e=>{
    const track=$('.catchTrack').getBoundingClientRect(),point=$('.catchDot').getBoundingClientRect();
    const gap=Math.abs(point.left+point.width/2-track.left-track.width/2)/track.width;
    accuracy=gap<=.055?2:gap<=catchRatio(r)?1:0;
-  }else accuracy=r.answer===r.queue[r.i]%4?1:0;
+  }else accuracy=r.practice?.[r.i]>=0?1:0;
   catchDrone(p,r,accuracy);if(cmd==='charge'&&accuracy===2)r.log='충전 성공! · 보너스 부품 +6';ring(accuracy>0)
  }else if(cmd==='power'){
   powerUp(k,p,r,ctx.s);ring(true)

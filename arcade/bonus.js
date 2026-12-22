@@ -1,5 +1,5 @@
 'use strict';
-function catchRatio(r){return r.answer===r.queue[r.i]%4?.235:.105}
+function catchRatio(r){return (r.practice?.[r.i]!=null?r.practice[r.i]>=0:r.answer===r.queue[r.i]%4)?.235:.105}
 let useMotion=typeof matchMedia==='undefined'||!matchMedia('(prefers-reduced-motion:reduce)').matches;
 function chargePuzzle(r){
  const a=2+(r.queue[r.i]+r.i*3)%7,b=1+(r.queue[0]+r.i*2)%6;

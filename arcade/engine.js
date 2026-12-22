@@ -1,4 +1,43 @@
 'use strict';
+// 대체 정답은 원래 보기 번호로 기록한다. 보기 순서가 섞여도 같은 기준을 사용한다.
+// 동일한 문구는 공백만 정리한다. 단위의 대소문자, 부호 및 숫자는 구별한다.
+function correctOptions(q,key=q.answer){
+ const choices=q.choices;
+ if(!Number.isInteger(key)||key<0||key>=choices.length)return [];
+ if(q.singleKey)return [key];
+ const keys=new Set([key,...(Array.isArray(q.accepted)?q.accepted:[])].filter(i=>Number.isInteger(i)&&i>=0&&i<choices.length));
+ const clean=x=>String(x).normalize('NFC').trim().replace(/\s+/g,' ');
+ const names=new Set([...keys].map(i=>clean(choices[i])).filter(Boolean));
+ return choices.flatMap((x,i)=>keys.has(i)||names.has(clean(x))?[i]:[])
+}
+function gameRight(q,pick,key=q.answer){
+ return Number.isInteger(pick)&&pick>=0&&correctOptions(q,key).includes(pick)
+}
+function answerNames(q,key=q.answer){
+ return [...new Set(correctOptions(q,key).map(i=>q.choices[i]))].join(' / ')
+}
+function markedOptions(q,pick,mask){
+ return mask>0&&(mask&(1<<pick))?(q.order||q.choices.map((_,i)=>i)).filter(i=>mask&(1<<i)):[pick]
+}
+function markedNames(q,pick,mask){
+ return markedOptions(q,pick,mask).map(i=>q.choices[i]??'미응답').join(' / ')
+}
+function checkSelection(q,ids){
+ if(!ids.length||ids.some(i=>!Number.isInteger(i)||i<0||i>=q.choices.length))return null;
+ // 기존 저장 기록의 단일 번호는 오답이 섞이면 그 오답, 모두 맞으면 첫 선택이다.
+ return {pick:ids.find(i=>!gameRight(q,i))??ids[0],mask:ids.reduce((bits,i)=>bits|(1<<i),0)}
+}
+function drawingAnswers(q){
+ const meaning='도형만으로 표시하기 힘든 추가 작업 조건';
+ const right=q.choices[q.answer];
+ if(q.singleKey||q.station||q.choices.length!==3||!(right==='주기'&&q.prompt.includes(meaning)||right===meaning&&q.prompt.includes('주기')))return q;
+ const direct=right==='주기';
+ const prompt=direct?'도면에서 도형만으로 표시하기 힘든 추가 작업 조건을 글로 지시하는 부분을 이르는 말은?':'제도에서 주기(註記)에 해당하는 설명이나 예는?';
+ const choices=[...q.choices,direct?'주서':'예시 도면에서 따로 표시하지 않은 모따기를 C1로 정하는 공통 지시'];
+ const order=(q.order||[0,1,2]).slice();
+ order.splice((order[0]+order[1]*2)%4,0,3);
+ return {...q,prompt,choices,order,accepted:[3],ex:'이 도면에서는 주기(註記)와 주서(NOTE)가 모두 글로 덧붙인 작업 지시를 뜻합니다. 따로 지시가 없는 모따기는 주서를 따르고, 2-C4로 표시한 두 곳은 개별 지시 C4를 따릅니다.'}
+}
 const WORLDS = {
  forge:['도면·가공','용광로 방어전','타워 디펜스','포탑을 키워 드릴 전차를 막아요.','#ffbc65',0],
  fab:['자동화·반도체','졸라맨 팩토리','방치형 키우기','자동 생산과 훈련으로 로봇을 돌파해요.','#5ce8cc',1],
@@ -83,7 +122,7 @@ function catchDrone(p,r,accuracy){
 function mark(p,k,u,n){
  const r=p.runs[u.id],t=p.stats[u.id];
  if(!r||r.answer!==-1||!r.order.includes(n))return;
- const q=r.queue[r.i],ok=q%4===n;
+ const q=r.queue[r.i],ok=gameRight(trialQuestion(u,r),n,q%4);
  (r.paper??=[])[r.i]=[n,...r.order];r.answer=n;t.play++;p.last=u.id;
  // 이번 판에서 맞힌 개념만 모아 완주 시 과목 훈련에 한 번 반영한다.
  (r.practice??=[]).push(ok?q%4:-1-q%4);

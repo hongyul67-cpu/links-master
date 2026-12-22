@@ -75,8 +75,8 @@ function guardStep(p,k,a,cmd,i){
  if(cmd==='v-next'&&b.move!==-1){b.turn++;b.choice=-1;b.move=-1;b.report='';return true}
  if(b.move!==-1)return false;
  const q=guardQuestion(k,b);
- if(cmd==='v-answer'&&b.choice===-1&&q.order.includes(i)){b.choice=i;p.studyFocus=b.topic;fieldCredit(p,practiceList(k)[b.topic],[i===q.answer?i:-1-q.answer]);return true}
- const ok=b.choice===q.answer;
+ if(cmd==='v-answer'&&b.choice===-1&&q.order.includes(i)){b.choice=i;p.studyFocus=b.topic;fieldCredit(p,practiceList(k)[b.topic],[gameRight(q,i)?q.answer:-1-q.answer]);return true}
+ const ok=gameRight(q,b.choice);
  if(cmd!=='v-move'||b.choice===-1||!natural(i,3)||i===3&&(!ok||b.spent||b.form!==3))return false;
  b.move=i;if(i===3)b.spent=true;
  const intent=guardTurn(a,b),block=intent.charged&&intent.counter===i;
@@ -137,7 +137,7 @@ function guardSetup(a,v){
  <div class="row">${['입문 · 보기 2개','표준 · 보기 3개','도전 · 보기 4개'].map((name,j)=>soloButton('v-begin',j,(v.medals&1<<j?'★ ':'')+name,j===0?'prime':'')).join('')}</div>`
 }
 function guardScreen(a,v,b){
- const {k}=so,q=guardQuestion(k,b),intent=guardTurn(a,b),ok=b.choice===q.answer;
+ const {k}=so,q=guardQuestion(k,b),intent=guardTurn(a,b),ok=gameRight(q,b.choice);
  const hp=(name,n,max)=>`<span><b>${name}　${n}/${max}</b><meter value="${n}" max="${max}"></meter></span>`;
  const [,,foe]=charts[a],name=b.mixed?mixNames[b.id]:crewNames[b.id];
  const controls=b.move>=0?soloButton('v-next',0,'다음 턴 ›','prime'):b.choice===-1?'문제를 풀고 동료에게 명령하세요.':!ok?soloButton('v-move',0,'공격을 받고 계속하기','prime'):
@@ -146,7 +146,7 @@ function guardScreen(a,v,b){
  ${petArt(b.id,b.form,b.mixed?'hybrid':'')}${islander(a+6)}<i class="vBolt"></i></div>
  <div class="vAlert ${intent.charged?'charged':''}">${b.turn+1}턴　${b.move>=0?b.report:intent.skill+' · 공격 '+intent.hit+(intent.charged?' · '+guardMoves[intent.counter]+' 선택 시 저지!':'')}</div>
  ${b.hp?`<div class="row vCommands">${controls}</div><h2>${esc(q.prompt)}</h2>${q.art||''}${drillButtons(q,q.order,b.choice,'v-answer')}
- ${b.choice>=0?`<div class="sReview"><b>${ok?'정답!':'정답　'+esc(q.choices[q.answer])}</b>　${esc(q.ex)}</div>`:''}
+ ${b.choice>=0?`<div class="sReview"><b>${ok?'정답!':'정답　'+esc(answerNames(q))}</b>　${esc(q.ex)}</div>`:''}
  <small>${esc(practiceList(k)[b.topic]?.name||'')} · 반복 훈련 ${drillRank(so.p.study?.[practiceList(k)[b.topic]?.key])}/12</small><details><summary>전투 중단</summary>${soloButton('v-retreat',0,'이번 전투를 포기하고 준비로')}</details>`:
  `<h2>잠시 후퇴했어요</h2><p>${esc(q.ex)}</p>${soloButton('v-retreat',0,'다시 준비하기','prime')}${tag('약점 훈련',k+'/drill/'+b.topic)}`}</section>`
 }
@@ -194,7 +194,7 @@ function voyageAction(cmd,i){
  if(cmd==='v-begin'){if(!beginGuard(p,k,so.areaTopic??(practiceList(k)[p.studyFocus]?p.studyFocus:0),i))return}
  else if(cmd==='v-clue'&&v.stage===1&&v.wrong<0)answerFlash(!i);
  if(cmd!=='v-begin'&&!guardStep(p,k,a,cmd,i)&&!mapProgress(p,cmd,i))return;
- if(cmd==='v-answer')answerFlash(i===guardQuestion(k,v.battle).answer);
+ if(cmd==='v-answer')answerFlash(gameRight(guardQuestion(k,v.battle),i));
  if(cmd==='v-move'&&v.stage===4)ring(true);
  delete so.pinText;p.last=root+'/map';save(k);paintSolo();
  if(['v-begin','v-move','v-next'].includes(cmd))scrollTo(0,0)

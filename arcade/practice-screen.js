@@ -14,7 +14,7 @@ function practiceStart(pack,r,g){
 }
 function practiceBoost(pack,r){
  if(!r.deck||r.count<8)return 0;
- const correct=r.answers.reduce((n,a,i)=>n+Number(a===practiceQuestionAt(pack,r,i).answer),0);
+ const correct=r.answers.reduce((n,a,i)=>n+Number(gameRight(retroQ(pack,r,i),a)),0);
  return Math.min(30,Math.floor(correct/4)*3)
 }
 document.addEventListener('change',event=>{
@@ -46,21 +46,21 @@ function practiceReview(pack,r){
  }
  return '<section class="sCard rQuiz practiceMend"><div class="row"><b>오답 복습 · 남은 문제 '+s.queue.length+'개</b>'+soloButton('r-return',0,'결과로')+'</div><small>다시 틀리면 한 번 더 나와요. 처음 받은 점수는 그대로입니다.</small>'+
  (q.source?'<p>'+esc(q.grade?'오답 · '+practiceLabels[q.grade]:q.source)+'</p>':'')+'<h2>'+esc(q.prompt)+'</h2>'+caseView(q)+(q.art||'')+diagram+answers+
- (s.pick>=0?answerRecord(q,s.pick)+'<p>'+esc(q.ex)+'</p>'+soloButton('r-next',0,s.queue.length===1&&s.pick===q.answer?'복습 마치기':'다음 문제','prime'):'')+'</section>'
+ (s.pick>=0?answerRecord(q,s.pick,s.mask)+'<p>'+esc(q.ex)+'</p>'+soloButton('r-next',0,s.queue.length===1&&gameRight(q,s.pick)?'복습 마치기':'다음 문제','prime'):'')+'</section>'
 }
-function practiceReviewAction(cmd,n,pack,r){
+function practiceReviewAction(cmd,n,pack,r,mask=0){
  if(!pack.school||!r?.prize)return;
  if(cmd==='r-review'){
-  const queue=ramp(r.count).filter(i=>r.answers[i]!==retroQ(pack,r,i).answer);
+  const queue=ramp(r.count).filter(i=>!gameRight(retroQ(pack,r,i),r.answers[i]));
   if(!queue.length)return;
   so.mend={queue,pick:-1,attempts:0};so.mended=false
  }else if(cmd==='r-return')so.mend=null;
  else if(so.mend){
   const s=so.mend,q=retroQ(pack,r,s.queue[0]);
   if(cmd==='r-mend'&&s.pick<0&&natural(n,q.choices.length-1)){
-   s.pick=n;answerFlash(n===q.answer)
+   s.pick=n;s.mask=mask;answerFlash(gameRight(q,n))
   }else if(cmd==='r-next'&&s.pick>=0){
-   const i=s.queue.shift();if(s.pick!==q.answer)s.queue.push(i);
+   const i=s.queue.shift();if(!gameRight(q,s.pick))s.queue.push(i);
    s.pick=-1;s.attempts++;
    if(!s.queue.length){so.mend=null;so.mended=true}
   }else return

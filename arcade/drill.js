@@ -91,10 +91,10 @@ function requeue(d){
  const score=i=>Math.max(d.wait[i]-d.turn,0)*1000+d.rank[i]*10+priority.indexOf(i);
  d.cursor=possible.sort((a,b)=>score(a)-score(b))[0];d.pick=-1
 }
-function drillMark(p,d,i){
+function drillMark(p,d,i,q=null){
  if(!natural(i,3)||d.pick!==-1||drillRank(d)===12)return false;
  const idx=d.cursor;d.pick=i;d.turn++;
- if(idx===i){
+ if(q?gameRight(q,i):idx===i){
   d.rank[idx]++;d.wait[idx]=d.turn+1;p.xp+=3;p.metal++;gainCompanion(p,3);
   if(drillRank(d)===12){d.rounds++;p.wins++;p.metal+=4}
  }else{d.errors[idx]++;d.wait[idx]=d.turn+2}
@@ -103,9 +103,9 @@ function drillMark(p,d,i){
 function markTrial(p,d,i,q){
  if(d.exam!==-1||!natural(i,q.choices.length-1)||drillRank(d)!==12||d.pick!==-1)return false;
  d.exam=i;d.tests++;d.testsThis++;
- if(i!==q.answer)d.redo|=1<<d.step;
+ if(!gameRight(q,i))d.redo|=1<<d.step;
  else d.redo&=~(1<<d.step);
- if(i===q.answer){p.metal+=6;p.xp+=10;gainCompanion(p,10)}
+ if(gameRight(q,i)){p.metal+=6;p.xp+=10;gainCompanion(p,10)}
  return true
 }
 // 단원 전투·수호자전에서 익힌 개념도 같은 과목의 실전 도전에 반영한다.
@@ -144,8 +144,27 @@ function drillMenu(){
   return `<a class="sCard" href="${drillKey(k,i)}${drillOrigin().end}"><small>🎮 ${shortCode(i+1)}　 ${pack.track?saveTitle(pack.track):'과목 실전'}</small><h3>${esc(pack.name)}</h3><meter value="${drillRank(d)}" max="12"></meter><span>${drillRank(d)} / 12　·　${d?.rounds||0}회 완주 ›</span></a>`
  }).join('')}</section>${tag('과목으로',k)}`
 }
+function multipleButtons(q,order,cmd){
+ return '<fieldset class="multiPick"><legend>복수 정답 · 맞는 보기 하나 또는 여러 개를 선택하세요.</legend><small>고른 보기 중 틀린 답이 있으면 오답이에요.</small><div class="drillAnswers">'+
+ order.map((v,j)=>'<label><input type="checkbox" value="'+v+'"><span>'+'①②③④⑤'[j]+'　'+esc(q.choices[v])+'</span></label>').join('')+
+ '</div>'+soloButton(cmd,0,'선택한 답 확인','prime',true)+'</fieldset>'
+}
+document.addEventListener('change',e=>{
+ if(!e.target.matches?.('.multiPick input'))return;
+ const box=e.target.closest('.multiPick');
+ box.querySelector('button').disabled=!box.querySelector('input:checked')
+});
+function noteCheck(){
+ const q=noteQuestion(),picked=so.notePick;
+ return '<div class="noteCheck"><b>도면 주기 확인 · 점수와 별도</b><p>'+esc(q.prompt)+'</p>'+
+ (picked?answerRecord(q,picked.pick,picked.mask)+'<p>'+esc(q.ex)+'</p>':drillButtons(q,q.order,-1,'f-note'))+'</div>'
+}
+function noteQuestion(){
+ return drawingAnswers({prompt:'도형만으로 표시하기 힘든 추가 작업 조건',choices:['형상','치수','주기'],answer:2,order:[1,2,0]})
+}
 function drillButtons(q,order,pick,cmd){
- return `<div class="drillAnswers">${order.map((v,j)=>soloButton(cmd,v,'①②③④⑤'[j]+'　'+esc(q.choices[v]),pick<0?'':v===q.answer?'sActive':v===pick?'drillBad':'',pick>=0)).join('')}</div>`
+ if(pick<0&&['r-pick','r-mend','f-pick','f-note'].includes(cmd)&&correctOptions(q).length>1)return multipleButtons(q,order,cmd);
+ return `<div class="drillAnswers">${order.map((v,j)=>soloButton(cmd,v,'①②③④⑤'[j]+'　'+esc(q.choices[v]),pick<0?'':gameRight(q,v)?'sActive':v===pick?'drillBad':'',pick>=0)).join('')}</div>`
 }
 function drillPage(){
  const {k,p,param,root}=so,pack=practiceList(k)[+param];
@@ -154,7 +173,7 @@ function drillPage(){
  const source=drillOrigin(),header=source.html+`<div class="sectionTitle"><h2>${esc(pack.name)}</h2><div class="row">${tag('다른 훈련',k+'/drill'+(source.end?'/list'+source.end:''))}${soloButton('share',0,'훈련 링크 복사')}${taskButton()}</div></div>`;
  if(!d)return header+`<section class="sCard"><p class="eyebrow">먼저 배우기</p><div>${studyTable(pack.pairs)}</div><p>4개 개념을 세 번씩 맞히면 ‘${title}’ 실전 도전이 열립니다.</p>${soloButton('d-start',0,'개념 훈련 시작','prime')}</section>`;
  const final=drillRank(d)===12&&d.pick===-1,i=d.cursor;
- const stage=d.rank[i]-(d.pick===i?1:0),pick=final?d.exam:d.pick;
+ const stage=d.rank[i]-(d.pick===i||d.pick>=0&&d.altCorrect?1:0),pick=final?d.exam:d.pick;
  const set=final?trialSet(pack,k,d):[],q=final?set[d.step]:practiceQuestion(pack,i,stage,d.reverse);
  const next=final?nextTrial(d,set.length):-1;
  const order=q.fixed?ramp(q.choices.length):toss(ramp(q.choices.length),rnd(intSeed(d.seed+'|'+(d.turn-Number(d.pick>=0))+'|'+final+'|'+(d.testsThis-Number(d.exam>=0)))));
@@ -163,7 +182,7 @@ function drillPage(){
  <div class="drillRanks">${d.rank.map((r,j)=>`<div><small>개념 ${j+1}</small><b>${'●'.repeat(r)}${'○'.repeat(3-r)}</b></div>`).join('')}</div>
  ${final?'<small>자체 제작한 연습 문제입니다. 실제 시험의 출제 범위와 다를 수 있어요.</small>':''}
  <h2>${esc(q.prompt)}</h2>${caseView(q)}${q.art||''}${drillButtons(q,order,pick,final?'d-test':'d-pick')}
- ${pick>=0?`${answerRecord(q,pick)}<div class="sReview"><b>${pick===q.answer?'정답 · ◆ +'+(final?6:1):'풀이 확인'}</b><p>${esc(q.ex)}</p></div>
+ ${pick>=0?`${answerRecord(q,pick)}<div class="sReview"><b>${gameRight(q,pick)?'정답 · ◆ +'+(final?6:1):'풀이 확인'}</b><p>${esc(q.ex)}</p></div>
  ${final?next!==-1?soloButton('d-more',next,d.testsThis>=set.length?'틀린 문제 다시 풀기':'다음 실전 문제 ›','prime'):`<div class="row"><b class="sGold">★ 실전 통과</b>${key?`<a class="prime" href="#solo/${key}">${title} 연습실 ›</a>${outLink('기존 학습 자료','/'+track.url)}`:''}${tag('탐험 지도',k+'/map')}${soloButton('d-reset',0,'한 바퀴 더')}</div>${taskSlot()}`:soloButton('d-next',0,drillRank(d)===12?'실전 문제 열기 ›':'다음 문제 ›','prime')}`:''}
  </div>`
 }
@@ -172,10 +191,14 @@ function drillAction(cmd,i){
  const records=p.study??={},d=records[pack.key];
  if(cmd==='d-start'&&!d)records[pack.key]=newDrill();
  else if(!d)return;
- else if(cmd==='d-pick'&&drillMark(p,d,i))answerFlash(d.cursor===i);
+ else if(cmd==='d-pick'){
+  const q=practiceQuestion(pack,d.cursor,d.rank[d.cursor],d.reverse);
+  if(!drillMark(p,d,i,q))return;
+  d.altCorrect=i!==d.cursor&&gameRight(q,i);answerFlash(gameRight(q,i))
+ }
  else if(cmd==='d-next'&&d.pick>=0){d.pick=-1;requeue(d)}
  else if(cmd==='d-test'){
-  const q=examTrial(pack,k,d);if(!markTrial(p,d,i,q))return;answerFlash(i===q.answer)
+  const q=examTrial(pack,k,d);if(!markTrial(p,d,i,q))return;answerFlash(gameRight(q,i))
  }else if(cmd==='d-more'&&d.exam>=0&&i>=0&&i===nextTrial(d,trialSet(pack,k,d).length)){d.step=i;d.exam=-1}
  else if(cmd==='d-reset'&&d.exam>=0&&nextTrial(d,trialSet(pack,k,d).length)===-1)records[pack.key]={...newDrill(),rounds:d.rounds,tests:d.tests};
  else return;
