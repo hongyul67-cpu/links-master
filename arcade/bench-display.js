@@ -98,8 +98,10 @@ function bwKnobs(p,b){
  }).join('')+'</div>'
 }
 function bwFault(p,b){
+ if(p.studio)return dlFault(p,b.a);
  const {misses}=bwCheck(p,b.a);
  const i=misses[0];
+ if(p.station)return p.fields[i][0]+'에서 기준과 다른 기록을 확인하세요.';
  if(p.kind==='wire'){
   const v=b.a[i];return p.left[i]+(v<0?' 신호가 도착하지 않았습니다.':' 신호가 '+p.right[v]+'에 들어왔습니다. 접속표와 대조하세요.')
  }
@@ -115,19 +117,19 @@ function bwFault(p,b){
 }
 function bwView(pack,r){
  const b=r.bench,p=bwPuzzle(pack,r),site=factorySite(pack.e),end=b.at===b.plan.length-1,ok=b.status===2;
- const verdict=ok?(p.kind==='desk'||p.kind==='memo'?'기록 검토 통과 · ':'동작 시험 통과 · ')+p.explain:b.verdict===1?'재점검 · '+bwFault(p,b):b.verdict===2?'한 곳을 함께 고쳤습니다. 다시 시험하세요.':'';
+ const verdict=ok?(p.kind==='desk'||p.kind==='memo'?'기록 검토 통과 · ':p.studio?'도면 검사 통과 · ':'동작 시험 통과 · ')+p.explain:b.verdict===1?'재점검 · '+bwFault(p,b):b.verdict===2?'한 곳을 함께 고쳤습니다. 다시 시험하세요.':'';
  const shown=ok?'<div class="bwPass">✓ '+(end?'방어막 해제':'다음 장치 준비')+'</div>':'';
  const intro=`<div class="bwStrip ${ok?'bwSuccess':''}">${fxBackdrop(site,'board')}<div>${fxEnemy(site)}<div><small>${esc(site.place)} · ${site.boss?'보스전':'현장 실습'}</small><b>${esc(site.enemy)}　${ok?'✓ 통과':'방어막 작동'}</b></div><span>${b.at+1} / ${b.plan.length}</span></div></div>`;
- const figure=bwFigure(p,b);
+ const figure=p.station?stPanel(p,b,ok):bwFigure(p,b);
  const hint=b.misses>=2&&!ok?bwButton('hint',0,'한 곳 도움','',bwCheck(p,b.a).ok):'';
- const report=p.left?'<div class="bwReport">'+p.left.map((v,i)=>'<span>'+esc(v)+' → '+esc(p.right[b.a[i]])+'</span>').join('')+'</div>':'';
- const ctrl=ok?report:p.left?bwHarness(p,b):bwKnobs(p,b);
+ const report=ok&&p.left?'<div class="bwReport">'+p.left.map((v,i)=>'<span>'+esc(v)+' → '+esc(p.right[b.a[i]])+'</span>').join('')+'</div>':'';
+ const ctrl=p.studio||p.station?'':ok?report:p.left?bwHarness(p,b):stControls(p,b);
  return `<section id="bwBoard">${intro}<div class="bwArea">
  <div class="bwHead"><h2>${esc(p.name)}</h2><small>가상 실습 · 실제 장비 연결 없음</small></div><p>${esc(p.brief)}</p>
- <div class="bwSplit ${figure?'':'one'}">${figure?'<div class="bwDiagramBox">'+figure+'</div>':''}
- <div class="bwConsole"><p class="bwTip">${esc(p.tip)}</p>${ctrl}${shown}
+ ${p.studio?dlBoard(p,b,ok):''}<div class="bwSplit ${figure?'':'one'}">${figure?'<div class="bwDiagramBox">'+figure+'</div>':''}
+ <div class="bwConsole">${p.studio?'':'<p class="bwTip">'+esc(p.tip)+'</p>'}${ctrl}${shown}
  ${verdict?'<div role="status" class="bwNotice '+(ok?'good':b.verdict===1?'fail':'')+'">'+esc(verdict)+'</div>':''}
  <div class="bwActions">${ok?bwButton('continue',0,end?'전투 시작 · 전력 +'+(b.help?1:2)+' ›':'다음 실습 · '+esc(bwTitle(pack.e,b.plan[b.at+1]))+' ›','prime'):
- bwButton('test',0,b.verdict===1?'수정 후 다시 시험':p.kind==='desk'||p.kind==='memo'?'기록 검토':'동작 시험','prime',b.verdict===1)+bwButton('reset',0,'다시 구성')+hint+(!b.required?bwButton('back',0,'문제로 돌아가기'):'')}</div>
+ bwButton('test',0,b.verdict===1?'수정 후 다시 시험':p.kind==='desk'||p.kind==='memo'?'기록 검토':p.studio?'도면 검사':'동작 시험','prime',b.verdict===1)+bwButton('reset',0,'다시 구성')+hint+(!b.required?bwButton('back',0,'문제로 돌아가기'):'')}</div>
  <small>${ok&&end?'게임 완주 시 실습 경험치 +'+(b.help?1:3):'누적 시험 '+b.tests+'회'+(ok?'':' · 이 단계 실패 '+b.misses+'회 (2회부터 도움)')} · 문제 점수와 별도</small></div></div></div></section>`
 }

@@ -321,6 +321,7 @@
 </style>
 <link rel="stylesheet" href="teach/share.css?v=1218c">
 <link rel="stylesheet" href="desk.css?v=4">
+<link rel="stylesheet" href="lessons.css?v=1">
 </head>
 <body>
 <div class="wrap">
@@ -788,7 +789,7 @@ function relatedTools(t){
   return '<nav class="related-tools" aria-label="함께 보기">'+targets.map(other =>
     resourceLink(other, other.name+" ↗", toolUrl(other))).join("")+'</nav>';
 }
-function itemHTML(o){
+function itemHTML(o,compact=false){
   const t = o.t;
   const tag = t.type ? `<span class="tag ${TYPE_CLASS[t.type]||""}">${esc(t.type)}</span>` : "";
   const rc  = t.rc ? `<span class="rcbadge">결과수집</span>` : "";
@@ -796,7 +797,8 @@ function itemHTML(o){
   const dist = t.dist ? `<span class="dist d-${esc(t.dist)}">${esc(t.dist)}</span>` : "";
   const cr = t.cr ? `<span class="flag" title="외부 기출·저작물 포함 — 공개 배포 금지, 개별 전달만">⚠️</span>` : "";
   const pv = t.pv ? `<span class="flag" title="교사 실명 등 개인정보 포함 — 공유 금지">🔒</span>` : "";
-  const detail=[t.desc?'<span class="cdesc">'+escDesc(t.desc)+'</span>':'',relatedTools(t),cardHasFiles(t)?cardLessons(t):''].join('');
+  const hasFiles=compact?!!t.fileAssignments:cardHasFiles(t);
+  const detail=[t.desc?'<span class="cdesc">'+escDesc(t.desc)+'</span>':'',relatedTools(t),hasFiles?cardLessons(t):''].join('');
   return `<div class="item card${(t.cr||t.pv)?" flagged":""}">
       <label class="deskPick" title="공유 목록에 담기"><input type="checkbox" data-i="${o.i}" aria-label="${esc(t.name)} 담기">담기</label>
       <div class="cbody">
@@ -809,14 +811,14 @@ function itemHTML(o){
           <button type="button" data-qr="${o.i}" title="이 도구 QR (수업 중 화면 띄우기)">📱 QR</button>
         </span>
 
-        ${detail?`<details class="deskInfo"><summary>${cardHasFiles(t)?"설명 · 과제 자료":"설명 · 관련 자료"}</summary>${detail}</details>`:""}
-        <div>${openClass(cardCourses(t))} ${window.subjectArcade?.card(t)||''}</div>
+        ${detail?`<details class="deskInfo"><summary>${hasFiles?"설명 · 과제 자료":"설명 · 관련 자료"}</summary>${detail}</details>`:""}
+        <div>${compact?'':openClass(cardCourses(t))} ${compact?'':window.subjectArcade?.card(t)||''}</div>
 
       </div></div>`;
 }
 function cardsFor(cat){
   return TOOLS.map((t,i)=>({t,i})).filter(o => (o.t.cat||"기타")===cat)
-    .sort((a,b)=> (ordT(a.t)-ordT(b.t)) || (rankT(a.t)-rankT(b.t)) || (a.i-b.i)).map(itemHTML).join("");
+    .sort((a,b)=> (ordT(a.t)-ordT(b.t)) || (rankT(a.t)-rankT(b.t)) || (a.i-b.i)).map(o=>itemHTML(o)).join("");
 }
 function pill(g){ return g ? `<span class="grouptag">${esc(g)}</span>` : ""; }
 function shcatHTML(summaryLabel, cat, group){
@@ -836,10 +838,33 @@ function soloHTML(summaryLabel, cat, group){
 /* 안전망: AREAS에 아직 없는 새 분야 (있으면 내부·관리용 '앞'에 끼워 넣음) */
 const ORPHANS = [...new Set(TOOLS.map(t => t.cat||"기타"))].filter(c => !CATEGORIES.includes(c));
 
+// 같은 과목의 개념·연습·도구는 한 수업 카드 안에 둔다. 원래 도구 번호 및 공개 범위를 유지한다.
+function lessonBundle(area,used,group){
+ const parts=new Map(),keyOrder=['drafting','projection','drawing-symbols','cad'];
+ const names=['기초 제도','작도와 투상','기호·재료·용접','CAD·모델링'];
+ const selected=TOOLS.map((t,i)=>({t,i})).filter(o=>used.includes(o.t.cat));
+ for(const o of selected){
+  const key=keyOrder.find(k=>o.t.semesterPlans?.some(p=>p[1]===k))||'resources';
+  if(!parts.has(key))parts.set(key,[]);
+  parts.get(key).push(o)
+ }
+ const landing=selected.find(o=>o.t.repo==='drawing-master-hub');
+ const titlebar=landing?'<div class="bundleShare"><a href="'+esc(toolUrl(landing.t))+'" target="_blank" rel="noopener">학생용 제도 수업 ↗</a><button type="button" data-copy="'+esc(toolUrl(landing.t))+'">주소 복사</button><button type="button" data-qr="'+landing.i+'">수업 QR</button></div>':'';
+ const sessions=[...keyOrder,'resources'].map((key,j)=>{
+  const items=parts.get(key);if(!items)return '';
+  const title=names[j]||'관련 자료',plan=items.flatMap(o=>o.t.semesterPlans||[]).find(p=>p[1]===key);
+  const game=plan?'<a class="bundleGame" target="_blank" rel="noopener" href="'+esc(passRc(new URL('arcade/#solo/'+key+'/field',location.href)).href)+'">게임 ↗</a>':'';
+  const body=items.sort((a,b)=>ordT(a.t)-ordT(b.t)||a.i-b.i).map(o=>itemHTML(o,true)).join('');
+  return '<section class="bundlePart"><div class="bundleHead"><strong>'+esc(title)+'</strong>'+openClass(plan?[plan]:[])+game+'</div>'+
+   '<details class="bundleTools"><summary>개별 자료 <span></span></summary><div class="bundleList">'+body+'</div></details></section>'
+ }).join('');
+ return '<details class="area solo lessonBundle"><summary class="areahd"><span class="chev">▸</span>'+esc(area.split(' · ')[0])+' 수업'+pill(group)+'<span class="acount">'+selected.length+'</span></summary><div class="areabody citems bundleBody">'+titlebar+sessions+'</div></details>'
+}
 function areaHTML(pair){
   const area = pair[0], group = pair[2];
   const used = pair[1].filter(c => TOOLS.some(t => (t.cat||"기타")===c));
   if(!used.length) return "";
+  if(area.includes('📐')&&used.some(c=>/^제도/.test(c)))return lessonBundle(area,used,group);
   if(used.length === 1) return soloHTML(area, used[0], group);    // 과목 1개 밴드 = 밴드 이름으로 한 덩어리
   const total = TOOLS.filter(t => used.includes(t.cat)).length;
   return `<details class="area">
@@ -874,7 +899,7 @@ function refreshCounts(){
     const sel   = vis.filter(it => it.querySelector("input").checked).length;
     const cc = det.querySelector(".ccount, .acount");
     const base = cc.classList.contains("acount") ? "acount" : "ccount";
-    cc.textContent = sel ? `${sel} / ${vis.length}` : vis.length+"개";
+    cc.textContent = sel ? `${sel} / ${vis.length}` : (det.classList.contains('lessonBundle')?'자료 ':'')+vis.length+"개";
     cc.className = base + (sel ? " has" : "");
   });
   listEl.querySelectorAll("details.area:not(.solo)").forEach(a => {
@@ -914,7 +939,7 @@ document.getElementById("selAll").onclick  = ()=>{ visibleBoxes().forEach(b=>b.c
 document.getElementById("selNone").onclick = ()=>{ visibleBoxes().forEach(b=>b.checked=false); refresh(); };
 document.getElementById("selRc").onclick   = ()=>{ visibleBoxes().forEach(b=>b.checked=!!TOOLS[+b.dataset.i].rc); refresh(); };
 document.getElementById("selCm").onclick   = ()=>{ visibleBoxes().forEach(b=>b.checked=!!TOOLS[+b.dataset.i].cm); refresh(); };
-document.getElementById("expAll").onclick  = ()=>{ listEl.querySelectorAll("details.area,details.shcat").forEach(d=>d.open=true); };
+document.getElementById("expAll").onclick  = ()=>{ listEl.querySelectorAll("details.area,details.shcat,details.bundleTools").forEach(d=>d.open=true); };
 document.getElementById("colAll").onclick  = ()=>{ listEl.querySelectorAll("details").forEach(d=>d.open=false); };
 
 /* 도구 찾기. 원본 카드·공유 분류는 한 번만 만들고 여기서 보이는 범위만 바꾼다. */
@@ -971,7 +996,7 @@ const rows=boxes.map(box=>{
   const lessons=(t.fileAssignments?.links||[]).map(([name,,period])=>name+' '+(period||t.fileAssignments.lesson||'')).join(' ');
   const aliases=(t.cat||'').replace('컴퓨터활용능력','컴활').replace('스마트공장','스마트팩토리');
   const text=[t.name,t.desc,t.cat,CAT_AREA[t.cat],t.type,window.subjectArcade?.badge(t)?'게임 연습':'',aliases,lessons,(t.semesterPlans||[]).map(([name])=>name).join(' ')].join(' ');
-  return {t,box,item,kind,id:favId(t),star,text:simple(text),lesson:!!item.querySelector('.card-lessons,.go-course')};
+  return {t,box,item,kind,id:favId(t),star,text:simple(text),lesson:!!item.querySelector('.card-lessons,.go-course')||!!item.closest('.bundlePart')&&!!cardCourses(t).length};
 });
 let desk=null;
 const grid=byId('tilesHub');
@@ -1201,6 +1226,17 @@ function applySearch(){
     o.item.style.display=show?'':'none';
     if(show){total++;if(o.t.dist in dist)dist[o.t.dist]++;}
   });
+  for(const titlebar of listEl.querySelectorAll('.bundleShare')){
+    const landing=rows.find(o=>o.t.repo==='drawing-master-hub');
+    titlebar.hidden=!landing||landing.item.style.display==='none'
+  }
+  for(const part of listEl.querySelectorAll('.bundlePart')){
+    const shown=[...part.querySelectorAll('.item')].filter(el=>el.style.display!=='none');
+    part.hidden=!shown.length;
+    const d=part.querySelector('.bundleTools');
+    d.querySelector('summary span').textContent=shown.length+'개';
+    d.open=expand&&!!shown.length
+  }
   for(const det of sections){
     const visible=[...det.querySelectorAll('.item')].some(it=>it.style.display!=='none');
     det.style.display=visible?'':'none';

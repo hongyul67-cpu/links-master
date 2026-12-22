@@ -1,0 +1,28 @@
+.bundleShare:not([hidden]){display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:14px 4px}
+.bundleShare a{font-weight:bold;color:#a2d7ff;text-decoration:none;margin-right:auto}
+.bundleShare button{font:inherit;font-size:14px;cursor:pointer;color:#cceaff;padding:8px 12px;border-radius:10px;border:1px solid #426087;background:#1e304a}
+/* 한 영역 안에서 수업과 게임을 바로 열고, 세부 도구만 펼쳐 본다. */
+#list .lessonBundle .bundleBody{display:block;padding:0 14px 7px}
+#list .lessonBundle:not([open])>.bundleBody,#list .bundlePart[hidden]{display:none}
+.bundlePart{border-top:1px solid #38465c;padding:10px 5px 8px}
+.bundleHead{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.bundleHead strong{flex:1 1 165px;font-size:17px;color:#eff6ff}
+#list .bundleHead a{margin:0;padding:8px 14px;line-height:1.4;background:#154c4b;border:1px solid #32877e;border-radius:10px;color:#b7fff0;font-weight:800;text-decoration:none}
+#list .bundleHead a.bundleGame{background:#243e67;border-color:#45669d;color:#c8e5ff}
+#list .bundleHead a:hover{border-color:#fff}
+#list .bundleTools>summary{color:#aec4e1;cursor:pointer;font-size:14px;padding:6px 0;width:max-content}
+.bundleTools>summary span{font-variant-numeric:tabular-nums;color:#80ddcb}
+.bundleList{display:grid;gap:3px}
+.deskReady #list .bundleList .item.card{border-radius:7px;padding:10px 12px;background:#132034;box-shadow:none;border-color:transparent}
+.deskReady #list .bundleList .item.card:has(.deskPick input:checked){border-color:#59c6af;background:#153639}
+.deskReady #list .bundleList .cbody{display:flex;flex-direction:row;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.deskReady #list .bundleList .nm{margin-right:0;flex:1 1 215px;font-size:15px;min-height:0}
+.deskReady #list .bundleList .cbody>div:empty{display:none}
+.deskReady #list .bundleList .deskInfo{flex:1 0 100%;border:0}
+.deskReady #list .bundleList .deskInfo>summary{padding:3px 0}
+@media(max-width:560px){
+ #list .lessonBundle .bundleBody{padding:0 7px}
+ .bundleHead strong{font-size:16px;flex-basis:100%}
+ #list .bundleHead a{flex:auto;text-align:center}
+ .bundleList .cacts{width:100%}
+}

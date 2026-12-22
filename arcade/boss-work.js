@@ -1,7 +1,8 @@
 'use strict';
 // 모든 실습은 교육용 신호 모형이다. 실제 장치로 출력하거나 네트워크에 접속하지 않는다.
-const bwNames={wire:'입력 배선 복구',steps:'스텝 제어 복원',audit:'안전 점검표 대조',plc:'PLC 래더 디버깅',air:'복동 실린더 조립',timer:'타이머·계수기 복구',gate:'논리 회로 설계',line:'도면 선 복원',path:'좌표 경로 편집',desk:'작업 기록 인계',tune:'가상 실습대'};
-function bwPlan(e){
+const bwNames={...dlKinds,...stNames,wire:'입력 배선 복구',steps:'스텝 제어 복원',audit:'안전 점검표 대조',plc:'PLC 래더 디버깅',air:'복동 실린더 조립',timer:'타이머·계수기 복구',gate:'논리 회로 설계',line:'도면 선 복원',path:'좌표 경로 편집',desk:'작업 기록 인계',tune:'가상 실습대'};
+function bwPlan(e,version=2){
+ if(version>=2){const special=dlPlan(e)||stPlan(e);if(special)return special}
  const k=e.scope,t=e.name,u=e.u;
  if(k==='automation'){
   if(u===42)return ['wire','plc','air'];
@@ -37,7 +38,8 @@ function bwPlan(e){
  if(k.startsWith('ncs-'))return ['desk'];
  return ['tune']
 }
-function bwRequired(e){
+function bwRequired(e,version=2){
+ if(version>=2&&({drafting:[4,14,28],projection:[11,45],cad:[5]})[e.scope]?.includes(e.u+1))return true;
  return !!factorySite(e)?.boss||e.scope==='automation'&&[9,12,33].includes(e.u)
 }
 function bwMachine(e){
@@ -64,11 +66,11 @@ function bwInfo(e){
 }
 function validBench(b){
  const vector=(a,max,n)=>Array.isArray(a)&&a.length<=n&&a.every(v=>v===-1||natural(v,max));
- return b==null||b&&b.v===1&&Array.isArray(b.plan)&&b.plan.length>0&&b.plan.length<=3&&b.plan.every(v=>typeof v==='string'&&Object.hasOwn(bwNames,v))&&natural(b.at,b.plan.length-1)&&natural(b.status,3)&&vector(b.a,24,9)&&natural(b.tests,9999)&&natural(b.errors,9999)&&natural(b.misses,9999)&&natural(b.help,9999)&&natural(b.verdict,3)&&typeof b.required==='boolean'
+ return b==null||b&&[1,2].includes(b.v)&&Array.isArray(b.plan)&&b.plan.length>0&&b.plan.length<=3&&b.plan.every(v=>typeof v==='string'&&Object.hasOwn(bwNames,v))&&natural(b.at,b.plan.length-1)&&natural(b.status,3)&&(Object.hasOwn(dlKinds,b.plan[b.at])?vector(b.a,99999999,24):vector(b.a,24,9))&&natural(b.tests,9999)&&natural(b.errors,9999)&&natural(b.misses,9999)&&natural(b.help,9999)&&natural(b.verdict,3)&&typeof b.required==='boolean'
 }
 function bwInit(pack,r){
  const e=pack.e,required=bwRequired(e);
- r.bench={v:1,plan:bwPlan(e),at:0,status:required?1:0,required,a:[],tests:0,errors:0,misses:0,help:0,verdict:0};
+ r.bench={v:2,plan:bwPlan(e),at:0,status:required?1:0,required,a:[],tests:0,errors:0,misses:0,help:0,verdict:0};
  bwReset(pack,r)
 }
 function bwPuzzle(pack,r){
@@ -83,11 +85,12 @@ function bwPuzzle(pack,r){
 function bwCompatible(pack,r){
  const b=r.bench;
  if(b==null)return true;
- if(!validBench(b)||b.plan.join('/')!==bwPlan(pack.e).join('/')||b.required!==bwRequired(pack.e))return false;
+ if(!validBench(b)||b.plan.join('/')!==bwPlan(pack.e,b.v).join('/')||b.required!==bwRequired(pack.e,b.v))return false;
  if(b.status===0&&b.required||b.status===3&&b.at!==b.plan.length-1)return false;
  if(b.status===1||b.status===2){
   if(r.i||r.answer!==-1)return false;
   const p=bwPuzzle(pack,r);
+  if(p.studio)return dlValid(p,b.a)&&(b.status!==2||dlCheck(p,b.a).ok);
   if(b.a.length!==p.start.length)return false;
   if(p.left){
    const linked=b.a.filter(v=>v!==-1);
@@ -99,7 +102,7 @@ function bwCompatible(pack,r){
 }
 function bwReset(pack,r){
  const b=r.bench;
- b.a=bwPuzzle(pack,r).start.slice();b.verdict=0;
+ so.dl=null;b.a=bwPuzzle(pack,r).start.slice();b.verdict=0;
  so.bwSel=null
 }
 const bwPlus=b=>b?.status===3?(b.help?1:3):0;
@@ -118,6 +121,7 @@ function bwPrompt(pack,r){
  return '<div class="bwOffer"><span>선택 실습 · '+esc(bwTitle(pack.e,b.plan[0]))+'</span>'+bwButton('open',0,'실습 먼저 하기 ›')+'</div>'
 }
 function bwCheck(p,a){
+ if(p.studio)return dlCheck(p,a);
  const misses=p.goal.map((key,i)=>key===a[i]?null:i).filter(i=>i!==null);
  const observed=p.test&&bwOutputs(p,a);
  const same=p.test&&bwOutputs(p,p.goal).every((v,i)=>v===observed[i]);
@@ -129,12 +133,13 @@ function bwSwap(a,i,v){
  a[i]=v
 }
 function bwHelp(p,a){
+ if(p.studio){so.dl=null;return dlHint(p,a)}
  const check=bwCheck(p,a),i=check.misses[0];if(check.ok||i==null)return false;
  if(p.left)bwSwap(a,i,p.goal[i]);else a[i]=p.goal[i];
  return true
 }
 function bwAct(pack,r,cmd,n){
- const b=r.bench;if(!b||r.prize||r.i!==0||r.answer!==-1||!natural(n,100))return;
+ const b=r.bench;if(!b||r.prize||r.i!==0||r.answer!==-1||!natural(n,cmd==='i-bw-drag'?6262:100))return;
  const p=bwPuzzle(pack,r),a=b.a,op=cmd.slice(5);
  let redraw=true,top=false;
  if(op==='open'&&b.status===0){b.status=1;top=true}
@@ -154,11 +159,18 @@ function bwAct(pack,r,cmd,n){
   bwSwap(a,so.bwSel,n);so.bwSel=null;b.verdict=0
  }else if(op==='cut'&&p.left&&n<a.length){
   a[n]=-1;so.bwSel=null;b.verdict=0
+ }else if(op==='set'&&p.fields){
+  const j=Math.floor(n/10),k=n%10;
+  if(!p.fields[j]||!natural(k,p.fields[j][1].length-1))return;
+  a[j]=k;b.verdict=0
+ }else if(op==='pair'&&p.s?.scene==='data'&&n<16){
+  a[0]=Math.floor(n/4);a[1]=n%4;b.verdict=0
  }else if((op==='edit'||op==='next')&&p.fields&&n<a.length){
   a[n]=(a[n]+1)%p.fields[n][1].length;b.verdict=0
  }else if(op==='prev'&&p.fields&&n<a.length){
   const len=p.fields[n][1].length;a[n]=a[n]<0?len-1:(a[n]-1+len)%len;b.verdict=0
  }else if(op==='reset'){bwReset(pack,r)}
+ else if(p.studio&&dlAction(p,b,op,n)){}
  else if(op==='hint'&&b.misses>=2&&bwHelp(p,a)){
   b.help=Math.min(9999,b.help+1);b.verdict=2;so.bwSel=null
  }else if(op==='test'&&b.verdict!==1){
@@ -169,7 +181,7 @@ function bwAct(pack,r,cmd,n){
  }else return;
  if(redraw)save(so.k);
  const el=$('#bwBoard');
- if(!top&&el){el.outerHTML=bwView(pack,r);const same=$('[data-solo="'+cmd+'"][data-i="'+n+'"]');same?.focus?.({preventScroll:true})}
+ if(!top&&el){el.outerHTML=bwView(pack,r);const same=$('[data-solo="'+cmd+'"][data-i="'+n+'"]');same?.focus?.({preventScroll:true});if(p.kind==='size'&&so.dl?.to!=null&&op!=='test')$('#dlNum')?.focus?.({preventScroll:true})}
  else paintSolo();
  if(top)scrollTo(0,0);
  if(op==='test'||op==='hint')$('.bwActions')?.scrollIntoView?.({block:'nearest'})

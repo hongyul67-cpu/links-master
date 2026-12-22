@@ -7,6 +7,8 @@ function bwFollow(pack,r,i){
   const order=toss(ramp(choices.length),rand);
   return {prompt,cond:'실습 기록 · '+p.name+'\n'+cond,choices,answer,ex,table,order}
  }
+ if(p.station)return stQuestion(p,rand,question);
+ if(p.studio)return dlFollow(p,rand,question);
  if(p.kind==='wire'){
   const n=rand(p.plan.length),entry=p.plan[n],other=(n+1+rand(p.plan.length-1))%p.plan.length,wrong=p.plan[other];
   const choices=p.plan.map(([id,label])=>id+' · '+label);

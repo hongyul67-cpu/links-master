@@ -1,6 +1,8 @@
 'use strict';
 // 실습 회차의 고정 시드로 장치와 부하를 다시 구성한다. 계정에는 조작한 번호만 남긴다.
 function bwMake(kind,e,tier,seed,rand,pins=null){
+ if(Object.hasOwn(stNames,kind))return stModel(kind,e,tier,rand);
+ if(Object.hasOwn(dlKinds,kind))return dlMake(kind,e,tier,rand);
  const hard=tier==='h3',easy=tier==='h1',perm=n=>toss(ramp(n),rand);
  const pair=(parts,targets,count,options={})=>{
   const ids=perm(parts.length).slice(0,count),order=toss(ids,rand);

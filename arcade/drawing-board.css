@@ -1,0 +1,51 @@
+.dlQuick,.dlTools,.dlDim,.dlStatus,.dlTitle{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.dlQuick{margin:12px 0;border:1px solid #335672;padding:12px;background:#0f263c;border-radius:13px}
+.dlQuick strong{margin-right:6px}.dlQuick a{border-radius:9px;color:#9ff8de;background:#154647;padding:9px 13px;font-weight:bold}
+.dlModule{display:grid;gap:4px;border-top:1px solid #38536d;padding-top:11px;margin-top:6px}
+.dlModule>a:first-child{font-size:17px;font-weight:800;color:#e3f4ff}
+.fUnit .dlKind,.dlModule small{color:#72e5cd}
+.dlWorkbench{display:grid;grid-template-columns:minmax(0,1.36fr) minmax(0,1fr);align-items:start;gap:15px}
+.dlDesk,.dlSource{padding:12px;min-width:0;border:1px solid #335879;background:#06192b;border-radius:13px}
+.dlDesk{border-color:#397793}
+.dlTitle{justify-content:space-between;color:#e2f7ff;font-size:16px}
+.dlTitle span{color:#86ebd8;font-size:14px;font-weight:bold}
+.dlSource .bwDiagram{max-height:178px}
+.dlSource .bwTip,.dlKey{font-size:15px;color:#bcd7ec;margin:6px 0 0}
+.dlSpec,.dlLegend{display:grid;gap:5px;font-size:15px}
+.dlSpec span,.dlLegend span{padding:6px 10px;border-radius:6px;background:#143450}
+.dlSpec b{float:right;color:#ffc777}
+.dlTools{margin:8px 0}
+#bwBoard .dlTools button{flex:1;padding:7px 5px;font-size:14px;min-height:38px}
+#bwBoard .dlTools .selected{background:#0d574d;color:#90ffdb;border-color:#64ecbc}
+.dlPaper{position:relative;user-select:none;margin:4px auto 8px;width:100%;max-width:520px;aspect-ratio:9/7;border-radius:8px;background:#0c243d;touch-action:none}
+.dlPaper svg{display:block;width:100%;height:100%;pointer-events:none}
+#bwBoard .dlPoint{appearance:none;box-sizing:border-box;position:absolute;transform:translate(-50%,-50%);width:10.9%;height:14%;min-width:0;min-height:0;line-height:1;display:grid;place-items:center;border:0;padding:0;box-shadow:none;background:none;border-radius:50%;margin:0;opacity:1;touch-action:none;cursor:crosshair;transition:none}
+#bwBoard .dlPoint:not(.tile):after{content:"";pointer-events:none;width:6px;height:6px;border-radius:50%;background:#789ebe;border:1px solid #0d314a}
+#bwBoard .dlPoint:not(.tile).picked:after,#bwBoard .dlPoint:not(.tile):enabled:hover:after,#bwBoard .dlPoint:not(.tile):focus-visible:after{width:12px;height:12px;background:#ffc860;box-shadow:0 0 0 4px #f8c15644}
+#bwBoard .dlPoint:disabled{cursor:default;visibility:hidden}
+#bwBoard .dlPoint.tile{border-radius:0}
+#bwBoard .dlPoint.tile:enabled:hover{background:#6bfdd21f}
+#bwBoard .dlPoint:focus-visible{outline-offset:-2px}
+.dlDrag{stroke:#ffd671;stroke-width:3;stroke-dasharray:6 5}
+.dlStatus{justify-content:space-between;min-height:38px;color:#98e5d8;font-size:14px}
+.dlStatus span{flex:1 1 125px}
+#bwBoard .dlStatus button{font-size:14px;padding:6px 10px;min-height:38px}
+.dlDim{margin-bottom:7px;justify-content:space-between}
+.dlDim input{font:700 18px system-ui;color:#f5e4a9;width:86px;border:1px solid #86c0d4;border-radius:7px;padding:7px 8px;text-align:center;background:#132e4e}
+#bwBoard .dlDim button{background:#265870;color:#e1fdff}
+#bwBoard .dlWorkbench+.bwSplit .bwActions .prime{flex:1;min-width:115px}
+@media(max-width:760px){
+ .dlWorkbench{grid-template-columns:minmax(0,1fr);gap:9px}
+ .dlSource{order:-1;display:flex;align-items:center;flex-wrap:wrap;padding:7px}
+ .dlSource>.bwDiagram{max-width:50%;flex:auto;margin:0}
+ .dlSource .dlKey,.dlIso,.dlSpec{width:50%;font-size:12px;margin:0}
+ .dlSource .bwTip{font-size:13px;width:100%}
+ .dlSpec span{padding:3px 6px}
+ .dlLegend{font-size:13px;display:flex;flex-wrap:wrap;gap:4px}
+ .dlLegend span{padding:3px 5px}
+ .dlDesk{padding:6px}
+ .dlTitle,.dlDim{font-size:14px}
+ .dlPaper{margin:5px auto}
+ #bwBoard .dlTools button{font-size:13px;min-height:36px}
+ .dlQuick strong{width:100%}.dlQuick a{font-size:14px;padding:8px;flex:1;text-align:center}
+}

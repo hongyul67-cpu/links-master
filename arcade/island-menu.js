@@ -77,7 +77,7 @@ function mainBattles(id){
   return '<a class="chip" href="'+pathOf(u.id)+(active?'/play':'')+'">'+(won?'✓ ':'')+esc(u.name)+(active?' 이어서':'')+' ›</a>'
  }).join('')}</div></section>`
 }
-function subjectMenu(list,groups,cards,f){
+function subjectMenu(list,groups,cards,f,cardCount=groups.size){
  const {k,id,p,t,root}=so;
  const {k:part,p:account}=islandContext(k);
  const linked=Object.keys(examTracks).filter(x=>examTracks[x].parent===k&&examTracks[x].type==='cert');
@@ -99,8 +99,8 @@ function subjectMenu(list,groups,cards,f){
  return `<div class="sectionTitle subjectTitle"><h1>${esc(title)}</h1><div class="row">${quick}${links}</div></div>
  <div class="islandBar" style="--tone:${WORLDS[part][4]}"><strong>${WORLDS[part][1]}</strong><small>분야 레벨 ${level(account)}</small>${recent}</div>${controls}
  ${list.some(e=>e.scope===k)?fxLocker(p):''}
- ${gameProgress(list)}
- <div class="sectionTitle"><h2>수업 단원 선택 <small>${groups.size}개</small></h2><input id="soloFilter" aria-label="단원 또는 장 검색" type="search" placeholder="단원 또는 장 검색"></div>
+ ${gameProgress(list)}${dlShortcuts(list,k)}
+ <div class="sectionTitle"><h2>수업 단원 선택 <small>${cardCount===groups.size?cardCount+"개":cardCount+"묶음 · "+groups.size+"단원"}</small></h2><input id="soloFilter" aria-label="단원 또는 장 검색" type="search" placeholder="단원 또는 장 검색"></div>
  <section class="sGrid islandUnits">${cards}</section><p hidden id="noSolo">일치하는 단원이 없습니다.</p>
  <details class="islandPanel"><summary>과목 이야기 · 동료와 실습</summary>${!t?mainBattles(id):''}${storyPanel()}${activities}${!t?sideQuestLink(id,p):''}${mapLink()}${roomSceneHeader(k,p,id)}${companionLinks(k,p)}${scoutRoster(f,p)}${retroGallery(k,p)}</details>
  ${records?'<details class="islandPanel"><summary>지난 대표 게임 결과 · 과제 제출</summary><div class="row">'+records+'</div></details>':''}

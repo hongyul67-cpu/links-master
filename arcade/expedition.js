@@ -211,13 +211,30 @@ function historyLinks(f,list,k){
 function fieldMenu(list){
  const {id,k,p,t}=so,a=areaNumber(id),f=fieldSave(p,a),groups=new Map();
  for(const e of list){const key=e.scope+'/'+e.u;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(e)}
- const cards=[...groups.values()].map((rows,u)=>{
+ const lessons=new Map();
+ const simplify=['drafting','projection','drawing-symbols','cad'].includes(k);
+ for(const [index,rows] of [...groups.values()].entries()){
+  const e=rows[0],id=simplify?JSON.stringify([e.scope,e.book,e.name]):index;
+  if(!lessons.has(id))lessons.set(id,[]);
+  lessons.get(id).push(rows)
+ }
+ const cards=[...lessons.values()].map((sub,u)=>{
+  const rows=sub[0];
   const e=rows[0];
   const rowLink=x=>`<a href="${fieldPath(x.scope,x.sid)}/select"><small>${shortCode(x.i+1)}</small> ${esc(x.row[0])} ${fieldBadge(profiles[x.scope],x.sid)} ›</a>`;
-  return `<article class="sCard fUnit" data-filter="${esc([e.book,e.name,factorySite(e)?.place,factorySite(e)?.enemy,...rows.map(x=>x.row[0])].join(' '))}"><small>${shortCode(u+1)}　${esc(e.book)}</small><h3><a href="${fieldPath(e.scope,e.sid)}/select">${esc(e.name)} ›</a></h3>
-  ${fxUnit(e)}${unitGameStatus(rows)}${gamePill(e.scope,e.sid,'게임 시작')}${e.pack?'':`<details><summary>수업 장 선택 · ${rows.length}장</summary>${rows.map(rowLink).join('')}</details>`}</article>`
+  const activity=x=>x.pack?'':'<details><summary>수업 장 선택 · '+x.lessons.length+'장</summary>'+x.lessons.map(rowLink).join('')+'</details>';
+  if(sub.length>1){
+   const entries=sub.flat(),filter=[e.book,e.name,...entries.flatMap(x=>[x.row[0],factorySite(x)?.place,factorySite(x)?.enemy,...bwPlan(x).map(z=>bwTitle(x,z))])].join(' ');
+   const inner=sub.map(lessons=>{
+    const x=lessons[0],label=x.row[0].split(' — ')[0];
+    return '<div class="dlModule"><a href="'+fieldPath(x.scope,x.sid)+'/select">'+esc(label)+' ›</a><small>'+esc(bwPlan(x).map(z=>bwTitle(x,z)).join(' · '))+'</small>'+fxUnit(x)+unitGameStatus(lessons)+gamePill(x.scope,x.sid,'게임 시작')+activity({...x,lessons})+'</div>'
+   }).join('');
+   return '<article class="sCard fUnit" data-filter="'+esc(filter)+'"><small>'+shortCode(u+1)+'　'+esc(e.book)+'</small><h3>'+esc(e.name)+'</h3>'+inner+'</article>'
+  }
+  return `<article class="sCard fUnit" data-filter="${esc([e.book,e.name,factorySite(e)?.place,factorySite(e)?.enemy,...bwPlan(e).map(z=>bwTitle(e,z)),...rows.map(x=>x.row[0])].join(' '))}"><small>${shortCode(u+1)}　${esc(e.book)}</small><h3><a href="${fieldPath(e.scope,e.sid)}/select">${esc(e.name)} ›</a></h3>
+  ${simplify?'<small class="dlKind">'+esc(bwPlan(e).map(z=>bwTitle(e,z)).join(' → '))+'</small>':''}${fxUnit(e)}${unitGameStatus(rows)}${gamePill(e.scope,e.sid,'게임 시작')}${e.pack?'':`<details><summary>수업 장 선택 · ${rows.length}장</summary>${rows.map(rowLink).join('')}</details>`}</article>`
  }).join('');
- return subjectMenu(list,groups,cards,f)
+ return subjectMenu(list,groups,cards,f,lessons.size)
 }
 function fieldLinks(pack){
  const {e}=pack,{k}=so;
