@@ -19,7 +19,7 @@ const worksheetSketch=(()=>{
  const ring=(x,r,n)=>circ(x,62,r,light)+circ(x,62,r-7,'#fff',blue)+hole(x,62,8)+each(16,i=>{
   const t=i*Math.PI/8;
   return line(x+(r-3)*Math.cos(t),62+(r-3)*Math.sin(t),x+(r+3)*Math.cos(t),62+(r+3)*Math.sin(t),dark,4)
- })+(n?txt(x,119,n+'개'):'');
+ })+(n?txt(x,133,n+'개'):'');
  const wave=fn=>path('M'+Array.from({length:285},(_,i)=>(i+28)+' '+(65-41*fn(i/284*Math.PI*6)).toFixed(1)).join('L'),blue,2.8);
  const axes=path('M25 12V112M19 65H323',dark,1.4)+path('M25 23H317M25 106H317',blue,1,'4 5');
  const guide=path('M82 26H251V101H82z',dark,3)+axis('M166 19V109')+path('M143 26V101M189 26V101',blue,2,'7 5');
@@ -35,7 +35,7 @@ const worksheetSketch=(()=>{
  case 'grid':case 'xor':case 'frame':{
   const rows=kind==='xor'?['A,B,Y','0,0,0','0,1,1','1,0,1','1,1,0']:kind==='frame'?[a.join(',')]:a;
   const w=316/rows[0].split(',').length,v=rows.length>3?29:37; height=rows.length*v+18;
-  d=rows.map((row,i)=>row.split(',').map((s,j)=>box(12+j*w,9+i*v,w,v,i?'#fff':light,blue)+txt(12+(j+.5)*w,14+(i+.5)*v,s,i?dark:blue,Math.min(17,Math.floor((w-5)/s.length)))).join('')).join('');
+  d=rows.map((row,i)=>row.split(',').map((s,j)=>box(12+j*w,9+i*v,w,v,i?'#fff':light,blue)+txt(12+(j+.5)*w,14+(i+.5)*v,s.replaceAll('_',' '),i?dark:blue,Math.min(17,Math.floor((w-5)/s.length)))).join('')).join('');
   alt=rows.join(' / ');break}
  case 'flow':case 'bits':{
   const w=326/a.length,on=kind==='bits';height=83;
@@ -60,8 +60,8 @@ const worksheetSketch=(()=>{
  case 'rough':d=path('M47 56l16 28 33 -57M147 56l16 28 33 -57h45M247 56l16 28 33 -57',dark,2.8)+circ(263,66,8,'none',red);alt='기본 기호와 가로선, 원을 붙인 표면 기호';break;
  case 'tol':d=box(38,18,263,90,'white',blue,6)+txt(114,79,'Ø20',dark,36)+txt(219,55,f,blue,23)+txt(219,89,g,red,23);alt='Ø20 위 '+f+' 아래 '+g;break;
  case 'thread':d=path(tooth,dark,2.3)+each(13,i=>line(55+17*i,46,76+17*i,82,blue,1.7))+axis('M31 64H309')+(f?txt(170,26,'P = '+f+' mm',red):'');alt='나사 축방향, 피치 '+(f||'미표시');break;
- case 'gear':d=ring(166,44,f)+path('M136 62a30 30 0 1 0 60 0a30 30 0 1 0 -60 0',blue,1.6,'11 4 2 4')+axis('M95 62H243')+txt(60,28,'개략도',blue,14);alt='기어 '+(f?f+'개 이':'중심과 외곽원');break;
- case 'gears':case 'trio':d=txt(55,26,'개략도',blue,14)+(kind==='trio'?ring(97,36)+ring(170,36)+ring(243,36):ring(120,33,f)+ring(198,45,g));alt='맞물린 기어의 개략도 '+a.join(', ');break;
+ case 'gear':height=f?144:126;d=ring(166,44,f)+path('M136 62a30 30 0 1 0 60 0a30 30 0 1 0 -60 0',blue,1.6,'11 4 2 4')+axis('M95 62H243')+txt(60,28,'개략도',blue,14);alt='기어 '+(f?f+'개 이':'중심과 외곽원');break;
+ case 'gears':case 'trio':height=kind==='gears'&&(f||g)?144:126;d=txt(55,26,'개략도',blue,14)+(kind==='trio'?ring(97,36)+ring(170,36)+ring(243,36):ring(120,33,f)+ring(198,45,g));alt='맞물린 기어의 개략도 '+a.join(', ');break;
  case 'spring':d=path('M42 63h30'+('l8 -24 14 48 8 -24').repeat(6)+'h35',blue,3)+(f?txt(170,24,'각각 '+f+' N/mm',red):'');alt='코일 스프링 '+(f||'');break;
  case 'sink':d=path('M43 27H112L147 62V100H43ZM297 27H228L193 62V100H297Z',dark,3)+axis('M170 8V115');alt='입구가 원뿔형으로 넓어진 구멍의 단면';break;
  case 'taper':d=path('M70 19L271 35V91L70 107ZM70 19V107')+axis('M42 63H299')+txt(37,55,'Ø36')+txt(302,55,'Ø28');alt='양끝 지름 36, 28';break;
@@ -92,7 +92,7 @@ const worksheetSketch=(()=>{
  case 'cut':d=hatch(52,28,90,72)+hatch(198,28,90,72)+axis('M170 9V117')+txt(82,21,'A–A');alt='중앙이 비어 있고 같은 방향 해칭을 한 좌우 단면';break;
  case 'arcs':d=path('M114 21A79 79 0 0 1 194 98M226 21A79 79 0 0 0 146 98',blue,2)+path('M115 100L170 43L225 100Z')+txt(115,119,'A')+txt(225,119,'B')+txt(170,32,'P');alt='점 A와 B에서 그린 같은 반지름의 원호 교점 P';break;
  case 'angle':d=path('M290 100H64L232 13')+path('M154 53A102 102 0 0 1 166 100',blue,3)+txt(48,109,'O');alt='O 중심 원호와 각의 두 변';break;
- case 'cutplan':case 'offset':d=box(59,15,222,97,light)+hole(112,69,17)+hole(235,kind==='offset'?39:69,13)+path(kind==='offset'?'M37 69H171V39H303':'M37 69H303',red,2.5,'17 4 3 4')+arr(37,69,37,26)+arr(303,kind==='offset'?39:69,303,8)+txt(170,110,'앞',blue);alt='절단선과 종이 위쪽을 향하는 화살표';break;
+ case 'cutplan':case 'offset':d=box(59,15,222,97,light)+hole(112,69,17)+hole(235,kind==='offset'?39:69,13)+path(kind==='offset'?'M37 69H171V39H303':'M37 69H303',red,2.5,'17 4 3 4')+arr(37,69,37,26)+arr(303,kind==='offset'?39:69,303,8)+txt(170,103,'앞',blue);alt='절단선과 종이 위쪽을 향하는 화살표';break;
  case 'break':d=path('M240 30H74V100H265V30H251',blue,3)+circ(246,30,18,'none',red);alt='오른쪽 위 선분의 끝점이 서로 떨어져 있는 사각형';break;
  case 'half':case 'full':case 'sine':case 'ripple':case 'pulse':case 'am':case 'fm':case 'pwm':{
   const t=Math.PI*2,fn=({half:x=>Math.max(0,Math.sin(x)),full:x=>Math.abs(Math.sin(x)),sine:Math.sin,ripple:x=>.74+.13*Math.abs(Math.sin(x)),pulse:x=>x%t<t*.25?1:0,am:x=>(.6+.35*Math.sin(x))*Math.sin(x*8),fm:x=>Math.sin(4*x+2.7*Math.sin(x)),pwm:x=>x%t<t*(.22+.23*Math.floor(x/t))?1:0})[kind];
@@ -105,7 +105,7 @@ const worksheetSketch=(()=>{
  case 'nozzle':d=path('M168 0V30M75 106H275',dark,9)+box(132,24,72,31,sun)+path('M143 55L168 82L193 55Z',red,3)+path('M168 82V97H98',mint,5);alt='위쪽 필라멘트 공급부, 노즐과 바닥판';break;
  case 'mesh':d=path('M75 35H205V113H75ZM75 35L130 11H260V89L205 113M205 35L260 11M75 35L205 113M75 35L260 11M205 35L260 89',blue,2);alt='평평한 면을 삼각형들로 나눈 모형';break;
  case 'over':d=box(64,22,212,25,light)+box(146,47,48,62,light)+path('M54 110H286')+path('M89 48V108M117 48V108M224 48V108M252 48V108',red,2,'3 4');alt='T자 돌출부와 아래 공간';break;
- case 'cool':d=path('M41 13V103H308')+path('M41 25H129L175 97',blue,3)+path('M129 25L291 97',red,3)+txt(147,94,'A',blue)+txt(288,78,'B',red)+txt(276,121,'시간')+txt(21,22,'온도',dark,13);alt='냉각선 A가 B보다 가파르게 하강';break;
+ case 'cool':d=path('M41 13V103H308')+path('M41 25H129L175 97',blue,3)+path('M129 25L291 97',red,3)+txt(147,94,'A',blue)+txt(288,78,'B',red)+txt(276,119,'시간',dark,14)+txt(21,22,'온도',dark,13);alt='냉각선 A가 B보다 가파르게 하강';break;
  case 'vernier':d=box(25,13,295,46,light)+each(25,i=>line(36+i*11,59,36+i*11,i%5?44:34))+each(21,i=>line(94.3+i*10.45,61,94.3+i*10.45,i===6?88:79,i===6?red:blue))+txt(91,30,'18')+txt(94,103,'0')+txt(157,107,'6',red);alt='본척 18, 아들자 여섯째 일치';break;
  case 'load':d=path('M38 75H300',blue,9)+path('M90 80l-16 28h32zM193 80l-16 28h32z')+arr(278,13,278,68);alt='두 지지점의 오른쪽 바깥 하중';break;
  case 'rivets':d=box(38,33,264,61,light)+each(5,i=>hole(70+i*50,63,11));alt='일렬의 리벳 다섯 개';break;
@@ -114,7 +114,7 @@ const worksheetSketch=(()=>{
  case 'leftviews':case 'viewsfront':{
   const left=kind==='leftviews';
   d=box(113,10,111,41,light)+box(113,63,111,53)+box(left?17:236,63,84,53,light)
-   +txt(168,36,left?'㉠':'평면도')+txt(168,95,'정면도')+txt(left?59:278,95,left?'㉡':'우측면도')
+   +txt(168,36,left?'㉠':'평면도')+txt(168,95,'정면도')+txt(left?59:285,95,left?'㉡':'우측면도',dark,left?16:13)
    +(left?'':path('M236 78h12v16h-12',red,4));
   alt=left?'정면도 위 ㉠, 왼쪽 ㉡':'정면도 오른쪽의 우측면도 왼편에 홈 표시';break}
  case 'keyway':
@@ -135,8 +135,8 @@ const worksheetSketch=(()=>{
   d=each(3,i=>box(14+i*111,12,88,40,light,blue,6)+txt(58+i*111,38,a[i]))+arr(102,32,125,32)+arr(213,32,236,32)
    +path('M280 52V95H227',mint,2.4)+box(126,77,101,38,sun,mint,5)+txt(176,102,a[3])+arr(166,77,166,52,mint);alt=a.join(' → ')+'에서 두 번째 칸으로 되먹임';break;
  case 'parallel':
-  d=path('M12 61H31M91 61H100M160 61H171M180 61H198V35H218M198 61V96H218M278 35H299V96H278M299 61H328')
-   +contact(61,61)+contact(130,61)+contact(248,35)+contact(248,96)+txt(61,38,'PB1')+txt(130,38,'PB2')+txt(248,18,'PB1',dark,14)+txt(248,117,'PB2',dark,14)+txt(95,99,'직렬',blue)+txt(247,70,'병렬',blue);alt='PB1과 PB2가 왼쪽에서는 직렬, 오른쪽에서는 병렬';break;
+  d=path('M12 61H31M91 61H100M160 61H171M180 61H198V38H218M198 61V87H218M278 38H299V87H278M299 61H328')
+   +contact(61,61)+contact(130,61)+contact(248,38)+contact(248,87)+txt(61,38,'PB1')+txt(130,38,'PB2')+txt(248,19,'PB1',dark,14)+txt(248,119,'PB2',dark,14)+txt(95,99,'직렬',blue)+txt(247,68,'병렬',blue,14);alt='PB1과 PB2가 왼쪽에서는 직렬, 오른쪽에서는 병렬';break;
  case 'five':
   d=box(83,29,87,68,light)+box(170,29,87,68)+arr(126,96,98,30,blue)+arr(155,30,155,96,blue)+arr(213,96,242,30,blue)+arr(185,30,185,96,blue)
    +path('M98 28v-9M155 28v-9M98 82v24M91 82h14M126 97v9M155 97v9M242 97v-15h-7m7 0h7')
@@ -154,11 +154,11 @@ const worksheetSketch=(()=>{
  case 'compare':
   d=box(29,32,123,77,light)+box(190,32,123,77,light)+hole(93,70,18)+path('M235 32V109M271 32V109',dark,2,'6 4')+axis('M253 21V118')+txt(91,23,'A')+txt(251,23,'B');alt='A에는 구멍 원, B에는 구멍의 평행 파선';break;
  case 'cross':
-  d=txt(86,24,'A')+txt(256,24,'B')+path('M29 40L144 105M193 69H275',dark,3)+path('M29 105L144 40M226 69H318',red,2,'7 4');alt='A는 한 점에서 교차, B는 일부 구간이 같은 위치';break;
+  d=txt(86,24,'A')+txt(256,24,'B')+path('M29 69H144M193 69H275',dark,3)+path('M87 34V110M226 69H318',red,2,'7 4');alt='A는 한 점에서 교차, B는 일부 구간이 같은 위치';break;
  case 'overlap':
   d=path('M26 61H314',blue,2,'8 5')+path('M112 61H228',dark,4)+path('M112 37V88 M228 37V88',red,1.3)+txt(170,110,'중앙');alt='가운데만 일치한 실선과 파선';break;
  case 'round12':
-  d=path('M43 104V23H244Q278 23 278 57V104Z',dark,3)+hole(112,64,23)+arr(159,37,133,54)+txt(186,44,'Ø12')+arr(303,18,270,34)+txt(307,52,'R6');alt='원형 구멍 Ø12, 바깥 모서리 R6';break;
+  d=path('M43 104V23H255A23 23 0 0 1 278 46V104Z',dark,3)+hole(112,64,23)+arr(159,37,133,54)+txt(186,44,'Ø12')+arr(303,15,273,32)+txt(307,52,'R6');alt='원형 구멍 Ø12, 바깥 모서리 R6';break;
  case 'chain':
   d=each(3,i=>line(56+114*i,28,56+114*i,96,blue,1.4)+txt(56+114*i,115,'ABC'[i]))+each(2,i=>txt(113+114*i,48,25)+arr(113+114*i,61,56+114*i,61)+arr(113+114*i,61,170+114*i,61));alt='A부터 B까지 25, B부터 C까지 25';break;
  case 'female':
@@ -215,8 +215,8 @@ const worksheetSketch=(()=>{
  case 'ash':case 'wafer':{
   const after=kind==='ash';
   d=box(37,82,174,28,light)+txt(124,102,'Si')+box(37,57,after?61:174,25,sun)+box(150,57,61,25,sun)
-   +box(after?37:98,32,after?61:52,25,'#bcebdd')+txt(124,22,'B')+txt(276,50,'감광액',mint)+txt(276,75,'산화막',red)
-   +line(after?98:150,44,237,44,mint,1.2,'4 4')+line(211,69,237,69,red);alt=after?'산화막 일부 위에 감광액이 남은 단면':'가운데 B 구간의 산화막 위에 감광액이 남아 있는 단면';break}
+   +box(after?37:98,32,after?61:52,25,'#bcebdd')+(after?box(150,32,61,25,'#bcebdd'):txt(124,22,'B'))+txt(276,50,'감광액',mint)+txt(276,75,'산화막',red)
+   +line(after?211:150,44,237,44,mint,1.2,'4 4')+line(211,69,237,69,red);alt=after?'산화막 일부 위에 감광액이 남은 단면':'가운데 B 구간의 산화막 위에 감광액이 남아 있는 단면';break}
  case 'signs':
   d=path('M95 21L46 104H144Z','#9c630a',5)+txt(95,88,'!',dark,38)+circ(239,64,42,'white',red)+line(209,34,269,94,red,6);alt='느낌표가 든 삼각형과 대각선이 있는 원';break;
  case 'tee':
