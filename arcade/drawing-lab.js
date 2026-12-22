@@ -147,3 +147,47 @@ function dlShortcuts(list,key){
  }).join('');
  return '<nav class="dlQuick"><strong>도면 실습</strong>'+links+'</nav>'
 }
+
+// 아카데미에서 사용하던 네 훈련과 시험을 원래 저장소 그대로 게임 안에서 연다.
+const dlAcademyUnits=[['app4','양식·척도',4],['app3','선의 종류',5],['app1','치수 읽기',5],['app2','기계요소',4],['final','종합시험',30]];
+function dlAcademy(){
+ let data={};
+ try{data=JSON.parse(localStorage.getItem('domyeon_master_v1'))||{}}catch{}
+ const labels=dlAcademyUnits.map(([key,name,max])=>{
+  const saved=data.modes?.[key.replace('app','a')],exam=key==='final';
+  const count=Array.isArray(saved)?saved.slice(0,max).filter(Boolean).length:0;
+  const best=Number.isInteger(data.finalBest)?Math.max(0,Math.min(max,data.finalBest)):0;
+  const done=exam?data.finalPassed:count===max;
+  const status=exam?(done?'✓ 합격 · ':'')+(best?'최고 '+best+'/30':'30문제 · 21개 합격'):done?'✓ 완료':count+' / '+max+'단계';
+  return '<button type="button" data-workshop="'+key+'"><b>'+name+'</b><small>'+status+'</small></button>'
+ }).join('');
+ return '<section class="dlAcademy"><div><strong>부서 훈련 · 종합시험</strong><small>이 기기의 아카데미 기록 · 순서 없이 도전</small></div><div class="dlSeries">'+labels+'</div></section>'
+}
+document.addEventListener('click',function(event){
+ const button=event.target.closest?.('button[data-workshop]');
+ if(!button||document.getElementById('dlWorkshop'))return;
+ const unit=dlAcademyUnits.find(([id])=>id===button.dataset.workshop);if(!unit)return;
+ const target=new URL('/domyeon-master/',location.href);
+ const params=new URLSearchParams(location.search);
+ target.searchParams.set('academy',unit[0]);
+ if(/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec(?:\?|$)/.test(params.get('rc')||'')){
+  for(const k of ['rc','sec','fixcls','cls','max','grade','dept'])if(params.has(k))target.searchParams.set(k,params.get(k));
+ }
+ if(params.get('fix')==='1')target.searchParams.set('fix','1');
+ const popup=document.createElement('dialog');popup.id='dlWorkshop';popup.setAttribute('aria-label',unit[1]);
+ const nav=document.createElement('div'),close=document.createElement('button'),title=document.createElement('b'),frame=document.createElement('iframe');
+ close.type='button';close.textContent='게임으로 돌아가기';title.textContent=unit[1];
+ frame.title='기초 제도 '+unit[1];frame.src=target.href;
+ nav.append(title,close);popup.append(nav,frame);document.body.append(popup);
+ const exit=()=>popup.close();
+ const recv=e=>{if(e.origin===location.origin&&e.source===frame.contentWindow&&e.data?.action==='drawing-workshop-return')exit()};
+ close.onclick=exit;
+ popup.onclose=()=>{
+  window.removeEventListener('message',recv);window.removeEventListener('hashchange',exit);popup.remove();
+  const collection=document.querySelector('.dlAcademy');
+  if(collection){collection.outerHTML=dlAcademy();document.querySelector('.dlAcademy [data-workshop="'+unit[0]+'"]')?.focus({preventScroll:true})}
+  else button.focus({preventScroll:true})
+ };
+ window.addEventListener('message',recv);window.addEventListener('hashchange',exit);
+ popup.showModal()
+});

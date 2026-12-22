@@ -98,6 +98,7 @@ function subjectMenu(list,groups,cards,f,cardCount=groups.size){
  const activities=activityStrip(null),past=retroHistory(k,p,list)+historyLinks(f,list,k);
  return `<div class="sectionTitle subjectTitle"><h1>${esc(title)}</h1><div class="row">${quick}${links}</div></div>
  <div class="islandBar" style="--tone:${WORLDS[part][4]}"><strong>${WORLDS[part][1]}</strong><small>분야 레벨 ${level(account)}</small>${recent}</div>${controls}
+ ${k==='drafting'?dlAcademy():''}
  ${list.some(e=>e.scope===k)?fxLocker(p):''}
  ${gameProgress(list)}${dlShortcuts(list,k)}
  <div class="sectionTitle"><h2>수업 단원 선택 <small>${cardCount===groups.size?cardCount+"개":cardCount+"묶음 · "+groups.size+"단원"}</small></h2><input id="soloFilter" aria-label="단원 또는 장 검색" type="search" placeholder="단원 또는 장 검색"></div>

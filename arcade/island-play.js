@@ -17,9 +17,9 @@ function islandValid(x){
 }
 function validIslandRun(r){
  const vector=(a,n,max)=>Array.isArray(a)&&a.length===n&&a.every(i=>natural(i,max));
- return validBench(r.bench)&&fxValidRun(r.fx)&&r.island===true&&fieldSid(r.sid)&&['h1','h2','h3'].includes(r.tier)&&[4,8].includes(r.count)&&validPracticeRun(r)&&!r.lab&&r.deck&&
+ return validBench(r.bench)&&fxValidRun(r.fx)&&r.island===true&&fieldSid(r.sid)&&['h1','h2','h3'].includes(r.tier)&&[4,8,12,16].includes(r.count)&&validPracticeRun(r)&&!r.lab&&r.deck&&
  natural(r.seed,0xffffffff)&&natural(r.ver,0xffffffff)&&natural(r.i,r.count-1)&&natural(r.d,2)&&natural(r.s,2)&&r.mode===0&&
- vector(r.queue,r.count,7)&&vector(r.towers,3,9)&&vector(r.cards,3,5)&&natural(r.pet,2)&&natural(r.enemy,2)&&natural(r.charge,9)&&
+ vector(r.queue,r.count,r.count-1)&&vector(r.towers,3,r.count+1)&&vector(r.cards,3,5)&&natural(r.pet,2)&&natural(r.enemy,2)&&natural(r.charge,9)&&
  [r.hp,r.foe,r.max,r.points,r.focus,r.peak,r.combo,r.active,r.cool,r.hits,r.reward].every(v=>natural(v,9999))&&
  typeof r.acted==='boolean'&&typeof r.log==='string'&&r.log.length<300&&natural(r.startedAt,1e14)&&
  Array.isArray(r.answers)&&r.answers.length===r.count&&r.answers.every((n,i)=>i>r.i?n===-1:natural(n,4)||n===-1&&i===r.i&&!r.acted)&&
@@ -61,6 +61,14 @@ function soTier(e,level){
 function findIslandRun(p,sid,tier){
  return [p.island?.run,...(p.island?.recent||[])].find(r=>r?.sid===sid&&r.tier===tier)
 }
+const drawingCourses=['drafting','projection','drawing-symbols','cad'];
+function dlLongGames(k,tier){
+ if(!drawingCourses.includes(k))return '';
+ const prepared=applySchoolPack(so.pack,k,tier);
+ if(!prepared)return '';
+ const total=practicePool(prepared).rows.length;
+ return [12,16].filter(n=>n<=total).map(n=>soloButton('i-start',n,n+'문제')).join('')
+}
 function islandLaunch(e,level){
  const site=factorySite(e),k=e.scope,{k:part,p}=islandContext(k),[name,title,type,help]=WORLDS[part];
  const tier=soTier(e,level),saved=findIslandRun(profiles[k],e.sid,tier)||profiles[k].island?.run,here=saved?.sid===e.sid;
@@ -71,7 +79,7 @@ function islandLaunch(e,level){
  <div class="islandPick"><div class="row"><span>학습 난이도</span><div class="levelTabs">${['h1','h2','h3'].map(t=>'<a href="'+islandPath(k,e.sid,t)+'" '+(tier===t?'aria-current="page"':'')+'>'+tierName(t)+'</a>').join('')}</div></div>
  <p>${site?site.mission:help}</p>${bwInfo(e)}<div class="row">
  ${showRun?'<a class="prime" href="'+path+'">'+(saved.prize?'완주 결과 보기':'이어서 하기 · '+(saved.i+1)+'/'+saved.count)+' ›</a>':''}
- ${soloButton('i-start',4,showRun?'4문제 새 판':'게임 시작 · 4문제',showRun?'':'prime')}${soloButton('i-start',8,'8문제')}
+ ${soloButton('i-start',4,showRun?'4문제 새 판':'게임 시작 · 4문제',showRun?'':'prime')}${soloButton('i-start',8,'8문제')}${dlLongGames(k,tier)}
  </div><small>이 장에서 출발해 과목 문제로 이어져요. ${saved&&!saved.prize&&!same?'<a href="'+islandPath(k,saved.sid,saved.tier)+'">진행 중인 판으로 ›</a>':''}</small></div></section>${site?fxLocker(profiles[k]):''}`
 }
 function islandRunOK(pack,r){
@@ -97,7 +105,7 @@ function islandPage(){
   const score=islandScore(pack,r);
   return head+`<section class="sCard fFinal"><div><p class="eyebrow">${WORLDS[part][1]} · ${tierName(r.tier)}</p><h1>${r.hp&&!r.foe?'전투 승리':'학습 완주'}　${score.score}점</h1></div>
   <div class="fResult"><b>첫 답 ${score.correct} / ${r.count}</b><b>최고 ${r.peak}연속</b><span>동료 경험치 +${r.prize} · 부품 +${r.loot}</span></div>
-  ${fxResult(p,e,r)}${bwRecap(r,e)}${gameResultLinks(e,r)}${r.fx?fxLocker(p):''}${schoolReview(pack,r)}
+  ${fxResult(p,e,r)}${bwRecap(r,e)}${gameResultLinks(e,r)}${k==='drafting'?'<button type="button" data-workshop="final">종합시험 · 30문제 ›</button>':''}${r.fx?fxLocker(p):''}${schoolReview(pack,r)}
   <div class="row">${score.wrong.length?soloButton('r-review',0,'오답만 다시 풀기','prime'):''}${soloButton('i-start',r.count,'한 판 더')}${tag('복습 · 다른 게임',k+'/field/'+e.sid+'/more')}</div>
   ${so.mended?'<small>오답 복습 완료 · 첫 점수는 유지됩니다.</small>':''}</section>`
  }
@@ -114,11 +122,11 @@ function islandAct(cmd,n,mask=0){
  const {k,p,pack,hash}=so;if(!pack||!['field','main'].includes(so.mode))return;
  const world=islandContext(k),part=world.k,account=world.p,current=p.island?.run,r=so.mode==='main'?findIslandRun(p,pack.e.sid,so.lev):current;
  if(cmd==='i-start'){
-  if(![4,8].includes(n))return;
+  if(![4,8].includes(n)&&!(drawingCourses.includes(k)&&[12,16].includes(n)))return;
   const tier=soTier(pack.e,so.lev);
   if(current&&!current.prize&&!confirm('이 과목의 대표 게임에 진행 중인 판이 있어요. 새 판으로 바꿀까요? 완료 기록은 유지돼요.'))return;
   const prepared=pack.tier===tier?pack:applySchoolPack(pack,k,tier);
-  if(!prepared)return;
+  if(!prepared||n>8&&n>practicePool(prepared).rows.length)return;
   const holder=p.island??={won:{}};
   const started=islandNew(prepared,n);
   holder.recent=[current,...(holder.recent||[])].filter(v=>v?.prize&&(v.sid!==started.sid||v.tier!==tier)).slice(0,4);

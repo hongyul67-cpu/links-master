@@ -49,3 +49,19 @@
  #bwBoard .dlTools button{font-size:13px;min-height:36px}
  .dlQuick strong{width:100%}.dlQuick a{font-size:14px;padding:8px;flex:1;text-align:center}
 }
+
+.dlAcademy{border:1px solid #518b95;border-radius:15px;padding:13px;background:#102b39;margin:12px 0;color:#f0ffff}
+.dlAcademy>div:first-child{display:flex;gap:6px 15px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin:0 0 10px}
+.dlAcademy small{color:#c4dbde;line-height:1.45}
+.dlSeries{display:grid;gap:7px;grid-template-columns:repeat(4,1fr) minmax(148px,1.3fr)}
+.dlSeries button{background:#1d4052;display:grid;gap:5px;min-width:0;color:#fff;border:1px solid #477184;line-height:1.3;padding:11px 4px;border-radius:10px;cursor:pointer}
+.dlSeries button:last-child{background:#7eedd0;color:#103636;border-color:#a7f8de}
+.dlSeries button:last-child small{color:#143736}
+.dlSeries button:is(:hover,:focus-visible){outline:2px solid #ffce76}
+#dlWorkshop{padding:0;width:min(1100px,98vw);height:96dvh;max-width:98vw;max-height:96dvh;border:1px solid #5e92a6;border-radius:15px;background:#0f293b;color:#fff;overflow:hidden}
+#dlWorkshop[open]{display:flex;flex-direction:column}
+#dlWorkshop::backdrop{background:#031423dc}
+#dlWorkshop>div{display:flex;align-items:center;justify-content:space-between;padding:7px 12px;flex-wrap:wrap}
+#dlWorkshop iframe{border:none;display:block;width:100%;min-height:0;flex:1;background:#fff}
+body:has(#dlWorkshop[open]){overflow:hidden}
+@media(max-width:720px){.dlSeries{grid-template-columns:repeat(2,minmax(0,1fr))}.dlSeries button:last-child{grid-column:1/-1}.dlSeries button{padding:9px 3px}#dlWorkshop{max-width:100vw;width:100vw;max-height:100dvh;height:100dvh;border-radius:0}}

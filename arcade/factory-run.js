@@ -8,7 +8,7 @@ function fxValidData(a){
   &&Object.entries(a.marks).every(([key,n])=>/^(0|[1-9]\d{0,2})$/.test(key)&&key<600&&natural(n,3)&&n>0)
 }
 function fxValidRun(f){
- return f==null||f&&natural(f.u,599)&&(f.kind==null||['forge','pulse','port'].includes(f.kind)&&natural(f.wave,2)&&natural(f.defense||0,4)&&typeof f.boss==='boolean')&&natural(f.rank,5)&&natural(f.chip,2)&&natural(f.blocks,8)
+ return f==null||f&&natural(f.u,599)&&(f.kind==null||['forge','pulse','port'].includes(f.kind)&&natural(f.wave,2)&&natural(f.defense||0,4)&&typeof f.boss==='boolean')&&natural(f.rank,5)&&natural(f.chip,2)&&natural(f.blocks,16)
   &&(f.move==null||natural(f.move,2))&&(f.reward==null||natural(f.reward,99)&&natural(f.to,5)&&natural(f.stars,3)&&natural(f.best,3))
 }
 function fxStats(p){

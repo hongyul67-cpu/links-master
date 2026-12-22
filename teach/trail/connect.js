@@ -227,11 +227,44 @@
     'main article>button.trail-button{width:100%;margin:7px 0 2px;min-height:42px}',
     '.top nav button.trail-button{margin:0;min-height:32px;padding:5px 8px}',
     '@media(max-width:480px){#bp #bp-head button.trail-button{font-size:12px;padding:4px 6px}#bp #bp-head{column-gap:5px}#bp #bp-head #bp-sheet-button,#bp #bp-head #bp-order-head{padding-inline:6px!important}}',
+    'button.draw-example,#bp #bp-head button.draw-example{display:inline-flex;align-items:center;cursor:pointer;font:700 14px/1.35 "Malgun Gothic",system-ui,sans-serif;min-height:34px;min-width:0;white-space:nowrap;border:1px solid #edc879;border-radius:9px;background:#fff0c5;color:#653507;padding:6px 10px;margin:2px 5px;box-shadow:none}',
+    '#bp #bp-head button.draw-example{float:right;margin:0 0 2px 7px}#bp #bp-head button.draw-example[hidden]{display:none!important}button.draw-example:focus-visible{outline:3px solid #14655e}',
+    '@media(max-width:1040px){#bp #bp-head:has(.draw-example:not([hidden])){flex-wrap:wrap;row-gap:4px}#bp #bp-head:has(.draw-example:not([hidden]))>div:first-child{flex:1 1 100%!important}}',
+    '@media print{button.draw-example,#drawing-talk-host{display:none!important}}',
     '@media print{button.trail-button,#course-trail{display:none!important}}'
   ].join('\n');
   function trigger(id,txt,info){
     const b=btn(txt,e=>{e.preventDefault();e.stopPropagation();open(id,b,info?.());},'trail-button');
     b.dataset.trail=id;return b;
+  }
+  // 원래 장의 식별자를 사용하므로, 수업 순서나 퀴즈·과제에는 장이 추가되지 않는다.
+  function attachExample(subject,sheet,mod){
+    if(!['drafting','projection','drawing-symbols','cad'].includes(subject))return;
+    function make(moduleMode){
+      const b=btn('수업 예시',async event=>{
+        event.preventDefault();event.stopPropagation();
+        if(b.disabled)return;
+        const slide=moduleMode?'*':sheet.dataset.trailSlide;
+        b.disabled=true;
+        try{
+          const api=await import(new URL('drawing-talk.js?v=1',base).href);
+          await api.showExample(b,here,slide,()=>get('drawing-talk'));
+          b.textContent='수업 예시';
+        }catch{b.textContent='예시 다시 열기'}
+        finally{b.disabled=false}
+      },'draw-example');
+      b.setAttribute('aria-haspopup','dialog');
+      return b
+    }
+    if(sheet){
+      let b=$('#bp-head .draw-example');
+      if(!b){b=make(false);$('#bp-u').before(b)}
+      const hide=sheet.hidden||!sheet.dataset.trailSlide;
+      if(hide!==b.hidden)b.hidden=hide;
+    }
+    if(mod&&!$('#draw-module-example')){
+      const b=make(true);b.id='draw-module-example';mod.after(b);
+    }
   }
   function bind(){
     const entries=Object.entries(registry);
@@ -244,7 +277,7 @@
         const hit=entries.filter(([id,r])=>r[0]===path);
         for (const [id]of hit){
           const own=card.querySelector('a.go-course[href*="course='+id+'"]');
-          if(!own && !card.querySelector('.go-course:not(.arcade-link)')){
+          if(!own && !card.closest('.lessonBundle') && !card.querySelector('.go-course:not(.arcade-link)')){
             const jump=anchor('수업 열기','/links-master/semester/course-order.html?course='+id,'go-course');
             card.append(jump);
           }
@@ -280,6 +313,7 @@
       if(!match)return;
       const [id]=match;
       const sheet=$('#bp-sheet-button'),moduleOpen=$('#module-order-open');
+      attachExample(id,sheet,moduleOpen);
       if(sheet){
         let b=$('#bp-head .trail-button');
         if(!b){b=trigger(id,'🎮 연결',context);b.title='이 장의 실습과 관련 자료';sheet.after(b);}
