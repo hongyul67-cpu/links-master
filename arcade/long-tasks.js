@@ -217,7 +217,7 @@ function lessonIslandPool(pack,previous=false){
  if(!['h1','h2','h3'].includes(tier)||pack.e.pack||typeof benchRecords==='undefined')return null;
  const record=levelRecords[sid]||benchRecords[sid];
  if(!record)return null;
- const cache=previous?'previousIslandPool':'islandPool';
+ const cache=previous==='skill01'?'skillOnePool':previous?'previousIslandPool':'islandPool';
  if(pack[cache]?.tier===tier&&pack[cache].sid===sid)return pack[cache];
  const base=practicePool(pack);
  if(!pack.pagePool||base.book)return null;
@@ -234,8 +234,10 @@ function lessonIslandPool(pack,previous=false){
  }
  if(!opening.every(q=>q.unit===unit&&q.slide===slide&&q.lesson===3))return null;
  const earlier=opening.concat(longExercises(record,related,grade).map(annotate));
- const rows=previous?earlier:revisedLessonRows(record,grade,earlier,annotate);
- const sig=intSeed((previous?'island16a|':'skill01|')+sid+'|'+tier+'|'+JSON.stringify(rows.map(q=>[q.prompt,q.choices,q.answer,q.cond,q.table])));
+ const version=previous===true?'island16a':previous==='skill01'?'skill01':'skill02';
+ const first=previous===true?earlier:revisedLessonRows(record,grade,earlier,annotate);
+ const rows=previous?first:refinedSkillRows(record,grade,first,annotate);
+ const sig=intSeed(version+'|'+sid+'|'+tier+'|'+JSON.stringify(rows.map(q=>[q.prompt,q.choices,q.answer,q.cond,q.table])));
  return pack[cache]={sid,tier,rows,sig,book:false}
 }
 function startLessonDeck(p,pack,r,count){
@@ -245,7 +247,7 @@ function startLessonDeck(p,pack,r,count){
  // 같은 판의 네 문항은 짧게 복습할 때도 유지한다. 재도전은 열어 보지 않은 문항을 우선한다.
  const rank=new Map((seen.length===list.length?[]:seen).map((v,i)=>[v,i+1]));
  const band=i=>rank.has(i)?2+rank.get(i):i<4?0:1;
- const deck=toss(list,rand).sort((a,b)=>band(a)-band(b)).slice(0,count);
+ const deck=spreadLessonDeck(toss(list,rand).sort((a,b)=>band(a)-band(b)),pool.rows,band).slice(0,count);
  Object.assign(r,{lessonDeck:1,deck,count,answers:Array(count).fill(-1),catalog:pool.sig,section:0,cycle:r.seed,cursor:0,shuffle:true});
  return true
 }
