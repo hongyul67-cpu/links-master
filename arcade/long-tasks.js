@@ -217,7 +217,7 @@ function lessonIslandPool(pack,previous=false){
  if(!['h1','h2','h3'].includes(tier)||pack.e.pack||typeof benchRecords==='undefined')return null;
  const record=levelRecords[sid]||benchRecords[sid];
  if(!record)return null;
- const cache=previous==='skill01'?'skillOnePool':previous?'previousIslandPool':'islandPool';
+ const cache=previous==='skill02'?'firstReviewPool':previous==='skill01'?'skillOnePool':previous?'previousIslandPool':'islandPool';
  if(pack[cache]?.tier===tier&&pack[cache].sid===sid)return pack[cache];
  const base=practicePool(pack);
  if(!pack.pagePool||base.book)return null;
@@ -236,7 +236,7 @@ function lessonIslandPool(pack,previous=false){
  const earlier=opening.concat(longExercises(record,related,grade).map(annotate));
  const version=previous===true?'island16a':previous==='skill01'?'skill01':'skill02';
  const first=previous===true?earlier:revisedLessonRows(record,grade,earlier,annotate);
- const rows=previous?first:refinedSkillRows(record,grade,first,annotate);
+ const rows=previous===true||previous==='skill01'?first:refinedSkillRows(record,grade,first,annotate,previous==='skill02');
  const sig=intSeed(version+'|'+sid+'|'+tier+'|'+JSON.stringify(rows.map(q=>[q.prompt,q.choices,q.answer,q.cond,q.table])));
  return pack[cache]={sid,tier,rows,sig,book:false}
 }
