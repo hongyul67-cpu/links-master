@@ -126,11 +126,14 @@ function reviewedPool(pack,base,previous=false){
 function practicePool(pack){
  const prior=withClassQuestions(pack,reviewedPool(pack,oldPracticePool(pack)));
  const sheets=typeof withSheetQuestions==='function'?withSheetQuestions(pack,prior):prior;
- return typeof withPageDrills==='function'?withPageDrills(pack,sheets):sheets
+ const pages=typeof withPageDrills==='function'?withPageDrills(pack,sheets):sheets;
+ return typeof levelPool==='function'&&typeof levelRecords!=='undefined'?levelPool(pack,pages):pages
 }
 function restoredPool(pack,r){
  const revised=practicePool(pack),base=oldPracticePool(pack);
  if(r.catalog===revised.sig)return revised;
+ // 난이도별 문제 분리 전 시작한 판에서는 당시 네 문항의 순서를 그대로 쓴다.
+ if(pack.pagePool&&r.catalog===pack.pagePool.sig)return pack.pagePool;
  if(pack.sheetPool&&r.catalog===pack.sheetPool.sig)return pack.sheetPool;
  if(pack.withLessons&&r.catalog===pack.withLessons.sig)return pack.withLessons;
  if(r.catalog===base.sig||base.book)return base;
