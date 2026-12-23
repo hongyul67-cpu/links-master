@@ -35,7 +35,8 @@ function islandNew(pack,duration){
  const {k,p}=islandContext(pack.e.scope),d=Number(pack.tier[1])-1;
  const r=newBattle(p,k,ramp(duration),false,d,p.s,0);
  Object.assign(r,{island:true,tier:pack.tier,stage:1,lab:false,seed:Math.floor(Math.random()*4294967296),sid:pack.e.sid,ver:pack.ver,start:r.startedAt,practice:[],retries:0});
- choosePractice(profiles[pack.e.scope],pack,r,duration);
+ const student=profiles[pack.e.scope];
+ if(!startLessonDeck(student,pack,r,duration))choosePractice(student,pack,r,duration);
  fxStart(pack,r,p);bwInit(pack,r);
  // 실습 기록이 차지할 자리에는 우선순위가 낮은 문제부터 보관한다.
  // 미출제 전용 문제는 실제로 보이는 1번과 실습 직후 자리부터 채운다.
@@ -65,7 +66,7 @@ function findIslandRun(p,sid,tier){
 function classLongGames(k,tier){
  const prepared=applySchoolPack(so.pack,k,tier);
  if(!prepared)return '';
- const total=practicePool(prepared).rows.length;
+ const total=(lessonIslandPool(prepared)||practicePool(prepared)).rows.length;
  return [12,16].filter(n=>n<=total).map(n=>soloButton('i-start',n,n+'문제')).join('')
 }
 function islandLaunch(e,level){
@@ -79,7 +80,7 @@ function islandLaunch(e,level){
  <p>${site?site.mission:help}</p>${bwInfo(e)}<div class="row">
  ${showRun?'<a class="prime" href="'+path+'">'+(saved.prize?'완주 결과 보기':'이어서 하기 · '+(saved.i+1)+'/'+saved.count)+' ›</a>':''}
  ${soloButton('i-start',4,showRun?'4문제 새 판':'게임 시작 · 4문제',showRun?'':'prime')}${soloButton('i-start',8,'8문제')}${classLongGames(k,tier)}
- </div><small>${e.pack?'':typeof pageDrills!=='undefined'&&pageDrills[e.sid]?'이 장 전용 4문제 · 안 본 문제부터 출제합니다. 실습 후에는 방금 한 실습 문제도 나옵니다. ':'수업에서 푼 문제를 먼저 고릅니다. '}한 바퀴 동안 본 문제를 빼고 무작위로 출제합니다. ${saved&&!saved.prize&&!same?'<a href="'+islandPath(k,saved.sid,saved.tier)+'">진행 중인 판으로 ›</a>':''}</small></div></section>${site?fxLocker(profiles[k]):''}`
+ </div><small>${!e.pack&&(levelRecords[e.sid]||benchRecords[e.sid])?'기초·적용·심화마다 다른 16문제 · 같은 난이도에서는 안 본 문제부터 나옵니다.'+(bwRequired(e)?' 실습 뒤에는 실습 기록 문제도 나옵니다.':''):'한 바퀴 동안 본 문제를 빼고 무작위로 출제합니다.'} ${saved&&!saved.prize&&!same?'<a href="'+islandPath(k,saved.sid,saved.tier)+'">진행 중인 판으로 ›</a>':''}</small></div></section>${site?fxLocker(profiles[k]):''}`
 }
 function islandRunOK(pack,r){
  return !!r&&r.sid===pack.e.sid&&r.ver===pack.ver&&r.tier===pack.tier&&practiceCompatible(pack,r)&&bwCompatible(pack,r)
@@ -126,7 +127,7 @@ function islandAct(cmd,n,mask=0){
   const tier=soTier(pack.e,so.lev);
   if(current&&!current.prize&&!confirm('이 과목의 대표 게임에 진행 중인 판이 있어요. 새 판으로 바꿀까요? 완료 기록은 유지돼요.'))return;
   const prepared=pack.tier===tier?pack:applySchoolPack(pack,k,tier);
-  if(!prepared||n>8&&n>practicePool(prepared).rows.length)return;
+  if(!prepared||n>8&&n>(lessonIslandPool(prepared)||practicePool(prepared)).rows.length)return;
   const holder=p.island??={won:{}};
   const started=islandNew(prepared,n);
   holder.recent=[current,...(holder.recent||[])].filter(v=>v?.prize&&(v.sid!==started.sid||v.tier!==tier)).slice(0,4);

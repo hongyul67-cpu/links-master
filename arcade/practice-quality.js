@@ -130,6 +130,10 @@ function practicePool(pack){
  return typeof levelPool==='function'&&typeof levelRecords!=='undefined'?levelPool(pack,pages):pages
 }
 function restoredPool(pack,r){
+ if(r.island&&r.lessonDeck===1){
+  const course=lessonIslandPool(pack);
+  if(course&&course.sig===r.catalog)return course
+ }
  const revised=practicePool(pack),base=oldPracticePool(pack);
  if(r.catalog===revised.sig)return revised;
  // 난이도별 문제 분리 전 시작한 판에서는 당시 네 문항의 순서를 그대로 쓴다.

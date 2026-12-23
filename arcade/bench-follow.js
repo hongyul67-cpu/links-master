@@ -1,6 +1,8 @@
 'use strict';
 // 시운전 때의 주소, 포트, 수치로 후속 문제를 다시 만든다. 오답 복습과 채점에도 같은 회차를 사용한다.
 function bwFollow(pack,r,i){
+ // 선택 실습을 해도 이 장의 난이도별 문제를 공통 실습 문항으로 교체하지 않는다.
+ if(r.lessonDeck===1&&!r.bench.required)return null;
  const p=bwPuzzle(pack,{...r,bench:{...r.bench,at:i-1}});
  const rand=rnd(intSeed([r.seed,i,'report'].join('/')));
  function question(prompt,cond,choices,answer,ex,table){
