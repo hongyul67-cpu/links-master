@@ -133,6 +133,8 @@ function restoredPool(pack,r){
  if(r.island&&r.lessonDeck===1){
   const course=lessonIslandPool(pack);
   if(course&&course.sig===r.catalog)return course
+  const before=lessonIslandPool(pack,true);
+  if(before&&before.sig===r.catalog)return before
  }
  const revised=practicePool(pack),base=oldPracticePool(pack);
  if(r.catalog===revised.sig)return revised;

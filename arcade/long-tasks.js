@@ -212,12 +212,13 @@ function longExercises(record,related,grade){
  return result
 }
 
-function lessonIslandPool(pack){
+function lessonIslandPool(pack,previous=false){
  const {sid,u:unit,i:slide}=pack.e,tier=pack.tier;
  if(!['h1','h2','h3'].includes(tier)||pack.e.pack||typeof benchRecords==='undefined')return null;
  const record=levelRecords[sid]||benchRecords[sid];
  if(!record)return null;
- if(pack.islandPool?.tier===tier&&pack.islandPool.sid===sid)return pack.islandPool;
+ const cache=previous?'previousIslandPool':'islandPool';
+ if(pack[cache]?.tier===tier&&pack[cache].sid===sid)return pack[cache];
  const base=practicePool(pack);
  if(!pack.pagePool||base.book)return null;
  const grade=Number(tier[1]),related=relatedTables[tableBySlide[sid]];
@@ -232,9 +233,10 @@ function lessonIslandPool(pack){
    grade===2?[core[0],...items.slice(1,4).map(annotate)]:items.slice(4).map(annotate)
  }
  if(!opening.every(q=>q.unit===unit&&q.slide===slide&&q.lesson===3))return null;
- const rows=opening.concat(longExercises(record,related,grade).map(annotate));
- const sig=intSeed('island16a|'+sid+'|'+tier+'|'+JSON.stringify(rows.map(q=>[q.prompt,q.choices,q.answer,q.cond,q.table])));
- return pack.islandPool={sid,tier,rows,sig,book:false}
+ const earlier=opening.concat(longExercises(record,related,grade).map(annotate));
+ const rows=previous?earlier:revisedLessonRows(record,grade,earlier,annotate);
+ const sig=intSeed((previous?'island16a|':'skill01|')+sid+'|'+tier+'|'+JSON.stringify(rows.map(q=>[q.prompt,q.choices,q.answer,q.cond,q.table])));
+ return pack[cache]={sid,tier,rows,sig,book:false}
 }
 function startLessonDeck(p,pack,r,count){
  const pool=lessonIslandPool(pack);
