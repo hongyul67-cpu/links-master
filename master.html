@@ -301,16 +301,13 @@
   #vaultBtn:hover,#vault button:hover,#vaultList a:hover{border-color:#c4adff}
   #vaultBtn[hidden],#vault [hidden]{display:none!important}
   body:has(#vault[open]){overflow:hidden}
-  #vault{width:min(420px,94vw);max-width:none;max-height:88dvh;background:var(--card);color:var(--tx);border:1px solid #4a5671;border-radius:18px;padding:0;box-shadow:0 24px 80px #0008;word-break:keep-all;overflow-wrap:anywhere}
+  #vault{width:min(720px,94vw);max-width:none;max-height:88dvh;background:var(--card);color:var(--tx);border:1px solid #4a5671;border-radius:18px;padding:0;box-shadow:0 24px 80px #0008;word-break:keep-all;overflow-wrap:anywhere}
   #vault::backdrop{background:#070c19ce}
-  #vault:has(#vaultList:not([hidden])){width:min(720px,94vw)}
   #vault header{position:sticky;top:0;background:var(--card);display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
   #vault h2{font-size:19px;margin:0}
-  #vaultForm,#vaultList{padding:18px 20px}
+  #vaultList{padding:18px 20px}
   #vault p{margin:0 0 14px;font-size:14px;color:#bcc9df}
-  #vaultPw{background:var(--bg);color:var(--tx);width:100%;padding:12px;font-size:16px;border:1px solid #53658c;border-radius:9px}
-  #vaultSubmit{width:100%;margin-top:12px;background:#c5b3ff!important;color:#211b35!important;min-height:44px}
-  #vaultMsg:not(:empty){margin-top:10px;color:#ffcc98;font-size:14px}
+  #vaultMsg:not(:empty){padding:18px 20px;color:#ffcc98;font-size:14px}
   #vaultList h3{font-size:14px;color:#cebfff;margin:16px 0 7px}
   #vaultList nav{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(275px,100%),1fr))}
   #vaultList a{display:block;padding:12px;background:var(--card2);border:1px solid #37486a;border-radius:10px;font-size:15px;color:var(--tx);text-decoration:none;font-weight:650}
@@ -328,7 +325,7 @@
   <div class="hubTop">
     <h1>링크 허브 <small id="hubCount"></small></h1>
     <nav aria-label="수업 길잡이"><a href="semester/course-order.html" target="_blank" rel="noopener">과목별 수업 순서 ↗</a>
-<button type="button" id="vaultBtn" hidden aria-haspopup="dialog" aria-controls="vault">🔒 개인함</button>
+<button type="button" id="vaultBtn" hidden aria-haspopup="dialog" aria-controls="vault">📂 개인함</button>
 <button id="teacherShareBtn" type="button" hidden aria-haspopup="dialog" aria-controls="teacherShare"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></svg>교사에게 공유</button>
   </nav>
   </div>
@@ -519,12 +516,7 @@
 
 <dialog id="vault" aria-labelledby="vaultTitle">
   <header><h2 id="vaultTitle">개인함</h2><button id="vaultClose" type="button">닫기</button></header>
-  <form id="vaultForm" autocomplete="off">
-    <p>개인함 전용 비밀번호를 입력하세요. 이 브라우저에 저장하지 않습니다.</p>
-    <input id="vaultPw" type="password" autocomplete="off" aria-label="개인함 비밀번호" placeholder="개인함 비밀번호" required>
-    <button id="vaultSubmit" type="submit">개인함 열기</button>
-    <div role="status" id="vaultMsg"></div>
-  </form>
+  <div role="status" id="vaultMsg"></div>
   <div id="vaultList" hidden></div>
 </dialog>
 <dialog id="teacherShare" aria-labelledby="tsTitle" aria-describedby="tsHelp">
@@ -575,7 +567,7 @@
   </div>
 </dialog>
 <script src="semester/practice/catalog.js"></script>
-<script src="lock.js?v=23534067"></script>
+<script src="lock.js?v=50e9a12c"></script>
 <!-- 남이 만든 라이브러리는 vendor/ 에 직접 담아 두고 여기서만 부릅니다.
      예전에는 cdn.jsdelivr.net 에서 받아 썼는데, 학교 망이 막으면 QR이 안 만들어졌고
      암호를 넣는 이 화면에서 남의 서버 코드가 같이 도는 것도 마음에 걸렸습니다.
@@ -1935,15 +1927,13 @@ document.getElementById("pwreset").onclick = function(){
 // 개인함은 허브 카드·즐겨찾기·공유 목록에 등록하지 않는다.
 function setupVault(){
   const get=id=>document.getElementById(id);
-  const dialog=get('vault'), form=get('vaultForm'), pw=get('vaultPw'), list=get('vaultList');
-  const msg=get('vaultMsg'), submit=get('vaultSubmit'), close=get('vaultClose');
+  const dialog=get('vault'), list=get('vaultList'), msg=get('vaultMsg'), close=get('vaultClose');
   let generation=0, timer;
   function clear(){
     generation++;
     clearTimeout(timer);
-    pw.value=''; msg.textContent=''; submit.disabled=false;
-    list.replaceChildren(); list.hidden=true; form.hidden=false;
-    close.textContent='닫기';
+    msg.textContent='';
+    list.replaceChildren(); list.hidden=true;
   }
   function lock(){
     clear();
@@ -1954,9 +1944,6 @@ function setupVault(){
     timer=setTimeout(lock,5*60*1000);
   }
   get('vaultBtn').hidden=false;
-  get('vaultBtn').onclick=()=>{
-    clear(); dialog.showModal(); pw.focus(); restartTimer();
-  };
   close.onclick=lock;
   dialog.oncancel=clear;
   dialog.addEventListener('click',e=>{
@@ -1968,19 +1955,17 @@ function setupVault(){
   for (const event of ['keydown','pointerdown','scroll','input']) dialog.addEventListener(event,restartTimer);
   document.addEventListener('visibilitychange',()=>{if(document.hidden && dialog.open) lock();});
   window.addEventListener('pagehide',lock);
-  form.onsubmit=async e=>{
-    e.preventDefault();
-    if(submit.disabled)return;
-    const request=++generation;
-    submit.disabled=true; msg.textContent='확인 중…';
+  get('vaultBtn').onclick=async ()=>{
+    clear();
+    const request=generation;
+    msg.textContent='개인함을 여는 중…';
+    dialog.showModal(); close.focus(); restartTimer();
     try{
-      const result=HubLock.unlockVault(pw.value.trim().normalize('NFC'));
-      pw.value='';
-      const items=await result;
+      const items=await HubLock.unlockVault();
       if(request!==generation || !dialog.open)return;
       const frag=document.createDocumentFragment(), groups=new Map();
       const note=document.createElement('p');
-      note.textContent='이 목록은 공유에 포함되지 않습니다. 다른 탭으로 이동하거나 5분간 사용하지 않으면 다시 잠깁니다.';
+      note.textContent='이 목록은 공유에 포함되지 않습니다. 다른 탭으로 이동하거나 5분간 사용하지 않으면 자동으로 닫힙니다.';
       frag.append(note);
       for(const t of items){
         const group=t.cat||'기타';
@@ -1998,12 +1983,11 @@ function setupVault(){
         }
         groups.get(group).append(a);
       }
-      list.replaceChildren(frag); form.hidden=true; list.hidden=false;
-      close.textContent='다시 잠그기'; close.focus(); restartTimer();
-    }catch(err){
+      msg.textContent='';
+      list.replaceChildren(frag); list.hidden=false;
+    }catch{
       if(request!==generation)return;
-      msg.textContent=err.name==='OperationError'?'개인함 비밀번호를 다시 확인하세요.':'개인함을 열지 못했습니다. 새로고침 후 다시 시도하세요.';
-      submit.disabled=false; pw.focus();
+      msg.textContent='개인함을 열지 못했습니다. 새로고침 후 다시 시도하세요.';
     }
   };
 }
@@ -2028,7 +2012,7 @@ if (typeof HubLock === "undefined") {
   verFill();                      // 버전·점검 정보 채우기
 });
 
-/* 버전 표시 — 빌드 표식(lock.js?v=23534067)과 실제 도구 수를 그대로 읽어 쓴다.
+/* 버전 표시 — 빌드 표식(lock.js?v=50e9a12c)과 실제 도구 수를 그대로 읽어 쓴다.
    숫자를 손으로 적어 두면 실제와 어긋나므로 화면에서 직접 센다.
    함수 선언이라 호이스팅되므로 위 mount 보다 늦게 적혀 있어도 된다. */
 function verFill(){

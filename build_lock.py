@@ -35,13 +35,12 @@ PRIVATE_ITER = 600_000
 
 
 KEY_PATH = os.path.join(os.path.dirname(HERE), "_weekly", "hub-private.bin")
-PENDING_PATH = os.path.join(os.path.dirname(HERE), "_weekly", "hub-private.pending")
 
 
-def private_key(salt, path=KEY_PATH):
-    """개인함 암호는 이 Windows 계정으로만 읽는 별도 파일에 보관한다."""
+def legacy_private_key(salt):
+    """별도 암호를 쓰던 구버전 목록과 대조할 때만 사용한다."""
     import win32crypt
-    with open(path, "rb") as f:
+    with open(KEY_PATH, "rb") as f:
         password = win32crypt.CryptUnprotectData(f.read(), None, None, None, 1)[1]
     return PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt,
                       iterations=PRIVATE_ITER).derive(password)
@@ -161,7 +160,9 @@ def read_deployed(pw):
             old.extend(open_list(base64.b64decode(info["tk"]), enc["staff"]))
         if "vault" in enc:
             vault = enc["vault"]
-            old.extend(open_list(private_key(base64.b64decode(vault["salt"])), vault["data"]))
+            vk = (base64.b64decode(info["vk"]) if "vk" in info
+                  else legacy_private_key(base64.b64decode(vault["salt"])))
+            old.extend(open_list(vk, vault["data"]))
         return [t.get("name") for t in old]
     except Exception:
         return None
@@ -169,8 +170,6 @@ def read_deployed(pw):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--change-private", action="store_true",
-                    help="이 PC에서 지정한 새 개인함 코드로 다시 암호화합니다.")
     ap.add_argument("--change-teacher", action="store_true",
                     help="교사 암호를 변경할 때 기존 암호로 목록을 확인합니다.")
     ap.add_argument("--pw", help="교사용 암호 (만료 없음). 생략하면 _weekly/secret.json 의 teacher_pw 를 쓴다")
@@ -202,7 +201,7 @@ def main():
         old_names = read_deployed(a.pw)
     if old_names is None:
         if os.path.exists(os.path.join(HERE, "tools.enc")):
-            raise SystemExit("기존 목록을 확인할 수 없습니다. 교사 암호와 개인함 키를 확인하세요.")
+            raise SystemExit("기존 목록을 확인할 수 없습니다. 마스터 교사 암호와 기존 목록을 확인하세요.")
     else:
         new_names = [t.get("name") for t in tools]
         lost = [n for n in old_names if n not in set(new_names)]
@@ -233,10 +232,9 @@ def main():
                      for a in areas if cats.intersection(a[1])]
     tk = secrets.token_bytes(32)
     tk_b64 = base64.b64encode(tk).decode()
-    private_salt = secrets.token_bytes(16)
-    vault_path = PENDING_PATH if a.change_private else KEY_PATH
-    vault = {"salt": base64.b64encode(private_salt).decode(), "iter": PRIVATE_ITER,
-             "data": seal_list(private_key(private_salt, vault_path), private)}
+    # 개인함 키는 마스터 암호로만 감싼다. 학기 교사와 공유하는 tk와 분리한다.
+    vk = secrets.token_bytes(32)
+    vault = {"data": seal_list(vk, private)}
     print("  공통 %d개 · 수업 준비용 %d개 · 개인함 %d개" % (len(common), len(staff), len(private)))
     payload = json.dumps({"tools": common, "areas": visible_areas},
                          ensure_ascii=False, separators=(",", ":"))
@@ -269,6 +267,7 @@ def main():
     sk_b64 = base64.b64encode(hmac.new(MASTER, b"HONG-SHARE|v1", hashlib.sha256).digest()).decode()
     keys = [wrap(a.pw, {"ck": ck_b64, "sk": sk_b64, "exp": None, "role": "teacher", "label": "교사용",
                         "ms": base64.b64encode(MASTER).decode(), "tk": tk_b64,
+                        "vk": base64.b64encode(vk).decode(),
                         "epoch": start.isoformat(), "weeks": nweeks,
                         "prefix": cfg["prefix"]})]
 
@@ -325,13 +324,11 @@ def main():
     except ImportError:
         pass
 
-    if open_list(private_key(private_salt, vault_path), vault["data"]) != private:
+    if open_list(vk, vault["data"]) != private:
         raise SystemExit("개인함 내용을 확인하지 못해 저장을 중단합니다.")
     dest = os.path.join(HERE, "tools.enc")
     with io.open(dest + ".tmp", "w", encoding="utf-8") as f:
         f.write(encrypted)
-    if a.change_private:
-        os.replace(PENDING_PATH, KEY_PATH)
     os.replace(dest + ".tmp", dest)
     if fixed != html:
         io.open(fp, "w", encoding="utf-8").write(fixed)

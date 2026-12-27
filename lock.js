@@ -66,9 +66,9 @@ window.HubLock = (function () {
     return JSON.parse(new TextDecoder().decode(plain));
   }
 
-  async function unlockVault(password) {
-    if (!vault) throw new Error('LOCKED');
-    const key = await derive(password, b64(vault.salt), vault.iter);
+  async function unlockVault() {
+    if (!vault || !info?.vk) throw new Error('LOCKED');
+    const key = await crypto.subtle.importKey('raw', b64(info.vk), 'AES-GCM', false, ['decrypt']);
     return readList(key, vault.data);
   }
 
@@ -124,7 +124,7 @@ window.HubLock = (function () {
 
   function open(pw, quiet) {
     if (!quiet) say('여는 중…', 'dim');
-    return fetch('tools.enc?format=3', { cache: 'no-cache' })
+    return fetch('tools.enc?format=3&vault=master', { cache: 'no-cache' })
       .catch(function () { throw new Error('NOFETCH'); })   // 망이 끊겼거나 주소가 막혔다
       .then(function (r) {
         if (!r.ok) { var e = new Error('NOFILE'); e.code = r.status; throw e; }
@@ -155,7 +155,7 @@ window.HubLock = (function () {
               const staff = await readList(tk, blob.staff);
               tools.push(...staff.filter(t => t.dist === '교사' && !t.pv));
             }
-            vault = info.ms && !info.exp ? blob.vault : null;
+            vault = info.role === 'teacher' && info.ms && !info.exp && info.vk ? blob.vault : null;
             window.HUB_TOOLS = tools;
             window.HUB_AREAS = d.areas;
             try {
