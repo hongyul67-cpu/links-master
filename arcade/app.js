@@ -130,14 +130,19 @@ function arena(context=ctx){
  ${r.acted?'':`<div class="moves">${opts.map(([label,text,cost],i)=>`<button ${ready&&r.charge>=cost&&!(port&&i===2&&r.cool)?'':'disabled'} class="${site&&routeHit(k,r,i)?'routeMatch':''}" data-cmd="act" data-val="${i}">${pulse&&i<3?`<span class="art art${r.cards[i]}">${['ϟ','⊕','⬡','◎','✷','✚'][r.cards[i]]}</span>`:''}<strong>${label} <i>⚡${cost}</i></strong><small>${text}</small></button>`).join('')}</div>`}
  </section>`
 }
-function quiz(){
+// 판정과 이동 버튼을 전투판 위에 둔다. 해설을 읽을 때도 같은 버튼이 화면 위에 남는다.
+function turnAdvance(ok,buttons,progress=''){
+ return `<div class="turnAdvance"><div class="turnStatus"><b class="${ok?'good':'miss'}">${ok?'✓ 정답':'✕ 오답'}</b>${progress?'<small>'+progress+'</small>':''}</div><div class="turnButtons">${buttons}</div></div>`
+}
+function battlePage(){
  const {p,u}=ctx,r=p.runs[u.id],n=r.queue[r.i],a=r.answer,key=n%4,q=trialQuestion(u,r),correct=gameRight(q,a,key);
- return `<section class="quiz">
+ const next=r.acted?turnAdvance(correct,`<button class="prime" data-cmd="next">${r.i+1<r.queue.length?(!r.hp||!r.foe?'보너스 포획전 →':'다음 문제 →'):'결과 보기 →'}</button>`, (r.i+1)+' / '+r.queue.length):'';
+ return next+arena()+`<section class="quiz">
  <div class="row"><b>${r.review?'오답 복습 · ':['','현장 · ','OX · ','보스 · '][r.mode||0]}${u.name}　${r.i+1} / ${r.queue.length}</b><span>정답 ${r.points}　·　${r.combo} 연속</span></div>
  <div class="question"><strong>${q.prompt}</strong>${q.art||''}</div>
  ${a<0?`<div class="answers">${r.order.map((opt,i)=>`<button data-cmd="answer" data-val="${opt}"><i>${i+1}</i>${q.choices[opt]}</button>`).join('')}</div>`:
  `<div class="feedback ${correct?'right':'wrong'}" role="status"><b>${correct?'정답!　+'+r.reward+' XP　◆ +'+(r.combo===3?3:1):'✕ 오답 · 내 선택　'+q.choices[a]+' / 정답　'+q.choices[r.queue[r.i]%4]}</b> <span>${q.ex}</span></div>
- ${r.acted?`<button class="prime" data-cmd="next">${r.i+1<r.queue.length?(!r.hp||!r.foe?'보너스 포획전 →':'다음 문제 →'):'결과 보기 →'}</button>`:bonusRound(r)?(useMotion?'<div class="prompt">↑ 표시가 가운데에 올 때 포획하세요.</div>':'<div class="prompt">↑ 전력을 더하거나 안전 회수를 고르세요.</div>'):'<div class="prompt">↑ 위에서 행동을 하나 선택하세요.</div>'}`}
+ ${r.acted?'':bonusRound(r)?(useMotion?'<div class="prompt">↑ 표시가 가운데에 올 때 포획하세요.</div>':'<div class="prompt">↑ 전력을 더하거나 안전 회수를 고르세요.</div>'):'<div class="prompt">↑ 위에서 행동을 하나 선택하세요.</div>'}`}
  </section><div class="row under"><a href="${pathOf(u.id)}">단원으로 나가기</a>${lessonLink(u)}</div>`
 }
 function refreshCoins(){
@@ -149,7 +154,7 @@ function refreshCoins(){
 }
 function draw(){
  const {playing,u,p}=ctx;
- $main.innerHTML=playing?gameNav()+arena()+quiz():library();
+ $main.innerHTML=playing?gameNav()+battlePage():library();
  if(playing)refreshCoins();else if(u)rules();
 }
 window.addEventListener('pagehide',()=>{

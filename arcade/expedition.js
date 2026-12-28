@@ -278,12 +278,12 @@ function fieldPage(){
   ${fieldLinks(pack)}</section>${retroPicker(pack)}`
  }
  const picked=r.pick>=0,q=fieldQuestion(pack,r,picked?r.last:r.queue[0]),ok=gameRight(q,r.pick),redo=r.answers[r.queue[0]]>=0;
- return `<section class="fPlay"><div class="row"><b>${world[0]}　·　${fieldTitle[r.map]}</b>${tag('다른 게임',k+'/field/'+pack.e.sid+'/select')}${tag('잠시 나가기',k+'/field')}</div>${scene}
+ const next=picked?turnAdvance(ok,`${r.map&&r.power>=2&&r.hp<4?soloButton('f-heal',0,'체력 회복 후 진행'):''}${soloButton('f-next',0,redo?'오답 다시 풀기':'다음 문제 ›','prime')}`):'';
+ return `<section class="fPlay">${next}<div class="row"><b>${world[0]}　·　${fieldTitle[r.map]}</b>${tag('다른 게임',k+'/field/'+pack.e.sid+'/select')}${tag('잠시 나가기',k+'/field')}</div>${scene}
  <div class="row"><b>${landscapes[r.scout][1]}　${r.map?'기력 '+'◆'.repeat(r.power)+'◇'.repeat(3-r.power):r.combo+'연속 정답'}</b><small>${r.map?'기력 2로 체력 1 회복':'신호 세 곳을 밝히세요'}</small></div>
  <section class="sCard"><p class="eyebrow">${picked?'결과 확인':redo?'오답 재도전':'문제 '+(r.queue[0]+1)+' / '+r.count}</p>
  <h2>${esc(q.prompt)}</h2>${caseView(q)}${drillButtons(q,q.order,r.pick,'f-pick')}
- ${picked?`${answerRecord(q,r.pick,r.lastMask)}<div role="status" class="sReview"><b>${ok?r.map?'명중!':'신호 연결!':'다시 확인해요'}</b>　${esc(q.ex)}</div><div class="row">
- ${r.map&&r.power>=2&&r.hp<4?soloButton('f-heal',0,'체력 회복 후 진행'):''}${soloButton('f-next',0,redo?'오답 다시 풀기':'다음 문제 ›','prime')}</div>`:''}</section></section>`
+ ${picked?`${answerRecord(q,r.pick,r.lastMask)}<div role="status" class="sReview"><b>${ok?r.map?'명중!':'신호 연결!':'다시 확인해요'}</b>　${esc(q.ex)}</div>`:''}</section></section>`
 }
 function fieldAction(cmd,i,mask=0){
  const {p,k,id,hash,pack}=so,a=areaNumber(id),f=p.field??=fieldSave(p,a),r=f.run;

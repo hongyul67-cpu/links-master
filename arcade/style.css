@@ -12,6 +12,19 @@ header{border-bottom:1px solid #ffffff14;background:#0b1324e0}
 .bar,main{width:min(1060px,94%);margin:auto}
 .bar{min-height:64px}.brand{gap:7px;font-size:22px;font-weight:950;letter-spacing:-1px}.wide{font-size:14px;color:var(--muted);border-left:1px solid var(--border);padding-left:12px}
 #account{margin-left:auto;font-size:14px}#account button,.crumbs button,.chip{padding:7px 12px;font-size:14px}.status{background:none;border-color:transparent;color:#bdcae1}.status:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#60f0b3;margin-right:7px;box-shadow:0 0 10px #54ffa9}.status.alert{color:#ffca79}
+.turnAdvance{position:sticky;top:max(5px,env(safe-area-inset-top));z-index:15;display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;padding:7px 8px 7px 15px;background:#112139;border:1px solid #426080;border-radius:15px;box-shadow:0 5px 16px #050b1659}
+.turnStatus,.turnButtons{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.turnStatus{flex-shrink:0}.turnStatus small{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.turnStatus .good{color:#7cfcce}.turnStatus .miss{color:#ffa5a0}
+.turnButtons{justify-content:flex-end}.turnButtons button{min-height:44px;line-height:1.3}.turnButtons .prime{min-width:140px}
+.fPlay>.turnAdvance{margin-bottom:0}
+/* 스크롤 중 위에 고정된 이동 버튼을 채점 알림이 가리지 않도록 한다. */
+#main:has(.turnAdvance)~#answerFlash{top:auto;bottom:max(14px,env(safe-area-inset-bottom))}
+@media(max-width:540px){
+ .turnAdvance{padding:6px 6px 6px 12px;gap:6px}
+ .turnStatus{flex-direction:column;align-items:flex-start;gap:1px;font-size:14px;line-height:1.3}
+ .turnStatus small{font-size:12px}.turnButtons{gap:5px}.turnButtons button{font-size:14px;padding:8px 10px}.turnButtons .prime{min-width:112px}
+}
 main{padding-bottom:32px}.welcome{margin:clamp(20px,4vh,40px) 0 22px;align-items:end}.eyebrow{color:var(--tone);font-size:12px;font-weight:900;letter-spacing:.15em;margin-bottom:6px}.welcome span{font-size:15px}
 .posters,.setup,.answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .posters article,.panel,.options a,.quiz,.battle,.banner{border:1px solid var(--border);border-radius:18px;overflow:hidden;background:var(--card);box-shadow:0 10px 35px #0002}

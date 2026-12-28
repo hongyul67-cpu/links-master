@@ -178,12 +178,13 @@ function drillPage(){
  const next=final?nextTrial(d,set.length):-1;
  const order=q.fixed?ramp(q.choices.length):toss(ramp(q.choices.length),rnd(intSeed(d.seed+'|'+(d.turn-Number(d.pick>=0))+'|'+final+'|'+(d.testsThis-Number(d.exam>=0)))));
  const label=final?title+' · 실전 '+(d.step+1)+'/'+set.length+(d.testsThis-Number(d.exam>=0)>=set.length?' · 오답 재도전':''):(stage+1)+'단계 · '+['개념 찾기','뜻 설명','응용'][stage];
- return header+`<div class="sCard drillPanel"><div class="row">${partnerArt(p)}<div><p class="eyebrow">${label}</p><b>진도 ${drillRank(d)}/12　·　${final?'실전 오답 '+ramp(3).filter(j=>d.redo&1<<j).length+'개 남음':'훈련 오답 '+d.errors.reduce((a,b)=>a+b,0)+'번'}</b></div></div>
+ const advance=final?(next!==-1?soloButton('d-more',next,d.testsThis>=set.length?'틀린 문제 다시 풀기':'다음 실전 문제 ›','prime'):''):soloButton('d-next',0,drillRank(d)===12?'실전 문제 열기 ›':'다음 문제 ›','prime');
+ return header+(pick>=0&&advance?turnAdvance(gameRight(q,pick),advance):'')+`<div class="sCard drillPanel"><div class="row">${partnerArt(p)}<div><p class="eyebrow">${label}</p><b>진도 ${drillRank(d)}/12　·　${final?'실전 오답 '+ramp(3).filter(j=>d.redo&1<<j).length+'개 남음':'훈련 오답 '+d.errors.reduce((a,b)=>a+b,0)+'번'}</b></div></div>
  <div class="drillRanks">${d.rank.map((r,j)=>`<div><small>개념 ${j+1}</small><b>${'●'.repeat(r)}${'○'.repeat(3-r)}</b></div>`).join('')}</div>
  ${final?'<small>자체 제작한 연습 문제입니다. 실제 시험의 출제 범위와 다를 수 있어요.</small>':''}
  <h2>${esc(q.prompt)}</h2>${caseView(q)}${q.art||''}${drillButtons(q,order,pick,final?'d-test':'d-pick')}
  ${pick>=0?`${answerRecord(q,pick)}<div class="sReview"><b>${gameRight(q,pick)?'정답 · ◆ +'+(final?6:1):'풀이 확인'}</b><p>${esc(q.ex)}</p></div>
- ${final?next!==-1?soloButton('d-more',next,d.testsThis>=set.length?'틀린 문제 다시 풀기':'다음 실전 문제 ›','prime'):`<div class="row"><b class="sGold">★ 실전 통과</b>${key?`<a class="prime" href="#solo/${key}">${title} 연습실 ›</a>${outLink('기존 학습 자료','/'+track.url)}`:''}${tag('탐험 지도',k+'/map')}${soloButton('d-reset',0,'한 바퀴 더')}</div>${taskSlot()}`:soloButton('d-next',0,drillRank(d)===12?'실전 문제 열기 ›':'다음 문제 ›','prime')}`:''}
+ ${final&&next===-1?`<div class="row"><b class="sGold">★ 실전 통과</b>${key?`<a class="prime" href="#solo/${key}">${title} 연습실 ›</a>${outLink('기존 학습 자료','/'+track.url)}`:''}${tag('탐험 지도',k+'/map')}${soloButton('d-reset',0,'한 바퀴 더')}</div>${taskSlot()}`:''}`:''}
  </div>`
 }
 function drillAction(cmd,i){
