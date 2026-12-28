@@ -104,10 +104,11 @@ function retroPage(){
  ${pack.school?'<details><summary>출발 단원 개념 복습</summary>'+studyTable(pack.pairs)+'</details>':studyTable(pack.pairs)}<div class="row">${start}${old&&!old.prize?updated?'<small>문제가 수정되어 이번 판은 새로 시작해요. 이전에 획득한 보상은 그대로예요.</small>':tag('진행 중인 판으로',retroPath(k,old.sid,g,old.stage,old.tier).slice(6)):''}</div></section>`;
  if(r.prize){
   const score=retroScore(pack,r);
-  return top+`<section class="sCard rBox fFinal">${strip}<h1>★ ${name} 완주</h1><p>${esc(incident(k)[8])}</p><b class="sGold">${retroRelics[g]} · 이 장에서 완주한 단계 ${ramp(5).filter(i=>v.won[param]&1<<i).length}/5</b>
+  return top+`<section class="sCard rBox fFinal"><h1>★ ${name} 완주</h1>
   <div class="fResult"><b>게임 ${r.points}점</b><b>학습 ${score.correct}/${r.count} · ${score.score}점</b></div>
-  <p class="sGold">${landscapes[r.scout][1]} · 경험치 +${r.prize}　◆ +${r.metal}　재도전 ${r.retries}회</p>
   ${gameResultLinks(e,r)}
+  ${strip}<p>${esc(incident(k)[8])}</p><b class="sGold">${retroRelics[g]} · 이 장에서 완주한 단계 ${ramp(5).filter(i=>v.won[param]&1<<i).length}/5</b>
+  <p class="sGold">${landscapes[r.scout][1]} · 경험치 +${r.prize}　◆ +${r.metal}　재도전 ${r.retries}회</p>
   ${pack.school?schoolReview(pack,r):score.wrong.length?'<details><summary>오답 다시 보기</summary>'+score.wrong.map(x=>'<p>'+esc(x)+'</p>').join('')+studyTable(pack.pairs)+'</details>':''}
   ${so.mended?'<p class="sGold">✓ 오답 복습 완료 · 첫 점수는 유지됩니다.</p>':''}${practiceNext(pack,r,score)}${r.lab?machineAward(k,p)+labTaskLine(k,param):''}${nav}<div class="row">${start}${tag('단원 목록',k+'/field')}</div></section>${retroPicker(pack)}`
  }
@@ -140,7 +141,7 @@ function retroAction(cmd,n,mask=0){
   if(mask)(r.marked??={})[r.wave]=mask;
   answerFlash(gameRight(retroQ(pack,r),n))
  }
- else if(cmd==='r-again'&&m?.end&&m.claimed){paintSolo();if(r?.prize)scrollTo(0,0);else $('#retroBox')?.scrollIntoView({block:'start'});return}
+ else if(cmd==='r-again'&&m?.end&&m.claimed){paintSolo();if(r?.prize){scrollTo(0,0);showGameResult()}else $('#retroBox')?.scrollIntoView({block:'start'});return}
  else return;
  p.last=hash;save(k);paintSolo();
  const box=$('#retroBox');if(box)box.scrollIntoView({block:'start'})

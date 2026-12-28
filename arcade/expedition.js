@@ -268,13 +268,14 @@ function fieldPage(){
  const world=landscapes[a*2+r.map],scene=fieldScene(a,r.map,r.scout,r.prize?(r.finalXp??f.levels[r.scout]):f.levels[r.scout],r);
  if(r.prize||!r.hp){
   const score=fieldScore(pack,r),next=scoutStage(r.finalXp??f.levels[r.scout]),win=!!r.prize;
-  return `<section class="sCard fFinal">${scene}<div class="row"><div><p class="eyebrow">${esc(pack.title)} · ${fieldTitle[r.map]}</p><h1>${win?(stored?'★ 이전 완주 기록':'★ 이 장 완주!'):'잠시 후퇴했어요'}</h1></div>${win?`<b class="sGold">경험치 +${r.prize}　부품 ◆ +${r.bonus}</b>`:''}</div>
+  return `<section class="sCard fFinal"><div class="row"><div><p class="eyebrow">${esc(pack.title)} · ${fieldTitle[r.map]}</p><h1>${win?(stored?'★ 이전 완주 기록':'★ 이 장 완주!'):'잠시 후퇴했어요'}</h1></div>${win?`<b class="sGold">경험치 +${r.prize}　부품 ◆ +${r.bonus}</b>`:''}</div>
+  <div class="fResult"><b>첫 답 ${score.correct}/${r.count} · ${score.score}점</b><span>최고 ${r.peak}연속 · ${r.turn}회 응답</span></div>
+  ${win?gameResultLinks(e):''}${scene}
   <p>${win?(r.map?world[2]+' 격파! ':world[3]+'에서 '+world[5]+'까지 모든 신호를 복구했어요. ')+esc(incident(k)[8]):'설명을 다시 읽고 복구 임무로 시작할 수 있어요.'}</p>
   ${win&&r.before!==next?`<h2 class="sGold">${landscapes[r.scout][1]} · ${next}단계 진화!</h2>`:''}
-  <div class="fResult"><b>첫 답 ${score.correct}/${r.count} · ${score.score}점</b><span>최고 ${r.peak}연속 · ${r.turn}회 응답</span></div>
   ${r.marked?.[r.last]?answerRecord(fieldQuestion(pack,r,r.last),r.pick,r.lastMask):''}
   ${score.wrong.length?`<details><summary>첫 답 다시 보기 · ${score.wrong.length}개</summary>${score.wrong.map(v=>`<p>${esc(v)}</p>`).join('')}</details>`:''}
-  ${win?gameResultLinks(e):''}<div class="row">${soloButton('f-prepare',0,'다시 배우기 · 지도 선택',win?'':'prime')}${win?tag('탐사대 · 다른 단원',k+'/field')+tag('과목 이야기 계속하기',k+'/map'):''}</div>
+  <div class="row">${soloButton('f-prepare',0,'다시 배우기 · 지도 선택',win?'':'prime')}${win?tag('탐사대 · 다른 단원',k+'/field')+tag('과목 이야기 계속하기',k+'/map'):''}</div>
   ${fieldLinks(pack)}</section>${retroPicker(pack)}`
  }
  const picked=r.pick>=0,q=fieldQuestion(pack,r,picked?r.last:r.queue[0]),ok=gameRight(q,r.pick),redo=r.answers[r.queue[0]]>=0;
@@ -301,4 +302,5 @@ function fieldAction(cmd,i,mask=0){
  else if(cmd==='f-pick'&&fieldMark(p,pack,r,i,mask)){answerFlash(!!r.combo);if(r.prize||!r.hp)scrollTo(0,0)}
  else if(!['f-next','f-heal'].includes(cmd)||!fieldNext(r,cmd==='f-heal'))return;
  p.last=so.hash;save(k);paintSolo()
+ if(cmd==='f-pick'&&r.prize)showGameResult()
 }

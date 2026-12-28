@@ -134,6 +134,18 @@ function arena(context=ctx){
 function turnAdvance(ok,buttons,progress=''){
  return `<div class="turnAdvance"><div class="turnStatus"><b class="${ok?'good':'miss'}">${ok?'✓ 정답':'✕ 오답'}</b>${progress?'<small>'+progress+'</small>':''}</div><div class="turnButtons">${buttons}</div></div>`
 }
+// 결과 카드가 길어도 점수와 다음 단원을 함께 보여 준다. 지정 과제는 제출을 우선한다.
+function showGameResult(){
+ const card=document.querySelector('.fFinal,.result.panel');
+ if(!card)return;
+ const assigned=card.querySelector('.assignment + .gameContinue');
+ const action=assigned?card.querySelector('.assignment'):card.querySelector('.nextGame');
+ const top=card.getBoundingClientRect().top;
+ if(top<0||action&&action.getBoundingClientRect().bottom>window.innerHeight){
+  card.scrollIntoView({block:'start'});
+  if(action&&action.getBoundingClientRect().bottom>window.innerHeight)action.scrollIntoView({block:'nearest'})
+ }
+}
 function battlePage(){
  const {p,u}=ctx,r=p.runs[u.id],n=r.queue[r.i],a=r.answer,key=n%4,q=trialQuestion(u,r),correct=gameRight(q,a,key);
  const next=r.acted?turnAdvance(correct,`<button class="prime" data-cmd="next">${r.i+1<r.queue.length?(!r.hp||!r.foe?'보너스 포획전 →':'다음 문제 →'):'결과 보기 →'}</button>`, (r.i+1)+' / '+r.queue.length):'';
@@ -187,7 +199,7 @@ function result(r){
  $main.innerHTML=gameNav()+`<section class="result panel"><div class="cast">${hero(k,p)}</div><p class="eyebrow">${r.hp&&!r.foe?'전투 승리':'학습 완료'}</p>
  <h1>${u.name}　${r.points} / ${r.queue.length}</h1><p>최고 ${r.peak}연속 정답　·　단원 오답 ${t.missed.length}개</p><p class="loot">완주 부품 ◆ +${r.loot}${r.bonusTotal?' · 드론 '+(r.catches||0)+'회 포획 ◆ +'+r.bonusTotal:''}　${'★'.repeat(t.stars||0)} ${t.boss?'🏆 보스 격파':''}</p>${t.missed.length?'<small>틀린 문항을 두 번 맞히면 오답 목록에서 졸업합니다.</small>':''}${xp(p)}
  ${taskSlot()}<section class="gameContinue"><div class="gameDone"><b>✓ 게임 완료</b><span>${c.units.filter(q=>p.stats[q.id]?.rounds).length} / ${c.units.length}단원 완주</span></div><a class="nextGame" href="${next?pathOf(next.id):'#'+k+'/'+ctx.s}"><span>${next?'다음 단원':'단원 목록'} →</span><strong>${esc(next?next.name:c.title)}</strong></a></section>${r.discoveries?.length?`<p class="loot">상대 도감 등록　${r.discoveries.join(' · ')}</p>`:''}<div class="row">${t.missed.length?'<button class="prime" data-cmd="review">오답만 복습</button>':''}<a class="chip" href="${pathOf(u.id)}">다시 배우기</a>${r.learned?'훈련 진도 +'+r.learned:''}${fieldLink(ctx.s,c.units.indexOf(u),profiles[ctx.s])}${battleStudyLinks(ctx.s,u)}<a class="chip" href="#solo/${ctx.s}/map">수호자 만나기</a><a class="chip" href="#solo/${ctx.s}/crew">과목 동료 · 부품 +${r.petMetal} ›</a>${lessonLink(u)}</div></section>`;
- battleTask(c,u,k,r);ring(true)
+ battleTask(c,u,k,r);showGameResult();ring(true)
 }
 document.addEventListener('change',e=>{
  const {k,s}=ctx;

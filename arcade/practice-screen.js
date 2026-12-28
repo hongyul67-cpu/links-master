@@ -66,5 +66,7 @@ function practiceReviewAction(cmd,n,pack,r,mask=0){
    if(!s.queue.length){so.mend=null;so.mended=true}
   }else return
  }else return;
- paintSolo();document.querySelector('.practiceMend,.practiceEnd')?.scrollIntoView({block:'center'})
+ paintSolo();
+ if(so.mend)document.querySelector('.practiceMend')?.scrollIntoView({block:'start'});
+ else showGameResult()
 }
