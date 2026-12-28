@@ -175,8 +175,6 @@ def main():
     ap.add_argument("--pw", help="교사용 암호 (만료 없음). 생략하면 _weekly/secret.json 의 teacher_pw 를 쓴다")
     ap.add_argument("--allow-remove", action="store_true",
                     help="지금 올라간 목록에서 카드가 빠지는 것을 알고도 진행")
-    ap.add_argument("--show-pw", action="store_true",
-                    help="끝에 교사용 암호를 가리지 않고 그대로 찍는다 (옆에 사람이 없을 때만)")
     a = ap.parse_args()
 
     cfg = weekly.load()
@@ -255,6 +253,9 @@ def main():
                           salt=salt, iterations=ITER).derive(p.encode("utf-8"))
 
     def wrap(p, info):
+        # 이미 배포한 수업 링크는 읽기만 지원한다. 새 링크는 새 sk로만 만든다.
+        if cfg.get("read_only_share_keys"):
+            info = dict(info, previousSk=cfg["read_only_share_keys"])
         iv = secrets.token_bytes(12)
         blob = AESGCM(derive(p)).encrypt(iv, json.dumps(info).encode("utf-8"), None)
         return {"iv": base64.b64encode(iv).decode(),
@@ -337,15 +338,10 @@ def main():
           % (len(tools), len(raw) // 1024, len(gz) // 1024,
              os.path.getsize(os.path.join(HERE, "tools.enc")) // 1024))
     print("")
-    # 암호를 통째로 찍지 않는다. 연수 시연이나 화면 공유 중에 그대로 보이기 때문이다.
-    # 맞게 들어갔는지만 확인하면 되므로 앞 두 글자와 길이만 보여 준다.
-    shown = a.pw if a.show_pw else (a.pw[:2] + "*" * (len(a.pw) - 2) + " (%d자)" % len(a.pw))
-    print("  교사용 암호 : %s   (만료 없음)" % shown)
-    if not a.show_pw:
-        print("                전체를 보려면 --show-pw 를 붙이세요 (옆에 사람이 없을 때만)")
+    print("  교사용 암호 설정 완료")
     print("  학생 코드   : %d주치  %s ~ %s  (도구 공용)" % (nweeks, start, sheet[-1][2]))
     if cur:
-        print("  이번 주 코드: %s %s   (%s ~ %s)" % (cur[3][:4], cur[3][4:], cur[1], cur[2]))
+        print("  이번 주 코드 확인은 허브 교사용 화면에서 가능합니다.")
 
 
 if __name__ == "__main__":

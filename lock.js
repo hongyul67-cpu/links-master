@@ -124,7 +124,7 @@ window.HubLock = (function () {
 
   function open(pw, quiet) {
     if (!quiet) say('여는 중…', 'dim');
-    return fetch('tools.enc?format=3&vault=master', { cache: 'no-cache' })
+    return fetch('tools.enc?format=3&vault=master&rev=2', { cache: 'no-cache' })
       .catch(function () { throw new Error('NOFETCH'); })   // 망이 끊겼거나 주소가 막혔다
       .then(function (r) {
         if (!r.ok) { var e = new Error('NOFILE'); e.code = r.status; throw e; }
@@ -158,6 +158,14 @@ window.HubLock = (function () {
             vault = info.role === 'teacher' && info.ms && !info.exp && info.vk ? blob.vault : null;
             window.HUB_TOOLS = tools;
             window.HUB_AREAS = d.areas;
+            if (info.sub) {
+              const expire = function () {
+                if (info && info.sub && iso(new Date()) >= info.exp) location.reload();
+              };
+              window.addEventListener('pageshow', expire);
+              document.addEventListener('visibilitychange', expire);
+              setInterval(expire, 30000);
+            }
             try {
               localStorage.setItem(LS_OWN, pw);
               /* 만료되는 코드는 공용에 넣지 않는다 */
@@ -178,7 +186,13 @@ window.HubLock = (function () {
         /* 목록 파일을 못 받은 것은 암호 문제가 아니다 — 기억해 둔 암호를 지우면 안 된다.
            지우면 망이 잠깐 끊긴 것만으로 다음에 또 암호를 물어보게 된다. */
         var pwWrong = (m !== 'NOFETCH' && m !== 'NOFILE' && m !== 'OLDLIST');
-        if (pwWrong) { try { localStorage.removeItem(LS_OWN); } catch (e2) {} }   // 공용 키는 건드리지 않는다
+        if (m === 'BADPW' || m === 'EXPIRED') {
+          try {
+            [LS_OWN, LS_SHARED, LS_SEM].forEach(function(k) {
+              if (localStorage.getItem(k) === pw) localStorage.removeItem(k);
+            });
+          } catch (e2) {}
+        }
         /* 끝난 학기 교사 코드는 공용 학기 칸에서도 뺀다 — 그대로 두면 열 때마다 헛시도한다 */
         try { if (m === 'EXPIRED' && localStorage.getItem(LS_SEM) === pw) localStorage.removeItem(LS_SEM); } catch (e3) {}
         if (!quiet) {
@@ -240,6 +254,7 @@ window.HubLock = (function () {
   }
   /* 맨 아래 안내 — 학기 교사 코드로 연 선생님께는 그 코드를 학생에게 주지 말라고 한다 */
   function noteHTML() {
+    if (info.sub) return '서브 마스터로 열었습니다. ' + info.exp + '부터 만료됩니다.<br>학생에게는 주간 코드만 알려 주세요.';
     return info.ms
       ? '학생에게는 이 8자리 숫자만 알려 주세요.<br>교사용 암호를 알려 주면 기간 제한 없이 열립니다.'
       : info.sem + '학기 교사 코드로 열었습니다.<br>학생에게는 위 8자리 숫자만 알려 주세요 — 교사 코드는 알려 주면 안 됩니다.';
@@ -537,5 +552,6 @@ window.HubLock = (function () {
 
   return { mount: mount, open: open, forget: forget, codes: codes, panel: panel, shareKit: shareKit, semCodes: semCodes,
            hasVault: function () { return !!vault; }, unlockVault: unlockVault,
+           canIssue: function () { return !!(info && info.ms && !info.exp); },
            role: function () { return info && info.role; } };
 })();
