@@ -140,12 +140,13 @@ function guardScreen(a,v,b){
  const {k}=so,q=guardQuestion(k,b),intent=guardTurn(a,b),ok=gameRight(q,b.choice);
  const hp=(name,n,max)=>`<span><b>${name}　${n}/${max}</b><meter value="${n}" max="${max}"></meter></span>`;
  const [,,foe]=charts[a],name=b.mixed?mixNames[b.id]:crewNames[b.id];
- const controls=b.move>=0?soloButton('v-next',0,'다음 턴 ›','prime'):b.choice===-1?'문제를 풀고 동료에게 명령하세요.':!ok?soloButton('v-move',0,'공격을 받고 계속하기','prime'):
+ const next=b.hp&&b.move>=0?turnAdvance(ok,soloButton('v-next',0,'다음 턴 ›','prime'),(b.turn+1)+'턴'):'';
+ const controls=b.move>=0?'':b.choice===-1?'문제를 풀고 동료에게 명령하세요.':!ok?soloButton('v-move',0,'공격을 받고 계속하기','prime'):
  guardMoves.map((m,i)=>soloButton('v-move',i,m+' · '+['공격 24','공격 14 방어 13','공격 11 회복 14'][i],intent.charged&&intent.counter===i?'prime':'')).join('')+(b.form===3?soloButton('v-move',3,b.spent?'기술 사용 완료':skillDesc(b.id),'sGold',b.spent):'');
- return `<section class="sCard vFight"><div class="vDuel ${b.move>=0?'striking':''}" style="${voyageBg(a)}"><div>${hp(name,b.hp,heroLimit(v,b))}${hp(foe,b.foe,guardLimit(b))}</div>
+ return next+`<section class="sCard vFight"><div class="vDuel ${b.move>=0?'striking':''}" style="${voyageBg(a)}"><div>${hp(name,b.hp,heroLimit(v,b))}${hp(foe,b.foe,guardLimit(b))}</div>
  ${petArt(b.id,b.form,b.mixed?'hybrid':'')}${islander(a+6)}<i class="vBolt"></i></div>
  <div class="vAlert ${intent.charged?'charged':''}">${b.turn+1}턴　${b.move>=0?b.report:intent.skill+' · 공격 '+intent.hit+(intent.charged?' · '+guardMoves[intent.counter]+' 선택 시 저지!':'')}</div>
- ${b.hp?`<div class="row vCommands">${controls}</div><h2>${esc(q.prompt)}</h2>${q.art||''}${drillButtons(q,q.order,b.choice,'v-answer')}
+ ${b.hp?`${controls?'<div class="row vCommands">'+controls+'</div>':''}<h2>${esc(q.prompt)}</h2>${q.art||''}${drillButtons(q,q.order,b.choice,'v-answer')}
  ${b.choice>=0?`<div class="sReview"><b>${ok?'정답!':'정답　'+esc(answerNames(q))}</b>　${esc(q.ex)}</div>`:''}
  <small>${esc(practiceList(k)[b.topic]?.name||'')} · 반복 훈련 ${drillRank(so.p.study?.[practiceList(k)[b.topic]?.key])}/12</small><details><summary>전투 중단</summary>${soloButton('v-retreat',0,'이번 전투를 포기하고 준비로')}</details>`:
  `<h2>잠시 후퇴했어요</h2><p>${esc(q.ex)}</p>${soloButton('v-retreat',0,'다시 준비하기','prime')}${tag('약점 훈련',k+'/drill/'+b.topic)}`}</section>`
@@ -173,8 +174,9 @@ function voyagePage(){
  }else if(v.stage===3)body=guardSetup(a,v);
  else{
   const next=team[team.indexOf(id)+1],linked=next&&areaNumber(next)===a;
-  body=`<h2 class="sGold">★ ${foe} 격파 · 귀환!</h2><small>${esc(v.final||'')}</small><p>${end}</p>${taskSlot()}
-  ${!t&&linked?`<p>다음 연락은 ${saveTitle(next)}에서 왔어요. “${incident(next)[0]}”</p>${tag('다음 이야기 ›',next+'/map')}`:tag('같은 분야 탐험','area/'+soloBooks[id][0])}
+  const onward=!t&&linked?`<p>다음 연락은 ${saveTitle(next)}에서 왔어요. “${incident(next)[0]}”</p>${tag('다음 이야기 ›',next+'/map')}`:tag('같은 분야 탐험','area/'+soloBooks[id][0]);
+  body=`<h2 class="sGold">★ ${foe} 격파 · 귀환!</h2><small>${esc(v.final||'')}</small><p>${end}</p>
+  ${resultActions('<div class="resultStep">'+onward+'</div>')}
   <div class="row">${soloButton('v-again',0,'다른 난이도에 도전')}${tag('합성 연구소',k+'/fusion')}${fieldLink(k,p.studyFocus||0,p)}</div>`
  }
  return title+chart+`<section class="sCard vStory">${v.stage!==3||hunt?`<div class="guideTalk">${islander(a)}<div><p class="eyebrow">${guide}　·　${landmarks[v.stage]}</p>${so.pinText?`<b>${so.pinText}</b>`:''}</div></div>`:''}${body}</section>`+treasureShelf()+areaStories(a)
@@ -198,4 +200,5 @@ function voyageAction(cmd,i){
  if(cmd==='v-move'&&v.stage===4)ring(true);
  delete so.pinText;p.last=root+'/map';save(k);paintSolo();
  if(['v-begin','v-move','v-next'].includes(cmd))scrollTo(0,0)
+ if(cmd==='v-move'&&v.stage===4)showGameResult($('.vStory'))
 }

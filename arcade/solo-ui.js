@@ -214,11 +214,13 @@ function playRoom(){
  const [name,desc,icon,col]=soloTypes[r.kind],back=lesson?root+'/'+lesson.sid+'/activities':root+'/games',leave=`<a class="chip" href="${back}">${lesson?'이 장으로':'게임 선택'}</a>`;
  if(r.reward){
   const evolved=r.before!==r.after;
+  const cleared=lesson&&lessonWon(p,lesson.sid);
+  const onward=cleared?gameContinue(lesson):lesson?`<a class="prime" href="${back}">남은 임무 도전 ›</a>`:r.stage<12?`<a class="prime" href="${root}/play/${r.kind}/${r.stage+1}">다음 단계 →</a>`:'';
   return `<section class="sCard sVictory">${petArt(r.pet,r.after,'float')}<p class="stars">${'★'.repeat(r.stars)}</p><h1>${evolved?crewNames[r.pet]+' 진화!':name+' 완료!'}</h1>
-  <p>부품 ◆ +${r.reward}　경험치 +${r.xp}　·　${crewNames[r.pet]} ${r.after}단계</p>${taskSlot()}
-  ${lesson&&lessonWon(p,lesson.sid)?gameContinue(lesson):''}
+  <p>부품 ◆ +${r.reward}　경험치 +${r.xp}　·　${crewNames[r.pet]} ${r.after}단계</p>
+  ${resultActions(!onward||cleared?onward:'<div class="row resultStep">'+onward+'</div>')}
   ${r.promoted?`<h2>★ ${activeChapter(k,so.id)[2]} 획득</h2><p>${activeChapter(k,so.id)[0]} 임무를 완수했습니다.</p>`:''}
-  <div class="row">${lesson?`<a class="prime" href="${back}">${lessonWon(p,lesson.sid)?'이 장으로 돌아가기':'남은 임무 도전'} ›</a>`:r.stage<12?`<a class="prime" href="${root}/play/${r.kind}/${r.stage+1}">다음 단계 →</a>`:''}
+  <div class="row">${cleared?`<a class="prime" href="${back}">이 장으로 돌아가기 ›</a>`:''}
   ${tag('동료 키우기',k+'/crew')}${k==='solo'?'':tag('탐험으로',k+'/map')}${soloButton('again',0,'한 판 더')}${lesson?'':leave}</div></section>`
  }
  const ready=r.started;
@@ -306,5 +308,6 @@ document.addEventListener('click',async e=>{
   }
   if((r.kind!=='robot'||cmd==='launch')&&awardGame(p,r,m,lesson&&{...lesson,id})){answerFlash(true,'puzzle');scrollTo(0,0)}
  }else return;
- save(k);paintSolo()
+ save(k);paintSolo();
+ if(r?.reward)showGameResult($('.sVictory'))
 })

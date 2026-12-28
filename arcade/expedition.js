@@ -58,10 +58,14 @@ function gameProgress(list){
  return '<section class="gameProgress"><div><strong>✓ 게임 완료 '+done+' / '+units.length+'단원</strong><progress aria-label="게임을 완주한 단원" value="'+done+'" max="'+units.length+'"></progress><small>단원 안에서 한 장이라도 게임을 완주하면 표시돼요.</small></div>'+
  (unplayed?'<a class="chip" href="'+fieldPath(unplayed.scope,unplayed.sid)+'/select">아직 안 한 단원 · '+esc(unplayed.name)+' ›</a>':'<b>모든 단원에서 게임을 마쳤어요!</b>')+'</section>'
 }
+function assignedGame(){
+ return typeof location!=='undefined'&&/[?&](?:task|rc)=/.test(location.search)
+}
+function resultActions(next){
+ return assignedGame()?taskSlot()+next:next+taskSlot()
+}
 function gameResultLinks(e,r=null){
- const next=gameContinue(e,r);
- const task=typeof location!=='undefined'&&/[?&](?:task|rc)=/.test(location.search);
- return task?taskSlot()+next:next+taskSlot()
+ return resultActions(gameContinue(e,r))
 }
 function gameContinue(e,r=null){
  const route=nextGameFor(e);if(!route)return '';
