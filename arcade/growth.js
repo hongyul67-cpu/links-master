@@ -31,7 +31,12 @@ function growthNotice(p,i,before){
   const strip=document.createElement('aside');strip.className='evoNews';strip.setAttribute('role','status');
   strip.innerHTML=`${petArt(i,before)}<b>→</b>${petArt(i,after)}<div><strong>${crewNames[i]} · ${titles[after-1]} 진화!</strong><small>${after===2?'공격형과 수호형을 바꿀 수 있어요.':signatures[i][0]+' 기술이 열렸어요.'}</small><a href="#solo/${k}/growth/${i}">진화 보기 ›</a></div><button aria-label="진화 알림 닫기">×</button>`;
   strip.querySelector('button').onclick=()=>strip.remove();
-  document.querySelector('main').prepend(strip);ring(true)
+  // 완주 화면을 그린 다음에 진화해도 다음 단원이나 과제 제출 위치를 밀지 않는다.
+  const main=document.querySelector('main');
+  const actions=main.querySelector('.gameContinue,.resultStep')||main.querySelector('.assignment');
+  if(actions)actions.after(strip);
+  else main.prepend(strip);
+  ring(true)
  })
 }
 function gainCompanion(p,amount,exercise=false){
