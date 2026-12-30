@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>학생 피드백 작성 · 공장섬</title>
+<link rel="stylesheet" href="note.css?v=1">
+<script defer src="../vendor/qrcode-generator-1.4.4.js"></script>
+<script defer src="coach.js?v=coach1"></script>
+<script defer src="notes.js?v=1"></script>
+<script defer src="roster.js?v=1"></script>
+<script defer src="studio.js?v=1"></script>
+</head>
+<body>
+<header><div class="wrap"><a class="brand" href="../arcade/">공장섬</a><span>교사용</span><nav><a href="../arcade/#assign">게임 과제</a><a href="../master.html">링크 허브</a></nav></div></header>
+<main class="wrap">
+<div class="lead"><div><h1>학생 피드백 작성</h1><p>한 가지를 짚어 주고, 학생이 바로 해 볼 일을 건네세요.</p></div><button id="demo">수업 예시 6개 보기</button></div>
+<details id="batch" class="box">
+ <summary>구글 시트에서 여러 명 가져오기</summary>
+ <p>결과 시트에서 제목 행과 학생 행을 함께 복사해 붙여 넣으세요. 한 행에 한 건씩, 원래 순서대로 준비합니다.</p>
+ <p class="hint">반·번호·이름, 활동지 과목·단원·장, 활동(파트), 정답수, 총문항, 틀린 문제, 활동지 문항·응답을 읽습니다. 점수가 없는 활동지는 답안을 보고 직접 판단하세요. 원문 문제나 민감한 정보는 붙여 넣지 마세요.</p>
+ <textarea id="paste" aria-label="시트에서 복사한 표" rows="4" autocomplete="off" placeholder="제목 행부터 복사한 표를 여기에 붙여 넣으세요."></textarea>
+ <div class="buttons"><button class="primary" id="import">행별 초안 만들기</button><button id="cancel">붙여넣기 취소</button><span role="status" id="importStatus"></span></div>
+</details>
+<section id="roster" class="box" hidden aria-label="기록 선택">
+ <div class="line"><button id="prev" aria-label="이전 기록">‹</button><select id="rows" aria-label="피드백을 작성할 기록"></select><button id="next" aria-label="다음 기록">›</button></div>
+ <div class="buttons"><span id="position"></span><button id="bulk">시트용 문구 한 열 복사</button><button id="clear">기록 비우기</button></div>
+ <small>수정한 내용은 다른 기록으로 이동해도 이 탭에서 유지됩니다. 한 열 복사 시 개인별 링크와 이름을 제외합니다.</small>
+</section>
+<div class="columns">
+<section class="box">
+ <h2><i>1</i> 수업과 관찰 내용</h2>
+ <label>과목 또는 연습 분야<select id="subject"></select></label>
+ <label>수업 주제<input id="topic" maxlength="140" placeholder="예) 자기유지 회로에서 버튼 놓기" autocomplete="off"></label>
+ <div class="marks">
+  <label>맞힌 수<input id="correct" type="number" min="0" max="9999" inputmode="numeric" placeholder="선택"></label>
+  <label>전체 문항<input id="total" type="number" min="1" max="9999" inputmode="numeric" placeholder="선택"></label>
+  <label>다시 볼 번호<input id="number" type="number" min="1" max="9999" inputmode="numeric" placeholder="선택"></label>
+ </div>
+ <details id="evidence" hidden><summary>원기록 확인 · 교사용</summary><pre id="original"></pre></details>
+ <label>어떤 말을 건넬까요?
+ <select id="state"><option value="auto">기록에 맞춰 추천</option><option value="fix">보완할 한 가지</option><option value="plus">잘한 뒤 추가 도전</option><option value="retry">다시 도전한 뒤</option><option value="open">서술형·실습 관찰</option></select></label>
+ <p class="hint" id="advice" role="status"></p>
+ <button id="suggest">현재 조건으로 문구 다시 쓰기</button>
+ <label>연습 연결 <select id="practice"><option value="subject">이 과목의 게임 목록</option><option value="custom">지정한 게임 한 장</option><option value="none">연결하지 않기</option></select></label>
+ <label id="addressBox" hidden>공장섬 게임 주소<input type="url" id="address" autocomplete="off" placeholder="해당 장의 게임 주소를 붙여 넣으세요"><small>과제 수합 주소와 학급 설정은 제외합니다.</small></label>
+</section>
+<section class="box letter">
+ <h2><i>2</i> 학생에게 보일 내용</h2>
+ <div id="forWho" class="who"></div>
+ <label>한마디<textarea autocomplete="off" id="note" rows="3" maxlength="145" placeholder="관찰한 내용을 구체적으로 적어 주세요."></textarea></label>
+ <label>바로 해 볼 일<textarea autocomplete="off" id="action" rows="3" maxlength="135"></textarea></label>
+ <label class="check"><input type="checkbox" id="showScore"><span>맞힌 수 포함 <span id="score"></span></span></label>
+ <div class="hint" id="destination"></div>
+ <div class="buttons"><button class="primary" id="make">개별 링크 · QR 만들기</button><button id="copy">문구만 복사</button></div>
+ <p id="status" role="status"></p>
+ <div id="out" hidden>
+  <div class="qr"><div id="image"></div><div><b>한 명에게만 전달하세요.</b><p>링크를 가진 사람은 누구나 이 내용을 볼 수 있습니다. 이름·학번·민감한 정보는 문구에 적지 마세요.</p><a id="preview" target="_blank" rel="noopener noreferrer">학생 화면 미리보기 ↗</a></div></div>
+  <label>학생용 링크<input id="url" readonly></label>
+  <div class="buttons"><button id="copyURL" class="primary">링크 복사</button><button id="showQR">QR만 크게 보기</button><a class="button" id="saveQR" download="학생-피드백-QR.gif">QR 저장</a><button id="hide">QR 닫기</button></div>
+ </div>
+ <textarea hidden id="fallback" aria-label="직접 복사할 문구" readonly></textarea>
+</section>
+</div>
+<footer>붙여 넣은 표와 초안은 이 탭에서만 처리합니다. 창을 닫기 전에 필요한 문구를 복사하세요. 링크에는 선택한 과목, 연습 경로와 작성 문구만 담습니다. 자동 전송은 하지 않습니다.</footer>
+</main>
+<dialog id="big" aria-label="피드백 QR"><h2>개인 피드백 열기</h2><p>본인 휴대전화의 카메라로 읽어 주세요.</p><div id="board"></div><button id="shut" autofocus>닫기</button></dialog>
+</body></html>

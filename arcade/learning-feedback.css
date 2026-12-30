@@ -1,0 +1,7 @@
+.learnCue{display:grid;gap:4px;min-width:0;max-width:100%;padding:12px 14px;margin:10px 0;border-radius:12px;background:#102d32;color:#edf9f6;border-inline-start:4px solid #6cdabf;text-align:left;font-size:15px;line-height:1.55;overflow-wrap:anywhere;word-break:keep-all}
+.learnCue b{color:#92f3d8;font-size:14px}
+.learnCue.repair{background:#332b20;border-color:#ffbd59;color:#fff5df}
+.learnCue.repair b{color:#ffd483}
+.learnResult{margin:6px 0;width:100%}
+.islandHead+.learnCue{margin-top:0;padding-block:9px;gap:1px}
+@media(max-width:440px){.learnCue{font-size:14px;padding:10px 12px}}

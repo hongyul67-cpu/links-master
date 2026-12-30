@@ -183,7 +183,7 @@ function drillPage(){
  <div class="drillRanks">${d.rank.map((r,j)=>`<div><small>개념 ${j+1}</small><b>${'●'.repeat(r)}${'○'.repeat(3-r)}</b></div>`).join('')}</div>
  ${final?'<small>자체 제작한 연습 문제입니다. 실제 시험의 출제 범위와 다를 수 있어요.</small>':''}
  <h2>${esc(q.prompt)}</h2>${caseView(q)}${q.art||''}${drillButtons(q,order,pick,final?'d-test':'d-pick')}
- ${pick>=0?`${answerRecord(q,pick)}<div class="sReview"><b>${gameRight(q,pick)?'정답 · ◆ +'+(final?6:1):'풀이 확인'}</b><p>${esc(q.ex)}</p></div>
+ ${pick>=0?`${answerRecord(q,pick)}<div class="sReview"><b>${gameRight(q,pick)?'정답 · ◆ +'+(final?6:1):'풀이 확인'}</b><p>${esc(q.ex)}</p></div>${questionFeedback(k,q,gameRight(q,pick),pack.name)}
  ${final&&next===-1?`<div class="row"><b class="sGold">★ 실전 통과</b>${key?`<a class="prime" href="#solo/${key}">${title} 연습실 ›</a>${outLink('기존 학습 자료','/'+track.url)}`:''}${tag('탐험 지도',k+'/map')}${soloButton('d-reset',0,'한 바퀴 더')}</div>${taskSlot()}`:''}`:''}
  </div>`
 }

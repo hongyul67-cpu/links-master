@@ -18,7 +18,7 @@ window.installTeacherDesk=({rows,byId:$,esc,goKind,openToolQR,refresh,fav,grid,h
  if(teacher){
   const manage=node('button','deskManage','교사 관리'),tasks=node('div','deskTasks');
   nav.append(manage);manage.setAttribute('aria-controls','teacherFold');
-  tasks.append(fold.querySelector('a.go-course'),$('teacherShareBtn'),$('vaultBtn'));
+  tasks.append(fold.querySelector('a.go-course'),$('studentFeedback'),$('teacherShareBtn'),$('vaultBtn'));
   fold.querySelector('summary').after(tasks);finder.before(fold);
   const sync=()=>manage.setAttribute('aria-expanded',String(fold.open));
   fold.addEventListener('toggle',sync);sync();manage.onclick=()=>{fold.open=!fold.open};
@@ -226,7 +226,7 @@ window.installTeacherDesk=({rows,byId:$,esc,goKind,openToolQR,refresh,fav,grid,h
    const send=node('button','dsSend','학생 링크 · QR');
    send.id='dsSend';send.setAttribute('aria-controls','dsShare');send.setAttribute('aria-expanded',String(!$('dsShare').hidden));
    send.onclick=()=>{delivery.toggle($('dsShare').hidden);if(!$('dsShare').hidden)$('dsShare').scrollIntoView({block:'nearest'})};
-   launch.append(send);
+   launch.append(send,open('학생 피드백','feedback/studio.html#solo/'+scope+'/field/'+sid+'/select?topic='+encodeURIComponent(row[0])));
    $('dsPosition').hidden=chapters[u][2].length===1;
    $('dsCurrent').textContent='시작 장면 변경　'+(i+1)+' / '+chapters[u][2].length+' · '+row[0].split(' — ')[0];
    delivery.assign(key,u,chapters[u],i,one);

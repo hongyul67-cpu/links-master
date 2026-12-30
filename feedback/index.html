@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>오늘의 학습 피드백 · 공장섬</title>
+<link rel="stylesheet" href="note.css?v=1">
+<script defer src="coach.js?v=coach1"></script><script defer src="notes.js?v=1"></script><script defer src="read.js?v=1"></script>
+</head>
+<body class="reader">
+<header><div class="wrap"><a class="brand" href="../arcade/">공장섬</a><span>오늘의 학습 피드백</span></div></header>
+<main class="wrap">
+<section id="invalid" class="box" hidden><h1>피드백을 열 수 없어요</h1><p>받은 링크를 끝까지 복사했는지 확인하거나 선생님께 새 QR을 요청하세요.</p></section>
+<article class="box letter" id="card" hidden>
+<p>수업을 마친 나에게</p><h1 id="course"></h1>
+<p id="message"></p>
+<section class="todo"><h2>바로 해 볼 일</h2><p id="step"></p></section>
+<a class="button" id="practice" hidden target="_blank" rel="noopener noreferrer">연습 열기 ↗</a>
+<details id="reflection"><summary>다시 해 보고 한 줄 남기기</summary>
+<label>무엇을 확인했고 어디가 달라졌나요?<textarea id="answer" autocomplete="off" maxlength="250" rows="3" placeholder="처음에는 …라고 생각했는데, …을 확인하고 …로 고쳤어요."></textarea></label>
+<p>여기 적은 말은 자동으로 전달되지 않아요. 필요한 경우 복사해서 선생님께 보여 주세요.</p>
+<div class="buttons"><button class="primary" id="copy">내 한 줄 복사</button></div>
+<p role="status" id="status"></p><textarea hidden id="fallback" aria-label="직접 복사할 내용" readonly></textarea></details>
+</article>
+<div class="buttons"><button id="close" hidden>이 화면에서 지우기</button></div>
+<footer>공유받은 문구를 표시하는 화면입니다. 보낸 사람을 확인한 링크만 열고, 내 피드백 링크를 다른 사람에게 넘기지 마세요.</footer>
+</main></body></html>

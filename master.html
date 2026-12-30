@@ -175,7 +175,7 @@
   .smrow .smd{flex:1;font-size:12.5px;color:var(--dim);min-width:150px}
   .smrow .smc{font-size:22px;font-weight:900;letter-spacing:2px;color:var(--warn);font-variant-numeric:tabular-nums;white-space:nowrap}
   .smrow button{padding:7px 12px;font-size:12.5px;font-weight:700;border-radius:9px;border:0;background:var(--accent);color:#fff;cursor:pointer;font-family:inherit}
-  #fileWork[hidden]{display:none}
+  #fileWork[hidden],#studentFeedback[hidden]{display:none}
   #fileWork{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:.5rem 0 1rem}
   #fileWork strong{font-size:14px}#fileGrades,.lesson-links{display:flex;gap:6px;flex-wrap:wrap}
   .teacher-plan{display:inline-block;padding:6px 4px;font-size:14px;font-weight:600;color:inherit;text-decoration:underline;text-underline-offset:3px}
@@ -457,8 +457,9 @@
   </div>
   </details>
 </div>
-<details class="hubFold" id="teacherFold"><summary>교사 도구 <span>게임 과제 · 파일 채점 · 공유</span></summary>
+<details class="hubFold" id="teacherFold"><summary>교사 도구 <span>학생 피드백 · 게임 과제 · 파일 채점 · 공유</span></summary>
   <a class="go-course" href="arcade/#assign" target="_blank" rel="noopener noreferrer">🎮 전 과목 게임 과제 만들기 · 결과수집 ↗</a>
+  <a class="go-course" id="studentFeedback" href="feedback/studio.html" hidden target="_blank" rel="noopener noreferrer">학생 피드백 작성 ↗</a>
   <div id="fileWork" hidden><strong>교사 채점</strong><nav id="fileGrades" aria-label="교사 파일 채점"></nav></div>
 <!-- 잠금을 연 뒤 교사 화면에서만 주간·학기 카드에 연결 -->
 <div class="wkbox" id="wkbox">
@@ -583,7 +584,7 @@
 <script src="arcade/hub.js?v=5"></script>
 <script src="today-links.js?v=2"></script>
 <script src="today-teacher.js?v=2"></script>
-<script src="desk.js?v=4"></script>
+<script src="desk.js?v=5"></script>
 <script type="text/plain" id="hubsrc">
 const GH_USER = "hongyul67-cpu";
 const VIEWER  = "https://hongyul67-cpu.github.io/links/s.html";   // 공유 모음 뷰어(공개 저장소)
@@ -752,6 +753,7 @@ function cardLessons(tool){
   return '<details class="card-lessons"><summary>차시별 수업 자료</summary>'+entries+'</details>';
 }
 if(HubLock.role()==="teacher"){
+  document.getElementById("studentFeedback").hidden=false;
   const grades=document.getElementById("fileGrades");
   grades.innerHTML=TOOLS.flatMap(tool=>(tool.fileGrading||[]).map(([label,path])=>resourceLink(tool,label,path))).join("");
   document.getElementById("fileWork").hidden=!grades.childElementCount;

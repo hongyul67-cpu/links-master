@@ -64,8 +64,8 @@ function assignedGame(){
 function resultActions(next){
  return assignedGame()?taskSlot()+next:next+taskSlot()
 }
-function gameResultLinks(e,r=null){
- return resultActions(gameContinue(e,r))
+function gameResultLinks(e,r=null,feedback=''){
+ return resultActions(gameContinue(e,r)+feedback)
 }
 function gameContinue(e,r=null){
  const route=nextGameFor(e);if(!route)return '';
@@ -274,7 +274,7 @@ function fieldPage(){
   const score=fieldScore(pack,r),next=scoutStage(r.finalXp??f.levels[r.scout]),win=!!r.prize;
   return `<section class="sCard fFinal"><div class="row"><div><p class="eyebrow">${esc(pack.title)} · ${fieldTitle[r.map]}</p><h1>${win?(stored?'★ 이전 완주 기록':'★ 이 장 완주!'):'잠시 후퇴했어요'}</h1></div>${win?`<b class="sGold">경험치 +${r.prize}　부품 ◆ +${r.bonus}</b>`:''}</div>
   <div class="fResult"><b>첫 답 ${score.correct}/${r.count} · ${score.score}점</b><span>최고 ${r.peak}연속 · ${r.turn}회 응답</span></div>
-  ${win?gameResultLinks(e):''}${scene}
+  ${win?gameResultLinks(e,null,finishFeedback(k,score,pack.title,score.correct<score.total)):''}${scene}
   <p>${win?(r.map?world[2]+' 격파! ':world[3]+'에서 '+world[5]+'까지 모든 신호를 복구했어요. ')+esc(incident(k)[8]):'설명을 다시 읽고 복구 임무로 시작할 수 있어요.'}</p>
   ${win&&r.before!==next?`<h2 class="sGold">${landscapes[r.scout][1]} · ${next}단계 진화!</h2>`:''}
   ${r.marked?.[r.last]?answerRecord(fieldQuestion(pack,r,r.last),r.pick,r.lastMask):''}
@@ -288,7 +288,7 @@ function fieldPage(){
  <div class="row"><b>${landscapes[r.scout][1]}　${r.map?'기력 '+'◆'.repeat(r.power)+'◇'.repeat(3-r.power):r.combo+'연속 정답'}</b><small>${r.map?'기력 2로 체력 1 회복':'신호 세 곳을 밝히세요'}</small></div>
  <section class="sCard"><p class="eyebrow">${picked?'결과 확인':redo?'오답 재도전':'문제 '+(r.queue[0]+1)+' / '+r.count}</p>
  <h2>${esc(q.prompt)}</h2>${caseView(q)}${drillButtons(q,q.order,r.pick,'f-pick')}
- ${picked?`${answerRecord(q,r.pick,r.lastMask)}<div role="status" class="sReview"><b>${ok?r.map?'명중!':'신호 연결!':'다시 확인해요'}</b>　${esc(q.ex)}</div>`:''}</section></section>`
+ ${picked?`${answerRecord(q,r.pick,r.lastMask)}<div role="status" class="sReview"><b>${ok?r.map?'명중!':'신호 연결!':'다시 확인해요'}</b>　${esc(q.ex)}</div>${questionFeedback(k,q,ok,pack.title)}`:''}</section></section>`
 }
 function fieldAction(cmd,i,mask=0){
  const {p,k,id,hash,pack}=so,a=areaNumber(id),f=p.field??=fieldSave(p,a),r=f.run;

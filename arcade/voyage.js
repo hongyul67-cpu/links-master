@@ -147,7 +147,7 @@ function guardScreen(a,v,b){
  ${petArt(b.id,b.form,b.mixed?'hybrid':'')}${islander(a+6)}<i class="vBolt"></i></div>
  <div class="vAlert ${intent.charged?'charged':''}">${b.turn+1}턴　${b.move>=0?b.report:intent.skill+' · 공격 '+intent.hit+(intent.charged?' · '+guardMoves[intent.counter]+' 선택 시 저지!':'')}</div>
  ${b.hp?`${controls?'<div class="row vCommands">'+controls+'</div>':''}<h2>${esc(q.prompt)}</h2>${q.art||''}${drillButtons(q,q.order,b.choice,'v-answer')}
- ${b.choice>=0?`<div class="sReview"><b>${ok?'정답!':'정답　'+esc(answerNames(q))}</b>　${esc(q.ex)}</div>`:''}
+ ${b.choice>=0?`<div class="sReview"><b>${ok?'정답!':'정답　'+esc(answerNames(q))}</b>　${esc(q.ex)}</div>${questionFeedback(k,q,ok)}`:''}
  <small>${esc(practiceList(k)[b.topic]?.name||'')} · 반복 훈련 ${drillRank(so.p.study?.[practiceList(k)[b.topic]?.key])}/12</small><details><summary>전투 중단</summary>${soloButton('v-retreat',0,'이번 전투를 포기하고 준비로')}</details>`:
  `<h2>잠시 후퇴했어요</h2><p>${esc(q.ex)}</p>${soloButton('v-retreat',0,'다시 준비하기','prime')}${tag('약점 훈련',k+'/drill/'+b.topic)}`}</section>`
 }

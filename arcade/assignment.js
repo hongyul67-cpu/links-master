@@ -103,7 +103,7 @@ async function assignmentPlanner(){
  const options=keys=>keys.map(k=>`<option value="${k}">${esc(saveTitle(k))}</option>`).join('');
  const groups=Object.entries(soloGroups).map(([id,name])=>`<optgroup label="${name}">${options(team.filter(k=>soloBooks[k][0]===id))}</optgroup>`).join('');
  const extra=Object.values(practiceGroups).map(([name,type])=>`<optgroup label="${name} · 게임 연습">${options(Object.keys(examTracks).filter(k=>examTracks[k].type===type))}</optgroup>`).join('');
- $main.innerHTML=`<nav class="sNav"><a href="#">← 공장섬</a>${tag('과목별 게임','')}<a class="chip" href="class.html">기본 게임 60단원</a></nav>
+ $main.innerHTML=`<nav class="sNav"><a href="#">← 공장섬</a>${tag('과목별 게임','')}<a class="chip" href="class.html">기본 게임 60단원</a><a class="chip" href="../feedback/studio.html" target="_blank" rel="noopener noreferrer">학생 피드백 작성 ↗</a></nav>
  <div class="sectionTitle"><h1>게임 과제 만들기</h1><span>선생님용</span></div>
  <section class="sCard taskPlan">
  <p>수업 중인 장을 선택하세요. 학생은 앞 단원을 하지 않아도 이 장만 완주해 제출할 수 있어요.</p>
@@ -134,10 +134,12 @@ async function assignmentPlanner(){
   if(picker.dataset.key!==e.scope){picker.dataset.key=e.scope;picker.value=schoolDefault(e.scope)}
   const tier=picker.value;
   const link=game==='main'?islandPath(e.scope,e.sid,tier):game===''?fieldPath(e.scope,e.sid):retroPath(e.scope,e.sid,+game,stage,tier);
+  const follow=game==='main'?link:fieldPath(e.scope,e.sid)+'/select';
+  const feedback='../feedback/studio.html'+follow+'?topic='+encodeURIComponent(pack.title);
   const title=saveTitle(e.scope)+' · '+pack.title+(game==='main'?' · '+WORLDS[islandFor(e.scope)][1]+' · '+tierName(tier):game===''?'':' · '+cabinets[+game][0]+' '+stage+'단계 · '+tierName(tier));
   box.innerHTML=`<div class="fIntro">${fieldScene(a,0,a*2,0)}<div><p class="eyebrow">${esc(saveTitle(e.scope))} · 과제 미리보기</p><h2>${esc(pack.title)}</h2>
   ${game==='main'?`<b>${WORLDS[islandFor(e.scope)][1]} · ${tierName(tier)} · 4문제 또는 8문제</b>`:game!==''?`<b>${cabinets[game][0]} ${stage}단계 · ${tierName(tier)} · ${tier==='base'?pack.pairs.length+'문제':tier==='book'?'원문 수에 따라 최대 60문제':'4~20문제 선택'}</b><small>${tier==='book'?'수업 코드는 학생에게 따로 알려 주세요. 링크에 포함되지 않습니다.':cabinets[game][2]}</small>`:`<b>신호 복구 ${pack.pairs.length}문제 · 수호자 대결 ${pack.pairs.length+2}문제</b><small>학생이 두 게임 중 하나를 골라 제출해요.</small>`}</div></div>
-  <div class="row"><button class="prime" id="buildGameTask">과제 링크 만들기</button><a class="chip" target="_blank" rel="noopener noreferrer" href="${link}">학생 화면 미리보기 ↗</a>${e.pack?'':outLink('이 장 수업 자료',e.row[1])}</div>
+  <div class="row"><button class="prime" id="buildGameTask">과제 링크 만들기</button><a class="chip" target="_blank" rel="noopener noreferrer" href="${link}">학생 화면 미리보기 ↗</a><a class="chip" target="_blank" rel="noopener noreferrer" href="${esc(feedback)}">이 장 피드백 쓰기 ↗</a>${e.pack?'':outLink('이 장 수업 자료',e.row[1])}</div>
   <details><summary>학습 개념과 정답 확인</summary>${studyTable(pack.pairs)}</details>`;
   $('#buildGameTask').onclick=()=>makeTask(link,title)
  };
@@ -178,5 +180,7 @@ function battleTask(c,u,k,r){
  });
  const record={score:Math.round(100*r.points/r.queue.length),correct:r.points,total:r.queue.length,wrong,fields};
  if(r.startedAt)record.durationSec=Math.max(1,Math.round((Date.now()-r.startedAt)/1000));
+ const anchor=document.querySelector('.result.panel .gameContinue');
+ if(anchor)anchor.insertAdjacentHTML('afterend',finishFeedback(ctx.s,record,u.name));
  attachTask(r.review?'':route,c.title,u.name,WORLDS[k][1]+' · '+(r.review?'오답 복습':modeNames[r.mode||0]),record)
 }
