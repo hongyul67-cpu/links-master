@@ -2,6 +2,11 @@
 .learnCue b{color:#92f3d8;font-size:14px}
 .learnCue.repair{background:#332b20;border-color:#ffbd59;color:#fff5df}
 .learnCue.repair b{color:#ffd483}
+.learnCue.choiceGuide{min-width:0;row-gap:5px}
+.learnCue .choiceWhy,.learnCue .choiceStep{min-width:0;white-space:normal;overflow-wrap:anywhere}
+.choiceWhy strong{display:inline;padding:1px 5px;box-decoration-break:clone;-webkit-box-decoration-break:clone;border-radius:4px;margin-right:3px;background:#66432c;color:#fff2cd}
+.choiceStep{border-top:1px solid #ffca7236;padding-top:5px;font-size:.94em;color:#ffe6c0}
+.choiceStep b{margin-right:4px}
 .learnResult{margin:6px 0;width:100%}
 .islandHead+.learnCue{margin-top:0;padding-block:9px;gap:1px}
 @media(max-width:440px){.learnCue{font-size:14px;padding:10px 12px}}

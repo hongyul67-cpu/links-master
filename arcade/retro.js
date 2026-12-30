@@ -106,7 +106,7 @@ function retroPage(){
   const score=retroScore(pack,r);
   return top+`<section class="sCard rBox fFinal"><h1>★ ${name} 완주</h1>
   <div class="fResult"><b>게임 ${r.points}점</b><b>학습 ${score.correct}/${r.count} · ${score.score}점</b></div>
-  ${gameResultLinks(e,r,finishFeedback(k,score,pack.title,so.mended))}
+  ${gameResultLinks(e,r,finishFeedback(k,score,pack.title,so.mended,pack,r))}
   ${strip}<p>${esc(incident(k)[8])}</p><b class="sGold">${retroRelics[g]} · 이 장에서 완주한 단계 ${ramp(5).filter(i=>v.won[param]&1<<i).length}/5</b>
   <p class="sGold">${landscapes[r.scout][1]} · 경험치 +${r.prize}　◆ +${r.metal}　재도전 ${r.retries}회</p>
   ${pack.school?schoolReview(pack,r):score.wrong.length?'<details><summary>오답 다시 보기</summary>'+score.wrong.map(x=>'<p>'+esc(x)+'</p>').join('')+studyTable(pack.pairs)+'</details>':''}
@@ -124,7 +124,7 @@ function retroPage(){
  <div class="rHint">${help} ${g===2?'직전 카드는 한 턴 쉬어요.':''}</div>
  ${r.wave&&picked<0&&!r.mods?.[r.wave]?`<div class="rUpgrade"><b>이번 임무에 쓸 장비를 고르세요</b>${retroChoices(r)}</div>`:r.mods?.[r.wave]?`<small>장착 · ${m.bounty?'완주 보너스':retroTools[g]}</small>`:''}
  <div class="rQuiz"><b class="sGold">${instructions}</b>
- ${picked<0&&r.wave&&!r.mods?.[r.wave]?'':picked<0?`${q.source?'<small>자료　'+esc(q.source)+'</small>':''}<h2>${esc(q.prompt)}</h2>${caseView(q)}${q.art||''}${q.station?machinePreview(q,tier):drillButtons(q,q.order,-1,'r-pick')}`:`${answerRecord(q,picked,r.marked?.[r.wave])}${machineSummary(q,picked)}<p>${esc(q.ex)}</p>${questionFeedback(k,q,gameRight(q,picked),pack.title)}${slideReview(pack,q)}`}
+ ${picked<0&&r.wave&&!r.mods?.[r.wave]?'':picked<0?`${q.source?'<small>자료　'+esc(q.source)+'</small>':''}<h2>${esc(q.prompt)}</h2>${caseView(q)}${q.art||''}${q.station?machinePreview(q,tier):drillButtons(q,q.order,-1,'r-pick')}`:`${answerRecord(q,picked,r.marked?.[r.wave])}${machineSummary(q,picked)}<p>${esc(q.ex)}</p>${questionFeedback(k,q,gameRight(q,picked),pack.title,picked,r.marked?.[r.wave],pack)}${slideReview(pack,q)}`}
  </div></section>`
 }
 function retroAction(cmd,n,mask=0){

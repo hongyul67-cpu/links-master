@@ -238,7 +238,16 @@ function lessonIslandPool(pack,previous=false){
  const first=previous===true?earlier:revisedLessonRows(record,grade,earlier,annotate);
  const rows=previous===true||previous==='skill01'?first:refinedSkillRows(record,grade,first,annotate,previous==='skill02');
  const sig=intSeed(version+'|'+sid+'|'+tier+'|'+JSON.stringify(rows.map(q=>[q.prompt,q.choices,q.answer,q.cond,q.table])));
- return pack[cache]={sid,tier,rows,sig,book:false}
+ // 채점 후 수업 기준표를 찾는 용도. 문제 서명, 저장한 순서 및 이전 판에는 영향을 주지 않는다.
+ // 세 번 측정한 신호열은 입력 세 칸과 출력 세 칸으로 복원한다.
+ // 이전 판도 같은 보기 번호로 채점하도록 서명을 계산한 다음 표기만 바로잡는다.
+ const triplet=record[0]==='b'&&record[4][0][0].split(' → ').length===3;
+ const splitSignals=s=>s?.replace(/입력 \[([01]+ → [01]+)\] \/ 출력 \[([01]+) → ([01]+)\] → ([01]+ → [01]+)/g,'입력 [$1 → $2] / 출력 [$3 → $4]');
+ const questions=rows.map((raw,i)=>{
+  const q=triplet?{...raw,choices:raw.choices.map(splitSignals),cond:splitSignals(raw.cond),ex:splitSignals(raw.ex)}:raw;
+  return previous?q:{...q,studyRef:[sid,(grade-1)*16+i]}
+ });
+ return pack[cache]={sid,tier,rows:questions,sig,book:false}
 }
 function startLessonDeck(p,pack,r,count){
  const pool=lessonIslandPool(pack);

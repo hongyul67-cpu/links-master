@@ -105,7 +105,7 @@ function islandPage(){
   const score=islandScore(pack,r);
   return head+`<section class="sCard fFinal"><div><p class="eyebrow">${WORLDS[part][1]} · ${tierName(r.tier)}</p><h1>${r.hp&&!r.foe?'전투 승리':'학습 완주'}　${score.score}점</h1></div>
   <div class="fResult"><b>첫 답 ${score.correct} / ${r.count}</b><b>최고 ${r.peak}연속</b><span>동료 경험치 +${r.prize} · 부품 +${r.loot}</span></div>
-  ${gameResultLinks(e,r,finishFeedback(k,score,pack.title,so.mended))}
+  ${gameResultLinks(e,r,finishFeedback(k,score,pack.title,so.mended,pack,r))}
   <div class="row">${score.wrong.length?soloButton('r-review',0,'오답만 다시 풀기','prime'):''}${soloButton('i-start',r.count,'한 판 더')}${tag('복습 · 다른 게임',k+'/field/'+e.sid+'/more')}</div>
   ${fxResult(p,e,r)}${bwRecap(r,e)}${k==='drafting'?'<button type="button" data-workshop="final">종합시험 · 30문제 ›</button>':''}${r.fx?fxLocker(p):''}${schoolReview(pack,r)}</section>`
  }
@@ -115,7 +115,7 @@ function islandPage(){
  const site=factorySite(e);
  const board=(r.fx&&site&&part==='fab'?fxArena(site,world.p,r):arena({...world,lessonRun:r,site:r.fx?site:null})).replaceAll('data-cmd="','data-solo="i-').replaceAll('data-val="','data-i="');
  const next=r.acted?turnAdvance(gameRight(q,r.answer),soloButton('i-next',0,r.i+1===r.count?'완주 결과 보기 →':'다음 문제 →','prime'),(r.i+1)+' / '+r.count):'';
- const cue=r.answer<0?'':questionFeedback(k,q,gameRight(q,r.answer),pack.title);
+ const cue=r.answer<0?'':questionFeedback(k,q,gameRight(q,r.answer),pack.title,r.answer,r.marked?.[r.i],pack);
  return head+next+(r.acted?'':cue)+board+bwPrompt(pack,r)+`<section class="quiz islandQuiz"><div class="row"><b>${WORLDS[part][1]} · ${tierName(r.tier)}　${r.i+1} / ${r.count}</b><span>정답 ${r.points}　·　${r.combo}연속</span></div>
  ${q.lesson?'<small class="sGold">'+esc(q.source)+'</small>':''}<h2>${esc(q.prompt)}</h2>${caseView(q)}${q.art||''}
  ${r.answer<0?drillButtons(q,q.order,-1,'i-pick'):answerRecord(q,r.answer,r.marked?.[r.i])+'<p>'+esc(q.ex)+'</p>'+(r.acted?cue:'')+slideReview(pack,q)+(r.acted?'':'<b class="sGold">↑ 위에서 '+(bonusRound(r)?'드론을 회수하세요.':'행동을 고르세요.')+'</b>')}</section>`
