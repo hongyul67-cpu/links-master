@@ -3,7 +3,7 @@
 function questionFeedback(subject,q,ok,title='',pick=-1,mask=0,pack){
  if(typeof ClassCoach==='undefined')return '';
  const tip=ClassCoach.rule(subject,q.prompt,title);
- const note=typeof LessonReason!=='undefined'&&LessonReason.note(q);
+ const note=(typeof LessonReason!=='undefined'&&LessonReason.note(q))||(typeof StudySteps!=='undefined'&&StudySteps.get(q));
  const words=note&&typeof StudentWords!=='undefined'?StudentWords.render(subject,q):'';
  const easy=note?'<div class="easyReason"><b>쉽게 풀어보기</b> '+esc(note)+'</div>'+words:'';
  if(!ok&&pick>=0&&q.choices?.[q.answer]!=null&&typeof ChoiceGuide!=='undefined'){

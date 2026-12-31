@@ -1,0 +1,26 @@
+.srOpen{font-size:.94rem;color:#8cf0d7;text-underline-offset:4px;display:inline-flex;padding:8px 2px}
+.sheetRound{max-width:1000px;margin:12px auto;line-height:1.55;overflow-wrap:anywhere;word-break:keep-all;min-width:0}
+.srHead,.srBar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.srHead{color:#afc7dc;font-size:.92rem;padding-bottom:10px}
+.srHead b{flex:1;color:#edf7ff;min-width:120px}
+.srBar{position:sticky;top:0;background:#122338;border-radius:10px;border:1px solid #334862;z-index:6;padding:8px 12px;color:#f5cb73}
+.srBar progress{flex:1;min-width:25px;width:80px;height:10px;accent-color:#53e2c3}
+.srBar:not(.answered) button{visibility:hidden}
+.srBar button{padding:10px 15px}
+.srTask h2{font-size:1.22rem;line-height:1.56;text-align:left;margin:14px 0 12px}
+.srTask h2:focus,.srResult h2:focus{outline:none}
+.srTask .taskContext{margin-top:12px}
+.srTask .sheetDiagram{max-width:100%;max-height:300px}
+.srStatus{font-size:.92rem;color:#b8d0e2;margin:14px 0 6px;scroll-margin-top:95px}
+.srChoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.srChoices button{display:flex;align-items:center;text-align:left;gap:.65em;padding:13px;line-height:1.45;min-height:48px;min-width:0;font-size:1rem;color:#f1f7fa;border:1px solid #486382;background:#172a46;border-radius:12px;overflow-wrap:anywhere}
+.srChoices button span:first-child{color:#9ed2f8;font-size:1.1em}
+.srChoices button:hover,.srChoices button:focus-visible{border-color:#82e5ff;background:#213f5d}
+.srChoices button[aria-pressed=true]{box-shadow:inset 0 0 0 1px #ff988e;border-color:#ff988e;background:#492734}
+.srChoices button.srKey{background:#113936;border-color:#6adfbb}
+.srChoices .srKey[aria-pressed=true]{box-shadow:inset 0 0 0 1px #6adfbb}
+.srReply:not(:empty){padding-top:12px}
+.srCompare{display:block;color:#a8ceef;font-size:.89rem}
+.srEx{line-height:1.65;margin-block:10px}
+.srResult{padding:26px 4px}
+@media(max-width:650px){.srChoices{grid-template-columns:minmax(0,1fr)}.srBar{gap:6px;padding:5px}.srBar b{font-size:.87rem}.srBar button{font-size:.88rem;padding:11px 8px}.srHead{gap:6px}.srHead span{width:100%}.srTask h2{font-size:1.08rem}.srStatus{font-size:.84rem}}

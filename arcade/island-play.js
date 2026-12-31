@@ -67,7 +67,7 @@ function classLongGames(k,tier){
  const prepared=applySchoolPack(so.pack,k,tier);
  if(!prepared)return '';
  const total=(lessonIslandPool(prepared)||practicePool(prepared)).rows.length;
- return [12,16].filter(n=>n<=total).map(n=>soloButton('i-start',n,n+'문제')).join('')
+ return [12,16].filter(n=>n<=total).map(n=>soloButton('i-start',n,n+'문제')).join('')+(typeof SheetRound==='undefined'?'':SheetRound.link(prepared))
 }
 function islandLaunch(e,level){
  const site=factorySite(e),k=e.scope,{k:part,p}=islandContext(k),[name,title,type,help]=WORLDS[part];
@@ -96,6 +96,10 @@ function islandPage(){
  if(!e||!['h1','h2','h3'].includes(lev))return fieldMenu(fieldRows(so));
  const base=fieldPack(so,e),pack=so.pack=applySchoolPack(base,k,lev);
  if(!pack)return fieldMenu(fieldRows(so));
+ if(so.hash?.split('/')[5]==='review'&&typeof SheetRound!=='undefined'){
+  const study=SheetRound.render(pack);
+  if(study)return study
+ }
  const world=islandContext(k),part=world.k,r=findIslandRun(p,e.sid,lev);
  const head=`<div class="row islandHead"><a class="chip" href="${fieldPath(k,e.sid)}/select">‹ 이 장으로</a><b>${esc(pack.title)}</b>${taskButton()}</div>`;
  if(!islandRunOK(pack,r))return head+islandLaunch(e,lev)+studyFold(base)+'<a class="chip" href="'+fieldPath(k,e.sid)+'/more">복습 · 다른 게임 ›</a>';
