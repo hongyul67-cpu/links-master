@@ -3,6 +3,8 @@
 function questionFeedback(subject,q,ok,title='',pick=-1,mask=0,pack){
  if(typeof ClassCoach==='undefined')return '';
  const tip=ClassCoach.rule(subject,q.prompt,title);
+ const note=typeof LessonReason!=='undefined'&&LessonReason.note(q);
+ const easy=note?'<div class="easyReason"><b>쉽게 풀어보기</b> '+esc(note)+'</div>':'';
  if(!ok&&pick>=0&&q.choices?.[q.answer]!=null&&typeof ChoiceGuide!=='undefined'){
   const wrong=markedOptions(q,pick,mask).filter(i=>q.choices[i]!=null&&!gameRight(q,i));
   const notes=wrong.map(i=>ChoiceGuide.explain(q,i,tip,pack));
@@ -10,9 +12,10 @@ function questionFeedback(subject,q,ok,title='',pick=-1,mask=0,pack){
    const steps=[...new Set(notes.map(d=>d.step))];
    return '<div class="learnCue repair choiceGuide" role="status"><b>다시 볼 곳 · '+esc(notes[0].topic)+'</b>'+
     notes.map(d=>'<div class="choiceWhy"><strong>'+esc(d.choice)+'</strong> '+esc(d.why)+'</div>').join('')+
-    '<div class="choiceStep"><b>다시 해보기</b> '+steps.map(s=>esc(s)).join('<br>')+'</div></div>'
+    easy+'<div class="choiceStep"><b>다시 해보기</b> '+steps.map(s=>esc(s)).join('<br>')+'</div></div>'
   }
  }
+ if(easy)return '<div class="learnCue '+(ok?'extend':'repair')+'">'+easy+'</div>';
  return '<div class="learnCue '+(ok?'extend':'repair')+'"><b>'+(ok?'한 걸음 더':'다시 볼 곳')+' · '+esc(tip.label)+'</b><span>'+esc(ok?tip.plus:tip.fix)+'</span></div>'
 }
 function finishFeedback(subject,record,title,mended=false,pack,run){

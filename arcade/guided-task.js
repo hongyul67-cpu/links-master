@@ -228,13 +228,15 @@ const GuidedTask=(()=>{
    18:'다른 그룹의 지령이 작업 목록에 추가됐습니다. 기준 코드와 새로 확인할 코드를 구분하고 질문이 가리키는 쪽의 기능을 읽으세요.',
    20:'작업 순서를 적은 표에 지령을 채우려 합니다. 질문에 제시된 코드의 기능이 필요한 칸을 찾으세요.'
   }:bits?{18:'새 신호를 왼쪽부터 순서대로 읽습니다. 각 시점의 입력에 규칙을 적용하고 출력을 같은 순서로 나열하세요.'}:{};
-  let s=situation(q,c)||scenes[k]||audit[k]||(k==='review'?repair[j]:'')||special[j]||(numeric?numbers:pairs)[j]||intro(q,c);
+  let s=(typeof LessonReason!=='undefined'&&LessonReason.context(q,c))||situation(q,c)||scenes[k]||audit[k]||(k==='review'?repair[j]:'')||special[j]||(numeric?numbers:pairs)[j]||intro(q,c);
   if(q.joint!=null)s+=' 보기의 세로선 앞에는 실습 답을, 뒤에는 별도 기록에 대한 판단을 넣습니다.';
   return s
  }
  // 틀린 행을 직접 짚을 수 있을 때는 해당 행의 실제 기록을 다시 읽게 한다.
  function revisit(q,l,d){
   if(!q.studyRef)return d.step;
+  const specific=typeof LessonReason!=='undefined'&&LessonReason.revisit(q,d);
+  if(specific)return specific;
   const c=ChoiceGuide.source(q),{j,rows}=c;
   if(!c.sid)return d.step;
   const v=q.choices[l].split(' ｜ ')[0],h=q.table?.head||[];

@@ -245,7 +245,9 @@ function lessonIslandPool(pack,previous=false){
  const splitSignals=s=>s?.replace(/입력 \[([01]+ → [01]+)\] \/ 출력 \[([01]+) → ([01]+)\] → ([01]+ → [01]+)/g,'입력 [$1 → $2] / 출력 [$3 → $4]');
  const questions=rows.map((raw,i)=>{
   const q=triplet?{...raw,choices:raw.choices.map(splitSignals),cond:splitSignals(raw.cond),ex:splitSignals(raw.ex)}:raw;
-  return previous?q:{...q,studyRef:[sid,(grade-1)*16+i]}
+  if(previous)return q;
+  const current={...q,studyRef:[sid,(grade-1)*16+i]};
+  return typeof LessonReason==='undefined'?current:LessonReason.prepare(current,record[1])
  });
  return pack[cache]={sid,tier,rows:questions,sig,book:false}
 }

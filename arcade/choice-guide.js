@@ -11,7 +11,7 @@ const ChoiceGuide=(()=>{
  const pairText=r=>shown(r[0],r[1]);
  const delta=(a,b)=>{
   const x=/^([+-]?(?:\d+(?:\.\d+)?|\.\d+))\s*([^\d]*)$/;
-  const m=a.match(x),n=b.match(x);
+  const m=a.replace(/^−/,'-').match(x),n=b.replace(/^−/,'-').match(x);
   if(!m||!n||m[2]!==n[2]||+m[1]===+n[1]||/^0\d/.test(m[1]+'.')||/^0\d/.test(n[1]+'.'))return '';
   const d=+Math.abs(+m[1]-n[1]).toFixed(6);
   return '기준값보다 '+d+(m[2]==='%'?'%p':m[2]?' '+m[2]:'')+(+m[1]>+n[1]?' 커요.':' 작아요.')
@@ -566,7 +566,7 @@ H-7D만 일치하며 1개 부족으로 기록|H-7C는 도번만 같고 개정이
     const reverse=j===1,idx=reverse||j===2?0:1,from=j===2?row(a):a;
     const match=defs.find(r=>tidy(r[idx])===tidy(from)),want=defs.find(r=>tidy(r[idx])===tidy(j===2?row(b):b));
     if(match&&want)return result((j===2?a+'행의 ':'')+quote(match[idx])+'은 '+quote(match[1-idx])+'과 연결돼요. 찾는 조건은 '+quote(want[1-idx])+'이에요.',
-      p.split(' · ')[0]+'에서 '+(j===2?b+'행 ':'')+pairText(want)+'를 확인하세요.','introPair')
+      p.split(' · ')[0]+'에서 '+(j===2?b+'행 ':'')+pairText(want)+' 순서로 짝을 맞춰 보세요.','introPair')
    }
    if(code){
     const [cmd,g,job]=record[3][0];
@@ -683,7 +683,8 @@ H-7D만 일치하며 1개 부족으로 기록|H-7C는 도번만 같고 개정이
   })
  }
  function explain(q,pick,tip,pack){
-  const note=compare(q,pick,tip,pack);
+  const raw=compare(q,pick,tip,pack);
+  const note=typeof LessonReason==='undefined'?raw:LessonReason.refine(q,raw);
   return {...note,why:korean(note.why),step:korean(GuidedTask.revisit(q,pick,note))}
  }
  return {explain,source}
