@@ -684,7 +684,7 @@ H-7D만 일치하며 1개 부족으로 기록|H-7C는 도번만 같고 개정이
  }
  function explain(q,pick,tip,pack){
   const note=compare(q,pick,tip,pack);
-  return {...note,why:korean(note.why),step:korean(note.step)}
+  return {...note,why:korean(note.why),step:korean(GuidedTask.revisit(q,pick,note))}
  }
  return {explain,source}
 })();

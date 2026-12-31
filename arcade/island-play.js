@@ -54,7 +54,7 @@ function islandNew(pack,duration){
 }
 function studyFold(pack){
  const e=pack.e;
- return '<details class="islandPanel" open><summary>먼저 배우기 · '+esc(pack.name)+'</summary>'+studyTable(pack.pairs)+(e.pack?'':outLink('수업 설명',e.row[1]))+'</details>'
+ return '<details class="islandPanel" open><summary>먼저 배우기 · '+esc(pack.name)+'</summary>'+(levelRecords[e.sid]||benchRecords[e.sid]?'<button type="button" class="chip" data-lesson-start="'+esc(e.sid)+'">처음 배우기 · 예시와 혼자 풀기</button>':'')+studyTable(pack.pairs)+(e.pack?'':outLink('수업 설명',e.row[1]))+'</details>'
 }
 function soTier(e,level){
  const r=profiles[e.scope].island?.run;
@@ -117,7 +117,7 @@ function islandPage(){
  const next=r.acted?turnAdvance(gameRight(q,r.answer),soloButton('i-next',0,r.i+1===r.count?'완주 결과 보기 →':'다음 문제 →','prime'),(r.i+1)+' / '+r.count):'';
  const cue=r.answer<0?'':questionFeedback(k,q,gameRight(q,r.answer),pack.title,r.answer,r.marked?.[r.i],pack);
  return head+next+(r.acted?'':cue)+board+bwPrompt(pack,r)+`<section class="quiz islandQuiz"><div class="row"><b>${WORLDS[part][1]} · ${tierName(r.tier)}　${r.i+1} / ${r.count}</b><span>정답 ${r.points}　·　${r.combo}연속</span></div>
- ${q.lesson?'<small class="sGold">'+esc(q.source)+'</small>':''}<h2>${esc(q.prompt)}</h2>${caseView(q)}${q.art||''}
+ ${q.lesson?'<small class="sGold">'+esc(q.source)+'</small>':''}${taskContext(q)}<h2>${esc(q.prompt)}</h2>${caseView(q)}${q.art||''}
  ${r.answer<0?drillButtons(q,q.order,-1,'i-pick'):answerRecord(q,r.answer,r.marked?.[r.i])+'<p>'+esc(q.ex)+'</p>'+(r.acted?cue:'')+slideReview(pack,q)+(r.acted?'':'<b class="sGold">↑ 위에서 '+(bonusRound(r)?'드론을 회수하세요.':'행동을 고르세요.')+'</b>')}</section>`
 }
 function islandAct(cmd,n,mask=0){

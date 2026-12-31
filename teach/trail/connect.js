@@ -202,11 +202,25 @@
   }
   // 화면을 넘긴 후에도 단원 첫 장이 아니라 지금 보이는 장의 주소를 사용한다.
   const pending=new Map();
+  const lessonSlides=new Set('sffjztp s6seb88 s6wc0o0 s1yx1es4 s1wjdilf s17qap9 s84oigo s6i7z95 smjgmuj scg5qnq shs2pmm s1l0uf1y s1n9amvr s1m7402n sdiry4s s1sofyo4 sj6ps50 sf2g16v s1so1xro sgb04cq sdk5psh sb5zx3t so2w9po sj9n77o s1jgyglq s7xhisp sd3w8bi sdt7690 sn9hgor ssrhs3s s1yzhnj9 s1mfcie6 s14kq49o s1mij028 s1ruwyg4 slnfdj7 s89k9oh s1136qqo s1sncja8 smfuydb s44i8e7 s1prr6il se03xnj sm8tst s1x66whh s1jsbsmr swfoe4z sj1taa9 s1g7zqgh s12u4mlr s1p1jbs9 s1b7y2zm s1783h1x s1tj9a5x sazm6s5 sazm6s8 sazm6sa secebin secebio sihnl49 s165gvaa ss5hy5y ss5hy61 ss5hy63 ss5hy64 ss5hy6s s1xz7vl2 s1xz7vl4 s1xz7vl5 s12eejta s12eejtb s12eejtj s1u9gpgf s1x996du s1jve2j4 s1ml00ox s3qc5ct s3qc5ds s1e1cief s7tuxhi s1tuid4c s1ggn99m s1xqf1zq s1b7npk6 s188oc7j s216ram sei0smb s145orl s1s96ce6 s1evb8jg s1yw89ha s1lid5mk s1rmeh8u s1e8jde4 s811sh7 szhwx20 sm41t7a s1exoa9h s1fn8mx2 s129dj2c s1opaewf s1bbfb1p shcblir s1pgsyaj s1pgsyak s1pgsyam s1pgsyan s1pgsyaq s1pgsyar s1mo03qu s1mo03qx s1mo03qy s1mo03r0 s1mo03r1 s1mo03r2 s1mo03rp s1mo03rr s1mo03rt s1mo03ru s1mo03rw s1mo03sj s1mo03sk s1mo03sm s1ynblkv s1l9ghq5 s17vldvf syonum8 slasqri s7wxmws sg6q3cr s2suzi1 s1le47gc s18093lm sumdzqw sh8ivw6 s4zjm9b s4zjm9d s4zjm9e s4zjm9f s4zjm9g s4zjm9h s4zjm9i s4zjm9j scjo23m scjo23n scjo23o scjo23q scjo23r scjo23s scjo23t scjo23u scjo24o scjo25b scjo25c scjo25d scjo25e scjo25g scjo25h scjo25i scjo25j scjo25k scjo26a scjo26b scjo26c scjo274 scjo275 scjo277 scjo278 scjo279 scjo27a scjo27w scjo27x scjo27z snba7v8 sceo812 sceo815 sceo84g sdvny6 s1gtmsdd s1gtmsde s3t1646 s3t165p s3t165x s1sfq48l s1sfq48o s1sfq48p s1sfq48r s1sfq49e s1sfq49h s1sfq49l s1cyk6ok szkp2tu sm6tyz4 s8syv4e s1jjs704 s165x35e sss1zao sfe6vfy s1i6zf8v s14t4be5 srf97jf se1e3op s1pdou5m sqmhykq sd8muq0 s1yvvsue s1li0ozo sekfkum sekfkun sekfkuo sekfkup sekfkuq sekfkur sekfkus sekfkut sekfkuu sekfkvg sekfkvh sekfkvi sekfkvj sekfkvk sekfkvl sekfkvm sekfkvn sekfkvo sekfkvp sekfkwb sekfkwc sekfkwd sekfkwe sekfktv sekfktw sekfkwf sekfkwg sekfkwh sekfkwi sekfkx7 sekfkx8 se5k31h s1w0ngsb s1w0ngsg sitfawy s1o4liuw s1dd1w6h s1ner3bx s1rgo63a s1yw39jp s4tq7wo s1us11sy s13b3xa0 sagbk87 s2hlneu s1ru6n11 s1f7ncen s1u8jf9x s12ohwz5 s3wzpvk s1xqepfw s1ba602u s1sc6aic s20xzw5 s11uf4nr s5lzicg s4xtcbq s1rdhz8h s1ed72f6 s58sel szzwgtc s15nvjue s1ox4z5u skksa87 s76x6dh s1su64hv s1euwk3l s11h1g8v sapb8jf st0c2l4 sfmgyqe saim12c s1w5uz6q s1irzvc0 s15e4rha s1kzao2d s17lfk7n su7kgcx s1oepq9g s1oepq9j s1ovx9le s14optyj s14optz7 sta441q sfw9070 s2idwca s1o5mugo s1yeysqj s1rj1nx7 s1e56k2h s10rbg7r sndgcd1 s1un637i s1h9azcs s1pj0st s1ncryx7 s19ywv2h swl1r7r s1w25nrg s1ioajwq sa8e5iy sa8e5iz sa8e5j0 sa8e5j1 sa8e5j2 sa8e5j3 sa8e5j4 sx3qjfb sx3qjfc sx3qjfd sx3qjfe sx3qjff sx3qjfh sx3qjfi sx3qjfj sx3qjfk sx3qjg6 sx3qjg8 sx3qjg9 sx3qjga sx3qjgb sx3qjgc sx3qjge sx3qjgf sx3qjh1 sx3qjh2 sx3qjh3 sx3qjh5 sx3qjh6 sx3qjh7 sx3qjh8 sx3qjh9 sx3qjha sx3qjhx sx3qjhy sx3qjhz sx3qji0 s1coptqa szaupvk slwzm0u s8j4i64 swpnf3r ssbasdz sexfoj9 s1jkkoj s1n6tisx s14fpraa s1cg6iq6 sz2bevg slogb0q s8al760 spd0y0b s1i6nf2i s14ssb7s srex7d2 s62bfdj s1rpkdhx sli2sl0 s847oqa s1trgmuo siswiqp sfa2mfe s183p3hl suptzmv shbyvs5 s1a5lcuc s1qkcycv s1d6hui5 s6z09l8 s1sm97pm s1005jbs s1sts0dz s1ffwwj9 s1221soj soo6ott s1tqusgx s1gczom7 s12z4krh s2fk2it s1o2t0n7 s1aoxwsh sxb2sxr sjfy36c s15qwa0d ssd165n sez62ax s17ssjd4 s1layg7 suexfie suojlpo shaohuy s1h1qm94 s13nviee sqa0ejo scw5aoy s15prrr5 spv3vdd sch8rin syvuim6 syvuimb syvuimc syvuime s1j2hsqp syxomor syxomph sbz65tf sbz65tk sg4qqhq sg4qqkb sg4qql9 sg4qqm1 sis0jct sis0jcx sdvk87p sdvk87w sdvk87y sdvk88n sr7xqjl s1br121c s10f27jd s1x8za9a s1x8za9e s1kj2pi0 sk3fpan skpsjtg skpsjth skpsjti skpsjtj skpsjtk skpsjub skpsjv6 skpsjv7 skpsjv8 skpsjv9 skpsjvb skpsjvc skpsjvd skpsjve skpsjvf skpsjw1 skpsjw3 skpsjw5 skpsjw7 skpsjw8 skpsjwx skpsjwy skpsjxr skpsjyr skpsjys skpsjyt skpsjzh skpsjzi skpsjzj skpsjzk skpsjzl skpsjzm skpsjzn skpsk17 skpsk19 skpsk1b skpsk1d skpsk1e skpsk1f skpsk1g s1oga9zn s1hspz14 s1hspz15 s1hspz16 s1hspz17 s1hspz18 s1hspz24 s1hspz25 s1hspz26 s1hspz27 s1hspz28 s1hspz2u s1hspz2v s1hspz31 s1hspz32 s1hspz3p s1hspz3s s1hspz3w s1hspz4k s1hspz4l s1hspz4m s1hspz4n s1hspz4o s1hspz4t s1hspz5h s1hspz5j s1hspz5k s1hspz5l s1hspz5m s1hspz5n s1hspz5o s1hspz6f s1hspz6i s1hspz6j s1hspz78 s1hspz79 s1hspz7b s1hspz80 s1hspz81 s1hspz82 s1hspz83 s1hspz84 s1hspz85 s1hspz86 s1hspz87 s1hspz88 s1hspz89 s1hspz8v s1hspz8x s1hspz8z s1hspz90 s1hspz91 s1hspz92 s1hspz93 s1hspz94 s17ge8xz s18c7tqm s18c7ts9 sawbx58 sni6xh4 sa4btme s1e3fvhn s1e3fvht s1pbayq3 s1pbayq6 s1pbayqv s1pbayqw siz8b79 s1bsus9g s5ld7cj syezoeq s1r8m5gx sl14kk0 s1dur1m7 s18rudqi sf3r28e s6nsjjh s1x8y2to s8vq018 s8vq01c s1q81v2g s1q81v3e s1q81v3f s1q81v3g silhint s4jgz7u s22dwft s1voort6 s14wyk3q slps1hn sgc6wx9 s2ybt2j s1olkr6x s1b7pnc7 socxxrg saz2twq s1wmbs14 s1j8go6e swocjvm sjahg0w s5wmc66 s1rjvaak sxm0biv sk857o5 s6ua3tf s1shj1xt s1wi90da s1wi90dc s1rthq45 s1rthq49 s1rthq4a s1rthq4d s1rthq4e s1rthq50 s1rthq52 s1rthq53 s1rthq56 s1rthq59 s1rthq5v sf5fl30 s17z2257 s1rkh8a sul6yah s12w5sz2 s1vpsa19 s1ejb0cl s8btffo s5dkmyo s1qddsmt s1ow4v9x stxt2y7 sstom1r sffti71 siq4jee siq4jef sc909kt sc909l1 sc909lo sc909lr s7h4qp6 s10ar7rd smww3wn s1fqikyu sy6f2zu s1r01k21 s1dm6g7b s7eovae soaox4n s1h4be6u s13qgac4 s1wk2reb s1h9v2vz s13vzz19 sqi4v6j sd49rbt simmx1e s1bg9e3l sy2ea8v s1qw0rb2 s1kwieae s17inafo su4s6ky sgqx2q8 s3aswir'.split(' '));
+  let lessonLoad;
+  function showLesson(button,sid,href){
+    if(!lessonLoad)lessonLoad=new Promise((ok,fail)=>{
+      if(window.LessonPlus)return ok();
+      const script=el('script');script.src=new URL('lesson-plus.js?v=lesson4',base);
+      script.onload=ok;script.onerror=fail;document.head.append(script)
+    });
+    button.disabled=true;
+    lessonLoad.then(()=>{
+      if(!button.hidden&&button.dataset.sid===sid)window.LessonPlus.open(sid,href)
+    }).catch(()=>{lessonLoad=null;button.textContent='다시 열기'}).finally(()=>{button.disabled=false});
+  }
   function connectGame(id,near,board){
     const key=board?'bp-game-link':'module-game-link';
-    let link=document.getElementById(key);
+    let link=document.getElementById(key),more=document.getElementById(key+'-plus');
     if(board&&(near.hidden||!near.dataset.trailSlide)){
       if(link)link.hidden=true;
+      if(more)more.hidden=true;
       return;
     }
     if(!courses[id]){
@@ -229,6 +243,15 @@
       if(path)link.href=anchor('',path).href;
       else link.removeAttribute('href');
       link.hidden=!path;
+      const sid=path.split('/').at(-1);
+      if(!more&&lessonSlides.has(sid)){
+        more=btn('처음 배우기',e=>{
+          e.preventDefault();e.stopPropagation();
+          if(update()&&!more.hidden)showLesson(more,more.dataset.sid,link.href)
+        },'trail-button lesson-extra');
+        more.id=key+'-plus';more.setAttribute('aria-haspopup','dialog');link.after(more)
+      }
+      if(more){more.hidden=!lessonSlides.has(sid);more.dataset.sid=sid}
       return !!path;
     }
     if(!link){
@@ -286,6 +309,7 @@
     '#campus-gate{box-sizing:border-box;display:flex;grid-column:1/-1;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;width:100%;max-width:960px;min-width:0;margin:12px auto;padding:10px;border:1px solid #47767b;border-radius:14px;background:#102b3c}#campus-gate a{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:7px 12px;border-radius:10px;text-decoration:none;background:#21435a;color:#eff8ff;font:700 14px/1.45 system-ui,sans-serif;white-space:normal}#campus-gate a:first-child{background:#9ee8d3;color:#113431}#campus-gate a:hover{outline:2px solid #ffcb70}body:has(#campus-gate[data-training=yes]) [data-mission-entry],#screen-start:has(#campus-gate) #start-progress button[onclick^="goMode("],#screen-start .mode-grid>[data-camp-fold]{display:none!important}#screen-start .mode-grid>[onclick="goBoard()"]{order:-1}@media print{#campus-gate{display:none!important}}',
     '@media print{button.draw-example,#drawing-talk-host{display:none!important}}',
     'a.trail-game,#bp #bp-head a.trail-game{display:inline-flex;vertical-align:middle;align-items:center;justify-content:center;flex:none;min-height:34px;box-sizing:border-box;padding:5px 9px;border-radius:9px;background:#10635c;color:#fff;text-decoration:none;font:700 14px/1.35 system-ui,sans-serif;white-space:nowrap}a.trail-game:focus-visible{outline:3px solid #ef9518}a.trail-game[hidden],#bp #bp-head a.trail-game[hidden]{display:none!important}#module-game-link{margin:3px 5px}@media(max-width:780px){#bp #bp-head a.trail-game{font-size:12px;padding:4px 6px}}',
+    '#bp #bp-head .lesson-extra[hidden],button.lesson-extra[hidden]{display:none!important}#bp #bp-head button.lesson-extra,button.lesson-extra{background:#e2f6f2;color:#004e48;border:1px solid #77a7a6;white-space:nowrap;font-weight:750;flex:none}@media(max-width:820px){#bp #bp-head:has(.lesson-extra:not([hidden])){flex-wrap:wrap;height:auto;row-gap:4px}#bp #bp-head button.lesson-extra{padding:4px 6px;font-size:12px}}',
     '@media print{button.trail-button,#course-trail,a.trail-game,#bp #bp-head a.trail-game{display:none!important}}'
   ].join('\n');
   function trigger(id,txt,info){

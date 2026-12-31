@@ -1,0 +1,5 @@
+.islandQuiz .taskContext,.sReview .taskContext,p.taskContext{margin:.6rem 0 .75rem;padding:.65rem .9rem;border-inline-start:3px solid #52c8bc;border-radius:2px 10px 10px 2px;background:#193644;color:#e8fbff;font:500 clamp(15px,1.1vw,18px)/1.65 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere;text-align:left;letter-spacing:normal}
+details.readTask{margin:0 0 .75rem;color:#d2f5f4;background:#112738;border-radius:10px;padding:0 .9rem;text-align:left;font-size:15px;line-height:1.65;overflow-wrap:anywhere;word-break:keep-all}
+details.readTask>summary{padding:.55rem 0;font-weight:750;cursor:pointer;color:#a1e7df}
+details.readTask>p{color:inherit;padding:0 0 .8rem;margin:0}
+@media(max-width:540px){p.taskContext,.islandQuiz .taskContext{padding:.55rem .7rem;line-height:1.55}}
