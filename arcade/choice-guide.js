@@ -612,11 +612,12 @@ H-7D만 일치하며 1개 부족으로 기록|H-7C는 도번만 같고 개정이
   const local=(pack?.pairs||[]).find(([x,y])=>x===a||y===a);
   let definition=(id<=81||/^(?:기구|원동기|작업부)$/.test(a))&&Object.hasOwn(terms,a)?terms[a]:'';
   if(['AND','OR','NOT','XOR'].includes(a)&&id!==10)definition='';
-  if(!definition&&local)definition=quote(a)+'의 짝은 '+quote(local[0]===a?local[1]:local[0])+'이에요.';
+  // 같은 전압이나 수량이 다른 사례의 보기와 같아도 해당 사례의 정의를 가져오지 않는다.
+  if(!definition&&local&&!/^[+−-]?\d/.test(a))definition=quote(a)+'의 짝은 '+quote(local[0]===a?local[1]:local[0])+'이에요.';
   const short=ex.startsWith(b+' · ')?ex.slice(b.length+3):ex;
   if(definition)return result(definition+' 여기서는 '+quote(b)+'을 찾아야 해요. '+short,step,'meaning');
   const gap=delta(a,b);
-  if(gap)return result(gap+' '+quote(b)+'을 기준으로 확인해요. '+short,step,'number');
+  if(gap)return result(gap+' '+'계산 결과는 '+quote(b)+'입니다. '+short,step,'number');
   const pieces=v=>v.split(/\s*[·×]\s*/);
   const A=pieces(a),B=pieces(b);
   if(A.length>1&&A.length===B.length&&A.every(Boolean)&&B.every(Boolean)){
@@ -674,7 +675,7 @@ H-7D만 일치하며 1개 부족으로 기록|H-7C는 도번만 같고 개정이
  }
  // 따옴표 안의 값은 변경하지 않고, 붙여 쓴 조사만 읽는 소리에 맞춘다.
  function korean(text){
-  return text.replace(/(「[^「」]+」|‘[^‘’]+’|[가-힣0-9a-zA-Z]+행|[가-힣0-9a-zA-Z]+번|[0-9]+개)(으로|로|은|는|이(?:에요|라서|라)|예요|을|를|과|와|이(?= )|가(?= ))/g,(s,x,y)=>{
+  return text.replace(/(「[^「」]+」|‘[^‘’]+’|G[0-9]{2}|[가-힣0-9a-zA-Z]+행|[가-힣0-9a-zA-Z]+번|[0-9]+개)(으로|로|은|는|이(?:에요|라서|라)|예요|을|를|과|와|이(?= )|가(?= ))/g,(s,x,y)=>{
    const tail=x.replace(/[」’\s)]+$/g,'').at(-1),cp=tail.charCodeAt(0)-44032;
    const end=cp>=0&&cp<11172?cp%28:({0:21,1:8,2:0,3:16,4:0,5:0,6:1,7:8,8:8,9:0})[tail];
    if(end==null)return s;

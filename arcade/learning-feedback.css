@@ -7,6 +7,13 @@
 .choiceWhy strong{display:inline;padding:1px 5px;box-decoration-break:clone;-webkit-box-decoration-break:clone;border-radius:4px;margin-right:3px;background:#66432c;color:#fff2cd}
 .choiceStep{border-top:1px solid #ffca7236;padding-top:5px;font-size:.94em;color:#ffe6c0}
 .choiceStep b{margin-right:4px}
+.learnCue .studyWords{min-width:0;max-width:100%;padding:0;margin:3px 0;background:rgba(4,14,27,.27);border:1px solid #ffffff30;border-radius:9px;text-align:left}
+.learnCue .studyWords summary{font-size:.94em;font-weight:700;line-height:1.5;color:inherit;padding:9px 12px;cursor:pointer;overflow-wrap:anywhere}
+.learnCue .studyWords summary:focus-visible{outline:2px solid currentColor;outline-offset:1px;border-radius:9px}
+.learnCue .studyWords dl{margin:0 12px 10px;border-top:1px solid #ffffff26;line-height:1.6}
+.learnCue .studyWords dt{font-weight:700;color:#92f3d8;margin-top:8px}
+.learnCue.repair .studyWords dt{color:#ffd483}
+.learnCue .studyWords dd{margin:0;color:inherit;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
 .learnResult{margin:6px 0;width:100%}
 .islandHead+.learnCue{margin-top:0;padding-block:9px;gap:1px}
 @media(max-width:440px){.learnCue{font-size:14px;padding:10px 12px}}
