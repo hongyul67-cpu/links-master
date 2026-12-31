@@ -109,7 +109,7 @@ const ChoiceGuide=(()=>{
       q.prompt.includes('켜져 있는')?[[3*t-1,'센서가 켜진 시간'],[4*t,'출력 한 주기를 더 센 값'],[2*t,'출력 한 주기가 모자란 값']]:
       q.prompt.includes('완료')?[[y-t,'타이머의 완료 판정 시각'],[y-2*t,'첫 경계부터 센 완료 시각'],[y-2*t+2,'센서가 켜진 시각에 설정 시간만 더한 값']]:
       [[y+1,'센서 변화가 1 ms 늦은 점을 빼기 전의 값'],[y-t,'한 주기가 빠진 값'],[y-t+1,'입력 대기 시간을 뺀 값']];
-    const hit=desc.find(r=>v(r[0]));if(hit)why='그 수치는 '+hit[1]+'이에요.'
+    const hit=desc.find(r=>v(r[0]));if(hit)why='그 수치는 '+hit[1]+'에 해당해요.'
    }
   }else if(k==='latch'&&/ms/.test(a)){
    const ms=num(expr.split('*').at(-1));if(ms)why='주기당 '+ms+' ms이므로 '+(x/ms)+'주기를 센 값이에요. 실제로는 '+(y/ms)+'주기예요.'
@@ -122,6 +122,9 @@ const ChoiceGuide=(()=>{
    const m=expr.match(/^(.+)([+\-*/])(\d+(?:\.\d+)?)$/);
    if(m&&(!/[+\-]/.test(m[1])||/[+-]/.test(m[2]))&&v(skillMath(m[1]))&&!v(y))
     note=' 마지막 '+m[2].replace('*','×').replace('/','÷')+m[3]+' 전의 중간값이에요.'
+  }
+  if(k==='lot'&&/합격률|불량률/.test(q.prompt)&&/%$/.test(a)&&(x<0||x>100)){
+   note='전체 중 일부의 비율은 0%에서 100% 사이예요. 분자에 쓴 제품 수가 전체보다 큰지, 같은 제품을 두 번 세었는지 확인해요.'
   }
   const rounding=round==='↑'?' (올림)':round==='↓'?' (버림)':'';
   return say('formula',(note.trim()||why||'단위를 맞춘 계산값과 달라요.')+' '+first,'검산 '+eq+(Math.abs(raw-y)>1e-7?' ≈ ':' = ')+b+rounding+' · '+methods[k])
@@ -656,14 +659,22 @@ H-7D만 일치하며 1개 부족으로 기록|H-7C는 도번만 같고 개정이
   const [a,left]=String(choice).split(' ｜ '),[b,right]=String(answer).split(' ｜ ');
   const detail=a!==b?one(q,a,b,c,tip,pack):null;
   const topic=c.name&&q.caseKey&&methods[q.caseKey]?skillTitle[q.caseKey]:c.name||tip.label;
-  if(detail&&c.sid&&q.caseKey&&methods[q.caseKey]){
+  const field=c.sid&&typeof StudySteps!=='undefined'&&StudySteps.field?.(q,c.j);
+  if(detail&&field){
+   const method=methods[q.caseKey],title=c.code?skillLabel(c.record):pack?.title||c.name;
+   // 수업 장의 제목과 실습에서 다시 따져 볼 조건을 분리한다.
+   const work=detail.step===method?'':detail.step.endsWith(' · '+method)?detail.step.slice(0,-method.length-3):detail.step;
+   const focus=quote(field);
+   const check=c.j<16?'먼저 '+focus+'을 표시하세요.':c.j<32?focus+'을 한 줄로 적고 조건과 비교하세요.':'답을 가린 뒤 '+focus+'을 어떻게 구했는지 설명해 보세요.';
+   detail.step=check+(work?' '+work:'')+(title?' (연결 수업 · '+title+')':'')
+  }else if(detail&&c.sid&&q.caseKey&&methods[q.caseKey]){
    detail.step=(pack?.title||c.name)+' · '+detail.step
   }
   if(detail&&['rows','pair','review'].includes(detail.kind)&&c.sid){
    const title=pack?.title||c.name;
    detail.step=title+' · '+detail.step
   }
-  if(detail&&c.code&&!['decision','cncApply'].includes(detail.kind)&&!detail.step.includes(c.record[2]))detail.step=skillLabel(c.record)+' · '+detail.step;
+  if(detail&&!field&&c.code&&!['decision','cncApply'].includes(detail.kind)&&!detail.step.includes(c.record[2]))detail.step=skillLabel(c.record)+' · '+detail.step;
   if(q.joint==null||!right||!c.data)return {...(detail||opening(q,String(choice),String(answer),c,tip,pack)),topic,choice};
   const [x,y]=c.data[q.joint%c.data.length];
   const expected=c.bits?'입력 ['+x+'] / 출력 ['+y+']':quote(x)+' → '+quote(y);

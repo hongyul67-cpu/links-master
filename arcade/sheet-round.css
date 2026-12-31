@@ -22,5 +22,8 @@
 .srReply:not(:empty){padding-top:12px}
 .srCompare{display:block;color:#a8ceef;font-size:.89rem}
 .srEx{line-height:1.65;margin-block:10px}
+.learnCue .easyReason{white-space:pre-line;line-height:1.75;overflow-wrap:anywhere}
+.srChoices button span:last-child{min-width:0;overflow-wrap:anywhere}
+.srChoices button:focus-visible,.srBar button:focus-visible{outline:3px solid #cbe9ff;outline-offset:2px}
 .srResult{padding:26px 4px}
 @media(max-width:650px){.srChoices{grid-template-columns:minmax(0,1fr)}.srBar{gap:6px;padding:5px}.srBar b{font-size:.87rem}.srBar button{font-size:.88rem;padding:11px 8px}.srHead{gap:6px}.srHead span{width:100%}.srTask h2{font-size:1.08rem}.srStatus{font-size:.84rem}}
