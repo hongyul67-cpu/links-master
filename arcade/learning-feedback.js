@@ -5,7 +5,8 @@ function questionFeedback(subject,q,ok,title='',pick=-1,mask=0,pack){
  const tip=ClassCoach.rule(subject,q.prompt,title);
  const note=(typeof LessonReason!=='undefined'&&LessonReason.note(q))||(typeof StudySteps!=='undefined'&&StudySteps.get(q));
  const words=note&&typeof StudentWords!=='undefined'?StudentWords.render(subject,q):'';
- const easy=note?'<div class="easyReason"><b>쉽게 풀어보기</b> '+esc(note)+'</div>'+words:'';
+ const worked=note&&typeof WorkedReview!=='undefined'?WorkedReview.render(q):'';
+ const easy=note?'<div class="easyReason"><b>쉽게 풀어보기</b> '+esc(note)+'</div>'+worked+words:'';
  if(!ok&&pick>=0&&q.choices?.[q.answer]!=null&&typeof ChoiceGuide!=='undefined'){
   const wrong=markedOptions(q,pick,mask).filter(i=>q.choices[i]!=null&&!gameRight(q,i));
   const notes=wrong.map(i=>ChoiceGuide.explain(q,i,tip,pack));

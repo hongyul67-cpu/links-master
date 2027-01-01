@@ -26,4 +26,29 @@
 .srChoices button span:last-child{min-width:0;overflow-wrap:anywhere}
 .srChoices button:focus-visible,.srBar button:focus-visible{outline:3px solid #cbe9ff;outline-offset:2px}
 .srResult{padding:26px 4px}
+.learnCue details.workedReview{margin:5px 0 2px;background:#102538;color:#eef8ff;border:1px solid #41657c;border-radius:10px;min-width:0;max-width:100%;text-align:left;line-height:1.55;overflow-wrap:anywhere}
+.learnCue .workedReview summary{color:#c9e7ff;padding:11px 12px;cursor:pointer;font-size:.95em;font-weight:700;line-height:1.5}
+.learnCue .workedReview summary:hover{color:white}
+.learnCue .workedReview summary:focus-visible{outline:3px solid #ffcf72;outline-offset:1px;border-radius:8px}
+.learnCue .workedReview[open] summary{border-bottom:1px solid #41657c}
+.learnCue .wrContent{padding:9px 12px;font-size:.96em;font-variant-numeric:tabular-nums;min-width:0}
+.learnCue .wrContent p{margin:0 0 9px;color:#d3e9fb;line-height:1.6;font-size:1em}
+.learnCue .wrContent .wrEnd{color:#faf0c8;padding:9px 0 0;margin:0}
+.learnCue .wrContent ol{margin:0;padding:0;list-style:none;display:grid;gap:5px}
+.learnCue .wrContent .wrLine{display:grid;align-items:baseline;gap:5px 10px;grid-template-columns:minmax(3.5em,auto) minmax(0,1fr) minmax(0,.78fr);border-radius:7px;background:#1e384f;border-inline-start:3px solid #86aec8;margin:0;padding:7px 10px}
+.learnCue .wrLine.pass{border-color:#8ee0bc;background:#163f40}
+.learnCue .wrLine.fix{border-color:#ffbc78;background:#453326}
+.learnCue .wrLine b,.learnCue .wrLine strong,.learnCue .wrLine span{padding:0;font-size:1em;display:block;min-width:0;line-height:1.55;color:inherit;white-space:normal;word-break:keep-all}
+.learnCue .wrLine b{color:#cce9ff}
+.learnCue .wrLine strong{font-weight:700;color:#c7e8ff}
+.learnCue .wrLine.pass strong{color:#a0f2d1}
+.learnCue .wrLine.fix strong{color:#ffdbac}
+.learnCue .wrPicture{margin:5px auto 11px;max-width:460px;display:block}
+.learnCue .wrPicture svg{display:block;width:100%;height:auto;max-height:none}
+@media(max-width:650px){
+ .learnCue .wrContent{padding:8px}
+ .learnCue .wrContent .wrLine{grid-template-columns:4.3em minmax(0,1fr);gap:2px 7px;padding:7px}
+ .learnCue .wrLine strong{grid-column:2}
+}
+@media(min-width:651px){.learnCue .wrContent .wrLine{grid-template-columns:4.7em minmax(0,1fr) minmax(0,.8fr)}}
 @media(max-width:650px){.srChoices{grid-template-columns:minmax(0,1fr)}.srBar{gap:6px;padding:5px}.srBar b{font-size:.87rem}.srBar button{font-size:.88rem;padding:11px 8px}.srHead{gap:6px}.srHead span{width:100%}.srTask h2{font-size:1.08rem}.srStatus{font-size:.84rem}}
