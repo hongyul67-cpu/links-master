@@ -926,13 +926,25 @@ const CaseDiagrams=(()=>{
       text(64,138,'↻',mint,23)+text(266,138,'↺',mint,23)+note(209,'직접 맞물리면 회전 방향이 달라져요.')
     }else{
      let x=20;
+     const cy=117,wheels=[];
      for(const [i,z]of [a,b,c].entries()){
-     const r=138*z/(a+b+c);x+=r;
-     s+=dot(x,117,r,slate,(diam&&i===1||dist&&i>0)?gold:sky)+text(x,121,z,white);
+      const r=138*z/(a+b+c),measure=diam&&i===1||dist&&i>0;
+      x+=r;wheels.push({x,r});
+      s+=dot(x,cy,r,slate,measure?gold:sky)+text(x,cy+(measure?-12:4),z,white);
       x+=r
      }
-     if(diam)s+=path('M66 101H158',gold,2);
-     if(dist)s+=path('M112 101H227',gold,2)+dot(112,101,3,gold)+dot(227,101,3,gold);
+     // 원을 그린 중심과 반지름으로 지름선 및 중심거리를 표시한다.
+     if(diam||dist){
+      const m=wheels[1],o=wheels[2],edge=m.x+m.r;
+      const line=(left,right,c)=>path('M'+left+' '+cy+'H'+right,c,2.6);
+      if(diam){
+       s+=line(m.x-m.r,edge,gold)+dot(m.x-m.r,cy,2.6,gold)+dot(edge,cy,2.6,gold)
+      }else{
+       s+=line(m.x,edge,mint)+line(edge,o.x,gold)+path('M'+edge+' '+(cy-5)+'v10',white,1.5);
+       s+=dot(o.x,cy,3.4,white)+text(o.x,cy+22,'중심',white);
+      }
+      s+=dot(m.x,cy,3.4,white)+text(m.x,cy+22,'중심',white)
+     }
      s+=note(207,'왼쪽부터 입력 · 중간 · 출력 잇수',muted)
     }
     const msg=diam?['중간 기어의 피치원','속도는 지름에 영향을 주지 않아요. 중간 원의 잇수에 모듈을 곱해요.',b+' × '+f+' = '+key]:
