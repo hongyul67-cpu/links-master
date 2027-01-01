@@ -826,6 +826,7 @@ const ReviewFigures=(()=>{
   technical(q,c,d);
   lessonExample(c,d);
   checkRows(q,c,d);
+  if(typeof CaseDiagrams!=='undefined')CaseDiagrams.apply(q,d,{id:c.id,white,sky,mint,gold,muted,ink,slate,green,amber,grid,text,path,box,dot,arrow,frame,wrap,lines,head});
   if(extra){
    d.rows.push(extra);
    extraRecord(q,c,d)
