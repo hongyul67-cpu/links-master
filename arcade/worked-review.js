@@ -413,7 +413,7 @@ const WorkedReview=(()=>{
    tag('전진 방향',a+' × '+pa,push+' N'),tag('반대 방향',b+' × '+pb,pull+' N'),tag('남는 힘',push+' − '+pull+' − '+resist,end+' N',pass)
   ],end+' N')
  }
- function build(q){
+ function original(q){
   if(!q.studyRef||typeof ChoiceGuide==='undefined')return;
   const c=ChoiceGuide.source(q);
   if(!c.record)return;
@@ -429,6 +429,11 @@ const WorkedReview=(()=>{
    if(['latch','pulse','flip'].includes(q.caseKey))return memory(q,n)||counters(q,n);
   }
   return records(q,c)
+ }
+ function build(q){
+  const prior=original(q);
+  if(prior||!q.studyRef||typeof LessonWalk==='undefined'||typeof ChoiceGuide==='undefined')return prior;
+  return LessonWalk.build(q,ChoiceGuide.source(q))
  }
  function render(q){
   const d=build(q);if(!d||!same(q.choices[q.answer].split(' ｜ ')[0],d.key))return '';
