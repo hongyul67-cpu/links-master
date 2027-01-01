@@ -777,6 +777,45 @@ const ReviewFigures=(()=>{
    d.help='재작업에 성공한 절반만 폐기 비용을 아껴요. 재작업 비용은 실패한 제품까지 모두 내야 해요.'
   }
  }
+
+ function lessonExample(c,d){
+  const {id,j}=c;
+  if((id===67&&(j===0||j===2))||(id===68&&j===0)){
+   const x=id===68?50:j===0?44:80;
+   d.picture=frame('실제 '+x+' mm인 변을 폭 방향은 그대로, 깊이 방향은 절반으로 그립니다.',135,head('부등각도 · 길이만 나란히 비교해요')+
+    text(35,54,'폭',sky)+box(70,38,206,19,slate,sky,1)+text(172,52,x+' mm')+
+    text(35,88,'깊이',mint)+box(70,72,103,19,green,mint,1)+text(121,86,x/2+' mm')+path('M173 33V99',gold,1,'3 4')+text(160,121,'깊이 방향만 '+x+' ÷ 2 = '+x/2+' mm',gold));
+   d.help='수업 모형에서는 폭과 높이는 실물과 같게, 깊이는 실물의 절반으로 그려요. 비교하기 쉽게 같은 길이의 변 두 개를 가로 막대로 옮겼어요.';
+   d.rows=[row('기준','실제 길이',x+' mm'),row('깊이축','그림에서는 절반',x+' ÷ 2 = '+x/2+' mm')];
+   if(j===2)d.rows.push(row('두 길이의 차','폭에서 그림의 깊이를 빼요.',x+' − '+x/2+' = '+x/2+' mm','pass'));
+   if(id===68)d.rows.push(row('축 확인','폭과 높이는 그대로 두었어요.','길이가 줄어든 축은 깊이축이에요.','pass'))
+  }
+  if(j!==16)return;
+  if(id===286){
+   d.help='종이 위의 길이를 자로 잰 경우에만 축척으로 되돌려요. 도면에 치수로 적힌 숫자는 실제 길이이므로 다시 곱하지 않아요.';
+   d.rows=[row('눈금 읽기','끝 눈금에서 시작 눈금을 빼요.','36 − 0 = 36 mm'),row('축척 읽기','종이 1 mm에 대응하는 실물 길이','5 mm'),row('실제 길이','종이에서 잰 길이에 5를 곱해요.','36 × 5 = 180 mm','pass')];
+   d.picture=frame('종이 36 mm에 해당하는 실제 길이는 36 mm씩 다섯 구간입니다.',147,
+    head('종이 길이와 실물 길이의 비는 1 대 5')+text(31,53,'종이',sky)+box(62,35,48,25,slate,sky,1)+text(86,52,'36')+
+    text(31,92,'실물',mint)+Array.from({length:5},(_,i)=>box(62+49*i,75,48,25,green,mint,1)+text(86+49*i,92,'36')).join('')+text(160,131,'36 mm × 5 = 180 mm',gold))
+  }
+  if(id===93){
+   d.help='한 시편의 조직을 단순화한 그림이에요. 왼쪽에서 오른쪽으로 보면서 줄의 기울기가 바뀌는 자리를 찾으세요.';
+   d.rows=[row('영역 안','나란한 줄 사이를 살펴봐요.','무늬 방향이 그대로예요.'),row('영역 사이','가로에 가까운 줄이 세로 방향으로 바뀌어요.','방향이 달라지는 곳에 경계를 그려요.','pass')];
+   d.picture=frame('하나의 시편 안에서 줄무늬 방향이 달라지는 지점에 경계를 표시합니다.',138,
+    head('두 영역을 나누는 경계')+box(24,32,272,73,slate)+
+    Array.from({length:10},(_,i)=>lineAt(i)).join('')+path('M160 31V107',gold,3)+text(160,127,'줄무늬 방향이 달라지는 곳',gold));
+   function lineAt(i){return path('M32 '+(43+i*6)+'l120 -6',sky)+path('M'+(169+i*12)+' 39l6 60',mint)}
+  }
+  if(id===94){
+   d.help='같은 배율로 봐도 시편에서 다른 자리를 볼 수 있어요. 먼저 같은 기준 모서리를 찾고 가로와 세로의 이동량을 각각 적어요.';
+   d.rows=[row('시작점','시편에서 왼쪽 아래 모서리를 찾습니다.','두 방향 모두 0칸'),row('같은 위치','오른쪽으로 7칸 간 뒤 위로 3칸 가요.','두 이동량을 기준점과 함께 기록해요.','pass')];
+   d.picture=frame('시편의 왼쪽 아래에서 오른쪽 7칸, 위로 3칸을 이동합니다.',153,
+    head('같은 관찰점을 다시 찾는 순서')+box(42,32,235,92,slate,muted,0)+
+    Array.from({length:9},(_,i)=>path('M'+(65.5+23.5*i)+' 32v92',grid,1)).join('')+Array.from({length:3},(_,i)=>path('M42 '+(55+i*23)+'h235',grid,1)).join('')+
+    dot(42,124,4,sky)+arrow(42,124,206.5,sky)+path('M206.5 124V55m-5 6 5 -6 5 6',mint,2)+dot(206.5,55,4,gold)+text(124,145,'오른쪽 7칸',sky)+text(242,95,'위 3칸',mint)+text(152,59,'관찰점',gold))
+  }
+ }
+
  function focus(q,c,d){
   if(!d?.picture||!c?.data)return d;
   const extra=d.rows.at(-1)?.label==='추가 기록'?d.rows.pop():null;
@@ -785,6 +824,7 @@ const ReviewFigures=(()=>{
   else if(['view','cut','scale','fit'].includes(q.caseKey))drawFocus(q,d);
   else if(d.title==='누락된 수와 누락률 나눠 읽기')compareRates(c,d);
   technical(q,c,d);
+  lessonExample(c,d);
   checkRows(q,c,d);
   if(extra){
    d.rows.push(extra);

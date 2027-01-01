@@ -32,6 +32,26 @@ const worksheetSketch=(()=>{
  const [kind,...a]=spec.split(' '),[f,g,h]=a;
  let alt='',d='',height=126;
  switch(kind){
+
+ case 'paperLength':
+  d=txt(170,21,'종이 위의 홈 · 축척 1:5 · 눈금 단위 mm',dark,16)+
+    path('M30 36H54V59H270V36H294',blue,3)+path('M54 62V82 M270 73V82',red,1.6,'3 3')+
+    box(35,79,286,42,sun,dark,4)+each(41,i=>line(54+6*i,80,54+6*i,i%5===0?95:88,dark,1.2))+
+    each(5,i=>txt(54+60*i,112,10*i,dark,13))+circ(270,79,3,red,red)+txt(270,72,'36',red,14);
+  alt='종이에 그린 홈 양 끝이 눈금자의 0 mm와 36 mm에 놓여 있다. 축척 1:5';break;
+ case 'grainPattern':
+  d=box(32,15,276,96,'#f5fafc',dark,4)+each(14,i=>{
+    const y=23+6*i;
+    return line(40,y+2,166,y-4,blue,1.6)+line(175+i*8,20,184+i*8,106,mint,1.6)
+  })+line(171,17,171,109,dark,1.1);
+  alt='시편 하나 안에서 왼쪽은 가로에 가까운 줄무늬, 오른쪽은 세로에 가까운 줄무늬';break;
+ case 'sampleSpot':
+  d=box(54,16,232,80,light,dark,3)+each(9,i=>line(77+i*23,17,77+i*23,95,'#8da9bb',1))+
+    each(3,i=>line(55,36+20*i,285,36+20*i,'#8da9bb',1))+
+    path('M54 36H215V96',red,1.8,'4 3')+circ(215,36,7,sun,red)+txt(250,42,'관찰점',red,13)+
+    txt(54,115,'기준점',dark,13)+txt(215,115,'7칸',blue,13)+txt(33,41,'3칸',blue,13)+circ(54,96,4,blue,blue);
+  alt='시편 왼쪽 아래 기준점에서 오른쪽 7칸, 위로 3칸 이동한 관찰점';break;
+
  case 'grid':case 'xor':case 'frame':{
   const rows=kind==='xor'?['A,B,Y','0,0,0','0,1,1','1,0,1','1,1,0']:kind==='frame'?[a.join(',')]:a;
   const w=316/rows[0].split(',').length,v=rows.length>3?29:37; height=rows.length*v+18;
