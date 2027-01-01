@@ -371,6 +371,7 @@ const WorkedReview=(()=>{
   if(n===5){
    rows.push(tag('위쪽','전체에서 세 칸',r1+' kΩ'),tag('아래쪽','한 칸 · 위쪽의 1/3',key,pass))
   }else{
+   if(n===0)rows.push(tag('기호 읽기','R1은 '+r1+' kΩ, R2는 '+r2+' kΩ','둘 다 같은 단위예요. kΩ은 킬로옴으로 읽어요.'),tag('연결 확인','위에서 아래로 R1과 R2를 차례로 지남','한 길에 놓인 직렬 저항은 더해요.'));
    if(n===3)rows.push(tag('나란히','같은 저항 두 개',r2+' ÷ 2 = '+d+' kΩ'));
    rows.push(tag('직렬 합',u+' + '+d,r+' kΩ'));
    if(n===1||n===4)rows.push(tag('전류',v+' ÷ '+r,line(i,'mA')));
@@ -432,8 +433,11 @@ const WorkedReview=(()=>{
  }
  function build(q){
   const prior=original(q);
-  if(prior||!q.studyRef||typeof LessonWalk==='undefined'||typeof ChoiceGuide==='undefined')return prior;
-  return LessonWalk.build(q,ChoiceGuide.source(q))
+  if(!q.studyRef||typeof LessonWalk==='undefined'||typeof ChoiceGuide==='undefined')return prior;
+  if(prior?.picture&&q.joint==null)return prior;
+  const c=ChoiceGuide.source(q),d=prior||LessonWalk.build(q,c);
+  if(d&&!d.picture&&typeof ReviewFigures!=='undefined')ReviewFigures.add(q,c,d,!!prior);
+  return prior&&LessonWalk.withJudgment?LessonWalk.withJudgment(q,c,d):d
  }
  function render(q){
   const d=build(q);if(!d||!same(q.choices[q.answer].split(' ｜ ')[0],d.key))return '';

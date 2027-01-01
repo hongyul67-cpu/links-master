@@ -159,19 +159,24 @@ const LessonWalk=(()=>{
   function visit(node){
    const x=4+(node.x+.5)*step,y=18+node.depth*42;
    const rough=Math.abs(+node.v.toFixed(3)-node.v)>1e-8;
-   const label=(node.op?node.op+'  ':'')+(rough?'≈':'')+num(+node.v.toFixed(3));
-   const w=Math.min(node.a?step*1.9-4:step-3,Math.max(30,px(label)*13+13),2*Math.min(x-1,319-x));
+   const label=(rough?'≈':'')+num(+node.v.toFixed(3));
+   const w=Math.min(node.a?step*1.9-4:step-3,Math.max(30,px(label)*13+(node.op?36:13)),2*Math.min(x-1,319-x));
    if(node.a){
     for(const child of [node.a,node.b]){
      const [cx,cy]=visit(child);
      paths+=path('M'+cx+' '+(cy+13)+'V'+(y-22)+'L'+x+' '+(y-13),faint,1.5)
     }
    }
-   labels+=rect(x-w/2,y-13,w,26,node===root?'#154844':'#213d52',node===root?cool:node.op?warm:faint)+txt(x,y+5,label,node===root?cool:node.op?warm:ink,13,w-6);
+   const col=node===root?cool:node.op?warm:faint;
+   labels+=rect(x-w/2,y-13,w,26,node===root?'#154844':'#213d52',col);
+   if(node.op){
+    const left=x-w/2+12;
+    labels+=circle(left,y,9,col,col)+txt(left,y+4.6,node.op,bg,14)+txt(x+10,y+5,label,ink,13,w-27)
+   }else labels+=txt(x,y+5,label,ink,13,w-6);
    return [x,y]
   }
   visit(root);
-  return plot('위쪽 두 수를 왼쪽부터 아래 칸 기호로 계산합니다. '+srcText(tree),root.depth*42+38,paths+labels)
+  return plot('위쪽 두 수를 왼쪽부터 원 안의 기호로 계산합니다. 원 옆은 결과입니다. '+srcText(tree),root.depth*42+38,paths+labels)
  }
  const srcText=tree=>tree.nodes.map(({a,b,op})=>num(a.v)+' '+op+' '+num(b.v)).join(', ');
  function sheetPic(rows,n){
@@ -250,7 +255,7 @@ const LessonWalk=(()=>{
   const notation=expr.replaceAll('*',' × ').replaceAll('/',' ÷ ').replaceAll('+',' + ').replaceAll('-','−');
   const summary=mode==='↑'?'나머지가 조금이라도 있으면 한 묶음을 더 주문해야 해요.':mode==='↓'?'남는 양으로 한 개를 더 완성할 수 없으므로 완성한 개수만 세요.':unit==='%p'?'두 비율의 차이를 읽을 때는 퍼센트포인트(%p)를 붙입니다.':unit==='%'?'비율에 100을 곱했으므로 답에 %를 붙여요.':unit==='μm'?'1 mm는 1,000 μm예요. 마지막 수가 어느 단위인지 확인하세요.':unit==='mm²'?'길이끼리 곱한 넓이는 mm²로 적어요.':unit==='mm³'?'넓이에 두께를 곱한 부피는 mm³로 적어요.':'';
   const help=scene?(n===2&&k==='time'?'병렬인 두 단계가 끝나는 시각을 비교해요. 짧은 쪽은 긴 쪽을 기다립니다.':k==='sheet'?'강조된 칸이 식에 들어가요. 열 이름 뒤에 행 번호를 쓰면 셀 주소가 됩니다.':k==='measure'&&n===0?'가장 작은 편차부터 0까지의 거리와 0에서 가장 큰 편차까지의 거리를 더하면 전체 폭이에요.':'그림에서 식에 들어갈 두 양을 짚어요. 괄호가 있으면 그 안부터 계산하고, 중간 결과를 다음 줄에 사용하세요.'):
-    '그림 위에서 아래로 선을 따라가요. 두 수가 만나는 칸의 기호로 왼쪽 수와 오른쪽 수를 계산해요. ≈는 가까운 값이고, 계산 중에는 반올림하지 않아요.';
+    '선을 따라 내려와 왼쪽 수부터 계산해요. 동그라미 안은 연산 기호, 옆의 수는 결과예요. 예를 들어 원 안의 −는 빼라는 뜻이에요. ≈는 가까운 값이고 반올림은 마지막에만 해요.';
   if(parseFloat(norm(key))!==v)return;
   const label=lines.length===1?'수 읽기':'식 세우기';
   const start=lines.length===1?[tree.root.a,tree.root.b].map(x=>num(x.v)).join(' / '):notation;
@@ -711,6 +716,9 @@ const LessonWalk=(()=>{
   else if([0,1,2,16,35].includes(c.j))d=intro(q,c);
   else if(['evidence','talk','db','gear'].includes(q.caseKey))d=reason(q,c);
   else d=glossary(q,c);
+  return withJudgment(q,c,d)
+ }
+ function withJudgment(q,c,d){
   if(!d)return;
   if(q.joint!=null){
    const [x,y]=c.data[q.joint%c.data.length];
@@ -722,5 +730,5 @@ const LessonWalk=(()=>{
   }
   return d
  }
- return {build}
+ return {build,withJudgment}
 })();
