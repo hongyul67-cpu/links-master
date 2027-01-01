@@ -209,7 +209,7 @@ const WorkedReview=(()=>{
     top=Math.max(top,total);last=+v;return step
    });
    const result=[total+' 개',(goal-total)+' 회',(top-total)+' 개'][n];
-   return decide('신호를 한 칸씩 세기','처음 기록은 '+start+'개예요. 바로 앞 칸이 0이고 지금이 1일 때만 하나 더해요.'+(n===2?' 리셋하면 현재값은 0이 되지만 그때의 입력은 다음 칸에 기억해요.':''),lines,result,n===2?'가장 큰 값 '+top+'에서 마지막 값 '+total+'을 빼요.':n===1?'목표 '+goal+'에서 현재값 '+total+'을 빼요.':'끝까지 누적한 값은 '+total+'개입니다.')
+   return decide('신호를 한 칸씩 세기','처음 기록은 '+start+'개예요. 바로 앞 칸이 0이고 지금이 1일 때만 하나 더해요.'+(n===2?' 리셋하면 현재값은 0이 되지만 그때의 입력은 다음 칸에 기억해요.':''),lines,result,n===2?'가장 큰 값에서 마지막 값을 빼요. '+top+' − '+total+' = '+(top-total):n===1?'목표에서 현재값을 빼요. '+goal+' − '+total+' = '+(goal-total):'끝까지 누적한 값은 '+total+'개입니다.')
   }
   if(q.caseKey==='latch'){
    const held=(s,initial,stop)=>+((+s[0]&&!stop)||((+s[0]||initial)&&!+s[1]));
@@ -434,10 +434,10 @@ const WorkedReview=(()=>{
  function build(q){
   const prior=original(q);
   if(!q.studyRef||typeof LessonWalk==='undefined'||typeof ChoiceGuide==='undefined')return prior;
-  if(prior?.picture&&q.joint==null)return prior;
   const c=ChoiceGuide.source(q),d=prior||LessonWalk.build(q,c);
   if(d&&!d.picture&&typeof ReviewFigures!=='undefined')ReviewFigures.add(q,c,d,!!prior);
-  return prior&&LessonWalk.withJudgment?LessonWalk.withJudgment(q,c,d):d
+  if(prior&&LessonWalk.withJudgment)LessonWalk.withJudgment(q,c,d);
+  return typeof ReviewFigures!=='undefined'&&ReviewFigures.focus?ReviewFigures.focus(q,c,d):d
  }
  function render(q){
   const d=build(q);if(!d||!same(q.choices[q.answer].split(' ｜ ')[0],d.key))return '';

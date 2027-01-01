@@ -469,5 +469,328 @@ const ReviewFigures=(()=>{
   if(c.j===45)d.conclusion='첫 교환이 끝나면 고친 행은 그대로 두세요. 남은 두 행을 맞바꾸고 왼쪽 조건과 다시 짝지어 보세요.';
   return d
  }
- return {add}
+
+ // 채점 뒤에만 그린다. 한 그림을 여러 질문에 재사용하더라도 어떤 두 시점,
+ // 어느 두 변을 읽고 무엇을 제외하는지 이번 문제의 수치로 표시한다.
+ const tidy=n=>String(Math.round(n*1e6)/1e6);
+ function extend(d,panel){
+  const src=d.picture||'',fmt=/viewBox="0 0 320 ([\d.]+)"/,h=Number(src.match(fmt)?.[1]),add=Number(panel.match(fmt)?.[1]);
+  if(!h||!add)return;
+  const caption=panel.match(/aria-label="([^"]*)"/)[1],body=panel.slice(panel.indexOf('>',panel.indexOf('<svg'))+1,panel.indexOf('</svg>'));
+  d.picture=src.replace(fmt,'viewBox="0 0 320 '+(h+add+5)+'"')
+   .replace(/aria-label="([^"]*)"/,(_,s)=>'aria-label="'+s+'. '+caption+'"')
+   .replace('</svg>',()=>'<g transform="translate(0 '+(h+5)+')" font-family="system-ui,sans-serif" font-weight="600">'+body+'</g></svg>')
+ }
+ function timeFocus(q,d){
+  const p=q.prompt.split(' · ').at(-1),c=(q.cond||'').split('추가 판정')[0];
+  if(d.title==='센서와 출력 시간선'){
+   const tick=num(c.match(/(\d+) ms마다/)?.[1]),a=num(c.match(/센서는 (\d+) ms/)?.[1]);
+   if(!tick||!a)return;
+   const read=Math.ceil(a/tick)*tick,on=read+tick;
+   const event=p.includes('처음 읽은'),delay=p.includes('지연은');
+   const [left,right,from,to]=event?[a,read,'센서 켜짐','첫 읽기']:delay?[a,on,'센서 켜짐','출력 켜짐']:[on,num(d.rows.at(-1).label),'출력 켜짐','출력 꺼짐'];
+   if(!(right>left))return;
+   const label=event?'시계에서 읽는 시각':'두 시각 사이의 길이';
+   const math=event?'첫 읽기 '+right+' ms':right+' − '+left+' = '+(right-left)+' ms';
+   extend(d,frame(label+' · '+from+' '+left+' ms, '+to+' '+right+' ms. '+math,89,
+    text(64,20,from,sky)+text(256,20,to,mint)+arrow(64,39,256,mint)+dot(64,39,4,sky)+dot(256,39,4,mint)+
+    text(64,60,left+' ms')+text(256,60,right+' ms')+text(160,80,math,gold)));
+   d.help+=event?' 처음 읽은 시각은 가로축의 눈금 자체예요.':' 걸린 시간을 구할 때는 오른쪽 시각에서 왼쪽 시각을 빼요.';
+  }else if(d.title.endsWith('기다리는 시간보다 짧은 입력')){
+   const lag=num(c.match(/입력이 (\d+)초/)?.[1]),times=[...c.split('추가 판정')[0].matchAll(/(\d+)~(\d+)초/g)].map(m=>[+m[1],+m[2]]);
+   if(!lag||times.length!==3)return;
+   let s=head('입력이 끊기면 기다린 시간도 초기화돼요'),steps=[],sum=0;
+   const k=184/Math.max(...times.map(([a,b])=>b-a));
+   times.forEach(([a,b],i)=>{
+    const y=37+i*35,wait=Math.min(lag,b-a),out=b-a-wait;
+    s+=text(35,y+11,a+'~'+b+'초',white,12)+box(73,y,wait*k,13,amber,gold,1)+text(73+wait*k/2,y+12,wait,gold,12);
+    if(out)s+=box(73+wait*k,y,out*k,13,green,mint,1)+text(73+(wait+out/2)*k,y+12,out,mint,12);
+    s+=text(288,y+12,out+'초',mint);sum+=out;
+    steps.push(row((i+1)+'구간',a+'~'+b+'초 중 '+wait+'초 대기',out?(a+lag)+'초부터 '+b+'초까지 '+out+'초 켜짐':'대기 중 입력이 끊겨 0초',out?'pass':'fix'))
+   });
+   if(sum!==num(d.key))return;
+   d.rows=[...steps,row('합계',times.map(([a,b])=>Math.max(0,b-a-lag)).join(' + '),d.key,'pass')];
+   d.picture=frame('입력마다 '+lag+'초 대기합니다. '+steps.map(r=>r.value+' · '+r.result).join(', '),162,
+    s+text(110,149,'주황 = 대기',gold)+text(235,149,'초록 = 출력',mint));
+   d.help='각 막대는 해당 구간의 입력 길이예요. 매번 처음 '+lag+'초를 기다린 뒤 남은 시간만 출력에 더하세요.'
+  }else if(d.title==='신호를 한 칸씩 세기'){
+   const v=d.rows.map(r=>num(r.result.replace('현재값 ',''))),n=v.length,dx=258/n;
+   if(!n||v.some(x=>!Number.isFinite(x)))return;
+   const top=Math.max(...v),end=v[n-1],reset=q.table?.rows?.[1]?.[0]==='리셋',goal=num(c.match(/설정값은 (\d+)/)?.[1]),initial=num(c.match(/현재값(?:은)? (\d+)/)?.[1]);
+   let s=head('시작 '+initial+'개 · 매 주기가 끝난 뒤의 수')+text(30,46,'주기',sky)+text(30,73,'누계',mint);
+   v.forEach((x,i)=>{
+    const pos=57+dx*i,r=d.rows[i],clr=r.tone==='fix'?gold:r.tone==='pass'?mint:muted;
+    s+=text(pos+dx/2,46,i+1,sky)+box(pos+1,54,dx-2,26,slate,clr,3)+text(pos+dx/2,72,x,clr)
+   });
+   const tail=reset?'최대 '+top+' − 마지막 '+end+' = '+(top-end)+'개':p.includes('더 필요한')?'설정 '+goal+' − 누계 '+end+' = '+(goal-end)+'회':'처음 '+initial+' + 상승 '+(end-initial)+' = '+end+'개';
+   extend(d,frame('주기별 누계 '+v.join(', ')+'. '+tail,111,s+text(160,102,tail,gold)));
+   if(reset)d.help='처음 기록은 '+initial+'개예요. 리셋 칸에서는 입력이 올라가도 0으로 적고, 다음 칸의 비교에는 방금 읽은 입력을 써요.'
+  }else if(d.title==='신호가 올라갈 때마다 저장한 값'){
+   const changes=d.rows.filter(r=>{const m=r.result.match(/([01]) → ([01])/);return m&&m[1]!==m[2]}).map(r=>r.label);
+   const count=p.includes('횟수'),a=p.includes('첫 두')?1:p.includes('세 번째부터')?3:2,b=a===1?2:a+2;
+   if(!count&&!p.includes('첫 두')&&!p.includes('세 번째부터')&&!p.includes('넷째 에지'))return;
+   const what=count?'바뀐 칸 '+(changes.length?changes.join(' · '):'없음'):a+'~'+b+'번째 칸의 직후 Q';
+   extend(d,pairs('질문이 가리키는 칸 찾기',[[what,d.key,'pass']],183))
+  }
+ }
+ function resetPoint(d){
+  d.help='정지를 해제한 3초부터 1초가 지나면 시계는 4초예요. 그때까지 완료된 모형을 찾으세요.';
+  d.rows=[row('비교 시각','3초 + 1초','4초'),row('A','3초에 완료','4초에는 이미 끝났어요.','pass'),row('B','5초에 완료','4초에는 아직 1초 남았어요.')];
+  d.conclusion='이미 끝난 쪽은 A만이에요. 두 모형 중 정확히 4초에 끝나는 모형은 없어요.';
+  d.picture=frame('A는 3초에, B는 5초에 완료. 해제 1초 후인 4초에는 A만 완료했습니다.',135,
+   head('정지 해제 후 1초가 지난 순간')+text(74,46,'3초 해제')+text(175,46,'4초 확인',gold)+text(276,46,'5초')+
+   text(20,78,'A')+text(20,116,'B')+box(74,63,229,20,green)+box(74,101,202,20,amber)+box(276,101,27,20,green)+
+   dot(74,73,5)+dot(276,111,5)+path('M175 51V129',gold,2,'4 3')+text(120,78,'완료',mint)+text(119,116,'대기 중',gold)+text(230,115,'1초 남음',gold))
+ }
+
+ function drawFocus(q,d){
+  const p=q.prompt,c=(q.cond||'').split('추가 판정')[0],t=d.title;
+  if(t==='세 방향에서 같은 변 찾기'){
+   const match=c.match(/가로 (\d+) mm, 세로 (\d+) mm, 평면도 세로 (\d+) mm/);
+   if(!match)return;
+   const [w,h,z]=match.slice(1).map(Number),r=p.match(/(\d+) mm 띄운다.*1:(\d+)/),m=p.match(/왼쪽에서 (\d+) mm, 평면도 앞쪽에서 (\d+) mm/);
+   const k=Math.min(264/(w+z),135/(h+z)),W=w*k,H=h*k,D=z*k,x=(320-W-D-28)/2,y=32+D+30;
+   let s=head('제3각법 · 실물 길이 기준 (mm)');
+   const edge=(x,y,a,b,col)=>path('M'+x+' '+y+'l'+a+' '+b,col,3);
+   const front=y+H;
+   s+=box(x,32,W,D,slate,sky,0)+box(x,y,W,H,slate,sky,0)+box(x+W+28,y,D,H,!m&&!r?green:slate,sky,0)+
+    path('M'+x+' '+(y-30)+'v30m'+W+' -30v30h28m-28 '+H+'h28',muted,1,'3 3')+
+    text(x+W/2,y-10,'폭 '+w,sky,12)+text(x+W+28+D/2,front+18,'깊이 '+z,mint,12);
+   if(W>=50&&D>=21)s+=text(x+W/2,32+D/2+4,'평면도',white,12);
+   if(W>=50&&H>=21)s+=text(x+W/2,y+H/2+4,'정면도',white,12);
+   if(D>=56&&H>=21)s+=text(x+W+28+D/2,y+H/2+4,'우측면도',mint,12);
+   let math='';
+   if(r){
+    const gap=+r[1],scale=+r[2];
+    s+=edge(x,32,0,D,mint)+edge(x,y,0,H,mint)+edge(x,y-30,0,30,gold);
+    math='('+z+' + '+h+') ÷ '+scale+' + '+gap+' = '+d.key;
+    d.rows.push(row('축소','평면도 깊이와 정면도 높이',z+' ÷ '+scale+'과 '+h+' ÷ '+scale+' mm'),row('종이 간격','두 그림 사이의 '+gap+' mm는 한 번만 더해요.',d.key,'pass'))
+   }else if(m){
+    const a=+m[1],b=+m[2],X=x+a*k,Y=y-30-b*k;
+    s+=edge(X,front,W-a*k,0,mint)+edge(x+W,32,0,Y-32,mint)+dot(X,front,4,gold)+dot(x+W,Y,4,gold);
+    math='('+w+' − '+a+') + ('+z+' − '+b+') = '+d.key;
+    d.rows.push(row('오른쪽까지','전체 폭에서 왼쪽 길이를 빼요.',w+' − '+a+' = '+(w-a)+' mm'),row('뒤쪽까지','전체 깊이에서 앞쪽 길이를 빼요.',z+' − '+b+' = '+(z-b)+' mm'))
+   }else{
+    s+=edge(x+W+28,front,D,0,mint)+edge(x+W+28+D,y,0,H,mint);
+    math='깊이 '+z+' × 높이 '+h+' = '+d.key;
+    d.rows.push(row('옆면 넓이','옆에서 볼 때 폭은 보이지 않아요.',math,'pass'))
+   }
+   const caption=r?'평면 깊이 '+z+' · 간격 '+r[1]+' · 정면 높이 '+h:m?'주황 점부터 초록색 두 길이의 합':'우측면도에서 초록색 두 변의 곱';
+   d.picture=frame(caption+'. '+math,front+83,s+text(160,front+44,caption,white,13)+text(160,front+71,math,gold,13))
+  }else if(t==='실제로 자른 구멍만 빼기'){
+   const m=c.match(/두께 (\d+) mm.*길이 (\d+) mm.*지름 (\d+) mm/);if(!m)return;
+   const [a,l,g]=m.slice(1).map(Number),k=276/l,r=k*g/2;
+   if((l-3*g)*a!==num(d.key)||r>=34)return;
+   let s=head('절단선이 지나는 세 구멍만 아래로 옮겨요')+box(22,29,276,97,slate,sky,0);
+   for(const x of [68,160,252])s+=dot(x,91,r,ink,white);
+   s+=dot(206,52,r,ink,muted)+text(112,56,'빼지 않는 구멍 →',muted,12)+path('M8 91H312',gold,2,'7 4')+box(22,155,276,30,green,mint,0);
+   for(const x of [68,160,252])s+=path('M'+(x-r)+' 92V155m'+(2*r)+' 0V92',muted,1,'3 4')+box(x-r,155,2*r,30,ink,ink,0)+text(x,145,'−'+g,gold,12);
+   const eq='('+l+' − 3 × '+g+') × '+a+' = '+d.key;
+   d.picture=frame('위에서 본 절단선과 단면의 빈 곳 세 군데. '+eq,245,s+text(160,207,'초록은 재료 · 판 두께 '+a+' mm',mint)+text(160,233,eq,gold));
+   d.help='위쪽은 판을 위에서 본 모습이에요. 점선이 구멍 중심을 지나면 아래 단면에서 지름만큼 비어요. 판 두께는 알아보기 쉽게 확대했어요.'
+  }else if(t==='빈 관에서 재료가 있는 곳'){
+   const m=c.match(/바깥지름 (\d+) mm, 안지름 (\d+) mm, 관 길이 (\d+) mm/);if(!m)return;
+   const [a,b,l]=m.slice(1).map(Number),w=(a-b)/2;
+   if(p.includes('두 띠')){
+    const u=92*w/a;
+    d.picture=frame('길이 방향으로 자른 관. 길이 '+l+' mm, 벽 두께 '+w+' mm인 두 직사각형.',178,
+     head('세로 단면 · 길이 '+l+' mm')+box(25,34,270,92,ink,muted,0)+
+     box(25,34,270,u,green,mint,0)+box(25,126-u,270,u,green,mint,0)+text(160,85,'비어 있는 곳 '+b+' mm',muted)+
+     text(160,147,'같은 폭 '+w+' mm인 두 띠를 더해요',mint)+text(160,168,'2 × '+w+' × '+l+' = '+d.key,gold));
+    d.help='관을 중심축을 따라 길게 잘랐어요. 위아래의 초록색 직사각형 두 개만 재료예요. 그림은 길이와 두께를 구별하기 위한 설명도예요.'
+   }else if(p.includes('원주율')){
+    const area=n=>tidy(3.14*(n/2)**2);
+    d.rows.splice(-1,1,row('바깥 원','3.14 × '+a/2+'²',area(a)+' mm²'),row('빈 원','3.14 × '+b/2+'²',area(b)+' mm²'),row('남는 고리',area(a)+' − '+area(b),d.key,'pass'));
+    extend(d,pairs('반지름을 각각 구한 뒤 넓이를 빼요',[['바깥 반지름 '+a/2,area(a)+' mm²'],['안쪽 반지름 '+b/2,area(b)+' mm²','fix']]))
+   }
+  }else if(t.endsWith('추가 축소 뒤 가로와 세로 길이')){
+   const m=c.match(/너비 (\d+) mm, 높이 (\d+) mm.*1:(\d+)/),pct=num(p.match(/다시 (\d+)%/)?.[1]);if(!m||!pct)return;
+   const [w,h,r]=m.slice(1).map(Number),a=w/r,b=h/r,x=a*pct/100,y=b*pct/100;
+   if(Math.abs(x*y-num(d.key))>.00051)return;
+   const k=Math.min(124/a,88/b);
+   function rect(cx,u,v,col){
+    return box(cx-u*k/2,82-v*k/2,u*k,v*k,col===mint?green:slate,col,0)+text(cx,149,tidy(u)+' × '+tidy(v),col)
+   }
+   d.picture=frame('도면의 두 변을 각각 '+pct+'%로 줄입니다. '+tidy(x)+' × '+tidy(y)+' = '+d.key,189,
+    text(76,20,'도면 1:'+r,sky)+text(244,20,'출력 '+pct+'%',mint)+rect(76,a,b,sky)+arrow(144,82,176,gold)+rect(244,x,y,mint)+text(160,178,'최종 넓이 '+d.key,gold));
+   d.help='가로와 세로를 각각 줄여요. 실물에서 도면으로 한 번, 인쇄할 때 한 번 더 줄인 다음 두 변을 곱하세요.';
+   d.rows=[row('도면','너비와 높이를 각각 '+r+'로 나눠요.',tidy(a)+' mm × '+tidy(b)+' mm'),row('출력 너비',tidy(a)+' × '+pct+' ÷ 100',tidy(x)+' mm'),row('출력 높이',tidy(b)+' × '+pct+' ÷ 100',tidy(y)+' mm'),row('넓이',tidy(x)+' × '+tidy(y),d.key,'pass')]
+  }else if(t.endsWith('치수가 바뀐 뒤 홈의 최대 폭')){
+   const base=num(c.match(/키 폭은 (\d+) mm/)?.[1]);if(!base||!c.includes('0.018')||!p.includes('0.004'))return;
+   const a=tidy(base-.01),b=tidy(base+.014);
+   d.picture=frame('가장 좁은 키 '+a+' mm와 가장 넓은 홈 '+b+' mm. 차이 24 μm.',151,
+    head('기준 폭 '+base+' mm에서 벗어난 양 (μm)')+path('M40 79H280',muted)+path('M140 40V112',sky,1,'4 3')+
+    box(40,67,100,22,amber,gold,0)+box(140,67,140,22,green,mint,0)+text(60,52,'키 −10',gold)+text(140,52,'0',sky)+text(247,52,'홈 +14',mint)+
+    text(68,111,a+' mm',gold)+text(252,111,b+' mm',mint)+text(160,140,'14 − (−10) = 24 μm'));
+   d.help='폭 차가 가장 크려면 홈은 가장 넓고 키는 가장 좁아야 해요. 기준보다 작은 쪽은 왼쪽, 큰 쪽은 오른쪽에 표시했어요.';
+   d.rows.splice(1,0,row('실제 폭','키의 최솟값과 바뀐 홈의 최댓값',a+' mm와 '+b+' mm'))
+  }
+ }
+
+ function checkRows(q,c,d){
+  const {j,rows,get}=c;
+  if(!rows.length||![29,35,45,46,47].includes(j)||j===35&&q.caseKey!=='review')return;
+  if(rows.some(r=>get(r[1])==null))return;
+  const wrong=rows.filter(r=>!same(get(r[1]),r[2]));
+  let entries,title;
+  if(j===45){
+   const work=Object.fromEntries(rows.map(([r,,value])=>[r,value]));
+   const moves=d.rows.filter(r=>r.value.includes(' ↔ ')).map(r=>r.value.split(' ↔ '));
+   if(moves.length!==2)return;
+   entries=moves.map(([a,b],i)=>{
+    const label=b+'행의 '+work[b];[work[a],work[b]]=[work[b],work[a]];
+    return [label,a+'행에 배치','pass',String(i+1)]
+   });
+   if(!rows.every(([r,t])=>same(work[r],get(t))))return;
+   title='두 번의 교환 · 옮겨 오는 값을 확인해요';
+   const [a,b]=moves[1];
+   d.conclusion='첫 교환으로 맞춘 '+moves[0][0]+'행은 그대로 두세요. 다음 교환을 마치면 '+a+'행에는 ‘'+work[a]+'’, '+b+'행에는 ‘'+work[b]+'’ 값이 남아요.'
+  }else if(j===46){
+   const line=wrong.find(r=>!same(r[3],get(r[1])));if(!line)return;
+   const [name,x,a,b]=line,ref=get(x);
+   entries=[['첫째 · '+a,ref,'fix'],['둘째 · '+b,ref,'fix']];
+   title=name+'행 · 두 기록을 각각 기준과 대조해요';
+   const both=rows.filter(r=>same(get(r[1]),r[2])&&same(get(r[1]),r[3])).map(r=>r[0]);
+   d.conclusion='두 기록을 서로 비교하기 전에 수업 기준을 확인해요. ‘'+x+'’에 맞는 값은 ‘'+ref+'’입니다. '+(both.length?'두 사람이 모두 맞은 곳은 '+both.join('·')+'행으로 총 '+both.length+'개예요.':'두 사람이 모두 맞은 행은 없어서 0개예요.')
+  }else if(j===47){
+   const line=rows.find(r=>same(r[2],get(r[1]))&&!same(r[3],get(r[1])));if(!line)return;
+   const [name,x,a,b]=line;
+   title=name+'행 · 맞던 값이 바뀐 자리';
+   entries=[['변경 전 · '+a,'변경 후 · '+b,'fix'],[x,a,'pass']];
+   d.conclusion='‘'+x+'’에 맞는 값은 처음 적은 ‘'+a+'’입니다. '+name+'행을 바꾼 뒤 새로 적은 ‘'+b+'’ 부분을 원래대로 돌리세요.'
+  }else{
+   if(!wrong.length)return;
+   title=j===29?'감점되는 기록 → 올바른 값':'시간이 드는 기록 → 올바른 값';
+   entries=wrong.map(([name,x,a])=>[a,get(x),'fix',name]);
+   const scores=wrong.map(r=>+r[3]*(j===29?+r[4]:1));
+   d.conclusion=j===29?'맞는 행은 감점이 없어요. 틀린 행만 남기면 '+wrong.map((r,i)=>r[0]+'행 '+scores[i]+'점').join(', ')+'입니다. 가장 큰 값을 고르세요.':'이미 맞은 행은 0분으로 두고 '+wrong.map(r=>r[0]+'행').join('·')+'의 시간만 더해요. '+scores.join(' + ')+' = '+d.key
+  }
+  extend(d,pairs(title,entries,120))
+ }
+ function compareRates(c,d){
+  const vals=d.rows.slice(0,2).map(r=>r.value.match(/(\d+) ÷ (\d+) × 100/));
+  if(!vals.every(Boolean))return;
+  const [[,x,a],[,y,b]]=vals.map(m=>m.map(Number));
+  const u=x/a*100,v=y/b*100;
+  if(!(a>0&&b>0&&u>0&&v>0))return;
+  const advanced=d.key.includes('%p'),k=179/Math.max(a,b);
+  let s=head('막대 전체는 확인 건수 · 주황은 누락 건수');
+  [[a,x,u],[b,y,v]].forEach(([total,lost,rate],i)=>{
+   const y=41+i*57;
+   s+=text(34,y+13,i?'변경 후':'변경 전',sky)+box(70,y,total*k,16,green,mint,1)+box(70,y,lost*k,16,amber,gold,1)+
+    text(157,y+37,lost+'건 ÷ '+total+'건 × 100',white)+text(281,y+14,tidy(rate)+'%',gold)
+  });
+  const diff=tidy(u-v),rel=tidy(100*(u-v)/u);
+  const tail=a===b?'검사 '+a+'건 그대로 · 누락 '+x+'건 → '+y+'건':advanced?'차이 '+diff+'%p · 처음의 '+rel+'%만큼 감소':'누락 '+x+'건 그대로 · 확인 건수는 '+tidy(b/a)+'배';
+  d.picture=frame('변경 전 '+x+'/'+a+', 변경 후 '+y+'/'+b+'. '+tail,177,s+text(160,164,tail,mint));
+  const original='막대가 짧아진 비율과 두 백분율 사이의 차이는 나누어 읽어요.';
+  d.conclusion=d.conclusion.replace(original,a===b?'다른 조의 기록은 없으므로 검사한 한 조에 대해서만 말해요.':advanced?'두 비율의 차이와 처음에 비해 줄어든 비율은 단위가 달라요.':'전체 건수가 늘어나면 누락 건수가 같아도 누락률이 낮아질 수 있어요.');
+  if(a===b)d.help='검사한 건수는 같아요. 막대에서 주황색 부분이 얼마나 짧아졌는지 확인하세요.';
+  else if(advanced)d.help='퍼센트포인트(%p)는 두 비율을 그대로 뺀 차이예요. 상대 감소율은 그 차이를 처음 비율로 나눈 뒤 100을 곱해요.';
+  else d.help='주황색 길이는 같은데 막대 전체가 길어졌어요. 누락된 건수와 전체에서 그 건수가 차지하는 비율을 구분해 보세요.'
+ }
+ function extraRecord(q,c,d){
+  const last=d.rows.at(-1);
+  if(!last||last.label!=='추가 기록')return;
+  const [x,y]=c.data[q.joint%c.data.length],ok=last.tone==='pass';
+  const title=ok?'두 번째 판단 · 수업 기준과 같아 유지':'두 번째 판단 · 다른 부분을 찾아 수정';
+  const expected=ok?last.value:last.result.replace(/^기준 · /,'');
+  const prefix=expected.slice(0,-String(y).length);
+  const split=last.value.startsWith(prefix)&&expected.endsWith(String(y));
+  const left=split?last.value.slice(prefix.length):last.value,right=split?y:expected;
+  const hint=split?x:'수업 기록';
+  const entry=ok?[[x,y,'pass']]:[[left,right,'fix']];
+  extend(d,pairs(title,entry,132));
+  last.value=ok?'기록 · '+last.value:'제시된 기록 · '+last.value;
+  last.result=ok?'유지 · 기준과 일치':'수정 · '+expected;
+  if(!ok&&split)d.conclusion+=' ‘'+hint+'’의 올바른 기록은 ‘'+right+'’입니다. 기존 기록 ‘'+left+'’과 비교하세요.'
+ }
+
+ // 실제 표와 지시값에서 중간량을 먼저 구한다. 식에 바로 들어 있던 축약값만으로 설명하지 않는다.
+ function technical(q,c,d){
+  const k=q.caseKey,p=q.prompt.split(' · ').at(-1),s=(q.cond||'').split('추가 판정')[0],t=d.title;
+  if(k==='path'&&c.rows.length===3&&/A에서 B까지|A에서 C까지/.test(p)){
+   const [[,ax,ay],[,bx,by],[,cx,cy]]=c.rows;
+   const x=bx-ax,y=by-ay,z=cx-bx,dist=tidy(Math.hypot(x,y)),both=p.includes('C까지');
+   if(!(x>0&&y>0&&z>0&&cy===by))return;
+   const Y=125,X=50+Math.min(191,165*x/y),A=50,Z=both?279:X;
+   const label='가로 '+x+' mm · 세로 '+y+' mm';
+   let body=head('좌표의 차이로 직각삼각형 만들기')+path('M50 125H'+X+'V53',sky,2,'4 3')+
+    path('M50 125L'+X+' 53',mint,3)+text((A+X)/2,147,'가로 '+x,sky)+text(X+38,98,'세로 '+y,sky)+
+    dot(50,125,4)+dot(X,53,4)+text(28,128,'A')+text(X,42,'B')+text((A+X)/2-16,78,dist+' mm',mint);
+   if(both)body+=path('M'+X+' 53H'+Z,gold,3)+dot(Z,53,4,gold)+text(Z+15,57,'C',gold)+text((X+Z)/2,43,'+'+z,gold);
+   const calc='√('+x+'² + '+y+'²) = '+dist+' mm';
+   d.picture=frame(label+'. '+calc+(both?'. B에서 C까지 '+z+' mm 추가':''),187,body+text(160,175,calc,mint));
+   d.help='가로와 세로의 이동량을 따로 구해요. 직선 AB는 빗변이라 두 길이의 제곱을 더한 뒤 제곱근(√)을 구해요. 그림은 경로를 구별하기 위한 설명도예요.';
+   d.rows=[row('가로',bx+' − '+ax,x+' mm'),row('세로',by+' − '+ay,y+' mm'),row('직선 AB','√는 제곱하기 전 길이를 찾아요.',calc,'pass')];
+   if(both){
+    const speed=num(p.match(/분당 (\d+) mm/)?.[1]);
+    d.rows.push(row('추가 BC',cx+' − '+bx,z+' mm'),row('전체 거리',dist+' + '+z,(+dist+z)+' mm'),row('시간','거리 ÷ 분당 이동량 × 60',(+dist+z)+' ÷ '+speed+' × 60 = '+d.key,'pass'))
+   }
+  }else if(k==='path'&&p.includes('180°')){
+   const m=s.match(/반지름 (\d+) mm.*반지름 (\d+) mm/);if(!m)return;
+   const r=+m[1],tool=+m[2],out=r+tool,inside=r-tool;
+   d.help='공구 중심은 외측에서 공구 반지름만큼 밖으로, 내측에서는 그만큼 안으로 이동해요. 반 바퀴의 거리는 원주율 × 경로 반지름이에요.';
+   d.picture=frame('바깥 경로 반지름 '+out+', 안쪽 경로 반지름 '+inside+' mm. 두 반지름의 차이는 '+2*tool+' mm.',148,
+    head('공구 중심선 · 간격을 벌려 표시했어요')+path('M14 115A69 69 0 0 1 152 115',gold,3)+path('M28 115A55 55 0 0 1 138 115',muted,1,'4 3')+
+    path('M42 115A41 41 0 0 1 124 115',mint,3)+text(226,54,'외측 '+out+' mm',gold)+text(226,81,'기준 '+r+' mm',muted)+text(226,108,'내측 '+inside+' mm',mint)+text(160,139,'3.14 × ('+out+' − '+inside+') = '+d.key));
+   d.rows=[row('외측',r+' + '+tool,out+' mm'),row('내측',r+' − '+tool,inside+' mm'),row('반지름 차',out+' − '+inside,2*tool+' mm'),row('반원 길이 차','3.14 × '+2*tool,d.key,'pass')]
+  }else if(k==='dc'&&t==='저항 위치와 계산 순서'){
+   const last=d.rows.at(-1),n=p.includes('전류는')?'전류':p.includes('전력은')?'R2의 전력':p.includes('새 저항')?'새 R2':p.includes('전체 저항')?'직렬 합':'출력 전압';
+   extend(d,pairs('구할 값 · '+n,[[last.value,d.key,'pass']],172))
+  }else if(k==='feed'&&(/분당 이송 속도는|새 회전당 이송량은/.test(p))){
+   const m=s.match(/주축 (\d+) rpm.*회전당 이송량 ([\d.]+) mm/);if(!m)return;
+   const n=+m[1],f=+m[2],v=tidy(n*f),change=p.includes('새 회전당');
+   const entries=[[n+'회 × '+f+' mm',v+' mm/min','pass']];
+   if(change)entries.push([n*2+'회 × '+tidy(f/2)+' mm',v+' mm/min','pass']);
+   d.picture=frame('한 바퀴에 '+f+' mm씩 분당 '+n+'회 회전. '+(change?'두 배로 회전할 때 한 바퀴 이송은 절반.':''),change?162:110,
+    head('한 바퀴에 가는 거리와 분당 이송')+box(32,36,256,20,green,mint,1)+text(160,51,entries[0][0],white)+
+    (change?box(32,77,128,20,slate,sky,1)+box(160,77,128,20,slate,sky,1)+text(160,92,entries[1][0],white):'')+
+    text(160,change?124:82,'1분 동안 '+v+' mm 이동',mint)+(change?text(160,149,'회전수 2배 → 회전당 이송량 절반',gold):''));
+   d.help=change?'지름이 절반이면 같은 원주 속도를 유지하기 위해 회전수는 두 배가 돼요. 1분 동안 같은 거리를 가려면 한 바퀴에 가는 거리는 절반이어야 해요.':'rpm은 1분 동안 도는 횟수예요. 한 바퀴에 가는 거리에 1분 동안 도는 횟수를 곱하세요.'
+  }else if(k==='gear'){
+   const m=s.match(/입력 (\d+), 중간 (\d+), 출력 (\d+).*모듈은 ([\d.]+) mm.*입력은 (\d+) rpm/);if(!m)return;
+   const [a,b,z,module,n]=m.slice(1).map(Number);
+   const out=tidy(n*a/z);
+   let entry;
+   if(p.includes('피치원 지름'))entry=['모듈 '+module+' × '+b+'개',d.key];
+   else if(p.includes('중심거리'))entry=['반지름 '+tidy(b*module/2)+' + '+tidy(z*module/2),d.key];
+   else if(p.includes('총 회전 수'))entry=[out+' rpm × '+p.match(/(\d+)초/)?.[1]+'초 ÷ 60',d.key];
+   else if(t==='맞물리는 곳마다 회전 방향 바꾸기')entry=[n+' × '+a+' ÷ '+z,out+' rpm'];
+   if(entry)extend(d,pairs('출발할 값과 구하는 양을 구분해요',[[...entry,'pass']],170))
+  }else if(k==='fit'&&t.endsWith('최소 틈새를 만드는 축 지름')){
+   const m=s.match(/호칭 (\d+) mm.*0~\+(\d+) μm.*−(\d+)~−(\d+) μm/);if(!m)return;
+   const [base,hi,low,b]=m.slice(1).map(Number),min=tidy(base-b/1000);
+   d.help='가장 작은 구멍에 가장 굵은 축을 끼워 보세요. 축의 치수가 기준보다 작으므로 빼는 두 번째 수는 음수예요.';
+   d.picture=frame('구멍 최소 '+base+' mm, 축 최대 '+min+' mm. 최소 틈새 '+b+' μm.',151,
+    head('호칭 '+base+' mm에 대한 편차 (μm)')+text(65,49,'축의 범위',sky)+text(249,49,'구멍 범위',mint)+
+    box(21,60,94,21,slate,sky,0)+box(211,60,87,21,green,mint,0)+path('M115 70H211',gold,2)+text(163,58,b+' μm',gold)+
+    text(28,100,'−'+low)+text(115,100,'−'+b)+text(211,100,'0')+text(293,100,'+'+hi)+text(160,135,'0 − (−'+b+') = '+b+' μm',gold));
+   d.rows=[row('구멍 최소','기준과 같은 크기',base+' mm'),row('축 최대',base+' − '+b+' ÷ 1000',min+' mm'),row('최소 틈새',base+' − '+min+' mm',d.key,'pass')]
+  }else if(k==='measure'&&/양쪽 허용 끝점|영점 오차를 뺀|실제 길이에 더해지|양쪽 끝에서 제외/.test(t)){
+   const base=s.match(/기준 (\d+) mm/)?.[1];if(!base)return;
+   const end=d.rows.filter(r=>r.label!=='결과').at(-1);
+   extend(d,pairs('기준 '+base+' mm · '+end.label,[[end.value,d.key,'pass']],155))
+  }else if(k==='lot'&&t.endsWith('재작업 비용을 낸 제품 수')){
+   const bad=+c.rows[1][2];
+   d.picture=pairs('B조 불량 '+bad+'개를 어떻게 처리했나요?',[[bad/2+'개를 살림','폐기비 절약','pass'],[bad+'개를 재작업','전부 비용 발생','fix']]);
+   d.help='재작업에 성공한 절반만 폐기 비용을 아껴요. 재작업 비용은 실패한 제품까지 모두 내야 해요.'
+  }
+ }
+ function focus(q,c,d){
+  if(!d?.picture||!c?.data)return d;
+  const extra=d.rows.at(-1)?.label==='추가 기록'?d.rows.pop():null;
+  if(c.id===28&&c.j===2)resetPoint(d);
+  else if(['scan','pulse','flip','time'].includes(q.caseKey))timeFocus(q,d);
+  else if(['view','cut','scale','fit'].includes(q.caseKey))drawFocus(q,d);
+  else if(d.title==='누락된 수와 누락률 나눠 읽기')compareRates(c,d);
+  technical(q,c,d);
+  checkRows(q,c,d);
+  if(extra){
+   d.rows.push(extra);
+   extraRecord(q,c,d)
+  }
+  return d
+ }
+ return {add,focus}
 })();
