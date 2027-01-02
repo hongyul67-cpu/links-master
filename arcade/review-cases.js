@@ -670,7 +670,7 @@ const CaseDiagrams=(()=>{
    const im=d.picture,m=im.match(/viewBox="0 0 320 (\d+(?:\.\d+)?)"/);
    if(!m)return;
    const y=+m[1];
-   d.picture=im.replace(m[0],'viewBox="0 0 320 '+(y+h)+'"').replace(/aria-label="([^"]*)"/,(_,s)=>'aria-label="'+s+' · '+esc(title)+'"')
+   d.picture=im.replace(/(<svg\b[^>]*>)/,(_,tag)=>tag+box(0,0,320,y,ink)).replace(m[0],'viewBox="0 0 320 '+(y+h)+'"').replace(/aria-label="([^"]*)"/,(_,s)=>'aria-label="'+s+' · '+esc(title)+'"')
     .replace('</svg>','<g transform="translate(0 '+y+')">'+box(0,0,320,h,ink)+path('M10 1H310',grid,1)+head(title)+body+'</g></svg>');
    if(help)d.help=help
   }
@@ -681,30 +681,34 @@ const CaseDiagrams=(()=>{
    if(pause)stages.splice(2,0,['대기',wait,gold]);
    const groups=again?[stages,[...stages,['B',b,gold],['C',c,gold]],stages]:pause?[stages,stages]:[stages];
    const biggest=total+(again?b+c:wait);
-   let s=note(42,'검출 A '+a+'초   →   이송 B '+b+'초   →   검사 C '+c+'초');
+   let s=note(42,again?'A '+a+'초  →  B '+b+'초  →  C '+c+'초':'검출 A '+a+'초   →   이송 B '+b+'초   →   검사 C '+c+'초');
    const sums=[];
    groups.forEach((ls,i)=>{
-    const y=56+35*i;let x=47,sum=0;
+    const y=64+44*i;let x=47,sum=0;
     s+=text(24,y+17,(i+1)+(again?'번':'회'),sky);
     for(const [label,len,c]of ls){
      const w=206*len/biggest;
-     s+=box(x,y,w,23,c,ink,2)+(w<9?'':text(x+w/2,y+16,label==='대기'?'+' :label,ink,12));
+     if(w<13){
+      const mid=x+w/2;
+      s+=path('M'+mid+' '+y+'v-4',c,1.3)+text(mid,y-6,label==='대기'?'+':label,c,11)
+     }
+     s+=box(x,y,w,23,c,ink,2)+(w<13?'':text(x+w/2,y+16,label==='대기'?'+' :label,ink,12));
      x+=w;sum+=len
     }
     sums.push(sum);s+=text(283,y+16,sum+'초',white)
    });
-   const y=groups.length*35+59;
-   if(again)s+=note(y+6,'주황색은 2번 제품의 이송과 검사만 반복',gold);
+   const y=groups.length*44+59;
+   if(again)s+=note(y+6,'2번 제품 추가분 · B '+b+'초 + C '+c+'초 = '+(b+c)+'초',gold);
    else if(pause)s+=note(y+6,'두 줄 모두 B 뒤에 '+wait+'초씩 대기',gold);
    else s+=note(y+6,'0초   →   '+a+'초   →   '+(a+b)+'초   →   '+total+'초',gold);
    const eq=again?sums.join(' + '):pause?sums[0]+' × 2':[a,b,c].join(' + ');
    const steps=[row('기본 1회',[a,b,c].join(' + '),total+'초')];
-   if(again)steps.push(row('2번 제품만',total+' + '+b+' + '+c,sums[1]+'초'));
+   if(again)steps.push(row('반복 구간',b+' + '+c,(b+c)+'초'),row('2번 제품만',total+' + '+(b+c),sums[1]+'초'));
    if(pause)steps.push(row('지연 포함',total+' + '+wait,sums[0]+'초'));
    if(!pause&&!again)steps.unshift(row('검사 직전',a+' + '+b,(a+b)+'초'));
    steps.push(row('전체',eq,key,'pass'));
    view(again?'2번 제품의 재검사 구간':pause?'매번 다시 기다리는 시간':'앞 작업이 끝나면 다음 작업 시작',
-    again?'검출은 세 제품 모두 한 번씩 해요. 두 번째 제품은 이송과 검사만 한 번 더 거쳐요.':pause?'기다리는 시간도 한 주기에 들어가요. 먼저 한 줄의 시간을 구한 뒤 같은 줄을 두 번 세세요.':'같은 시각에 겹쳐 하는 일이 없어요. 각 막대의 길이는 걸린 시간, 막대 끝은 끝난 시각이에요.',s,y+19,eq+' = '+key,steps)
+    again?'세 제품 모두 A부터 C까지 한 번씩 거쳐요. 두 번째 제품만 B와 C를 한 번 더 거쳐요. 초록색의 짧은 구간도 B 한 번으로 세세요. 주황색은 다시 거친 두 단계예요.':pause?'기다리는 시간도 한 주기에 들어가요. 먼저 한 줄의 시간을 구한 뒤 같은 줄을 두 번 세세요.':'같은 시각에 겹쳐 하는 일이 없어요. 각 막대의 길이는 걸린 시간, 막대 끝은 끝난 시각이에요.',s,y+19,eq+' = '+key,steps)
   }
   function memory(){
    if(kind==='latch'){
@@ -854,7 +858,7 @@ const CaseDiagrams=(()=>{
    if(cost){
     const [,price,redo]=ask,gain=save*price,fee=y*redo;
     s+=cells(y,i=>box(14+292*i/y,58,292/y-2,17,i<save?mint:gold,'none',2))+
-      note(96,'B '+y+'개 전부 재작업 · '+save+'개만 폐기 면제')+
+      note(96,'살린 '+save+'개 × '+price+'원 · 작업 '+y+'개 × '+redo+'원')+
       meter(123,'폐기 절감',gain,gain,'원')+meter(149,'작업비',fee,gain,'원',gold);
     view('살린 수와 비용을 낸 수','살린 제품만큼 폐기 비용이 줄어요. 재작업 비용은 실패한 제품에도 들었으니 B조 불량 전부에 대해 내야 해요. A조는 두 방법에서 같아요.',
      s,162,gain+' − '+fee+' = '+key,
@@ -868,7 +872,8 @@ const CaseDiagrams=(()=>{
    if(rate){
     const eq='('+ (m-x)+'/'+m+' − '+(n-y)+'/'+n+') × 100';
     const steps=[row('A조 합격','('+m+' − '+x+') ÷ '+m,(m-x)+' / '+m),row('B조 합격','('+n+' − '+y+') ÷ '+n,(n-y)+' / '+n),row('A − B',eq,key,'pass')];
-    view('검사 수가 달라 비율로 맞춰요','초록색은 각 조에서 합격한 비율이에요. 분수 그대로 빼고 마지막에만 반올림해요. 음수이면 A가 B보다 낮아요.',s+note(138,'A 합격률 − B 합격률',mint),151,eq+' → '+key,steps);return
+    view('각 조 전체를 100%로 맞춰요','초록색은 각 조에서 합격한 비율이에요. 그림 속 백분율은 비교용이에요. 분수 그대로 빼고 마지막에만 반올림해요. 음수이면 A가 B보다 낮아요.',s+note(135,'A 약 '+(100*(m-x)/m).toFixed(3)+'% · B 약 '+(100*(n-y)/n).toFixed(3)+'%',mint)+
+     note(158,'두 비율의 차이는 %p로 써요.',sky),171,'A 합격률 − B 합격률 → '+key,steps);return
    }
    if(rework){
     const pass=all-bad+save;
@@ -886,29 +891,38 @@ const CaseDiagrams=(()=>{
   function machine(){
    const [a,b,c,f,t]=values;
    if(kind==='feed'){
-    const half=p.includes('절반'),speed=p.includes('원주율'),slow=p.includes('80%');
-    const s=note(42,'공구 지름 '+b+' mm · 분당 '+a+'회전')+
-     box(15,58,290,22,slate,muted,1)+box(15+290*t/(f+2*t),58,290*f/(f+2*t),22,green,mint,1)+
-     text(160,74,'절삭 '+f+' mm',mint)+note(100,'접근 '+t+' mm  →  절삭  →  이탈 '+t+' mm',muted);
-    let sub,why,eq,work,steps;
-    if(half){
-     sub='지름과 회전당 이송은 절반으로';why='지름이 절반이면 한 바퀴의 원주도 절반이에요. 원주 속도를 유지하려면 회전수를 두 배로 올리고, 같은 분당 거리를 더 많은 회전으로 나눠요.';
-     work=note(125,'지름 '+b+' → '+b/2+' mm · 회전수 2배',gold)+note(149,'분당 '+round(a*c)+' mm를 '+(2*a)+'회로 나눠요.');
-     eq=round(a*c)+' ÷ '+(2*a)+' = '+key
-    }else if(speed){
-     sub='날 끝이 1분 동안 그리는 원주';why='절삭 구간은 공구 중심이 가는 길이에요. 여기서는 날 끝이 한 바퀴에 그리는 원 둘레에 회전수를 곱해요.';
-     work=note(125,'한 바퀴 3.14 × '+b+' = '+round(3.14*b)+' mm',gold)+note(149,'1분 거리 '+round(3.14*b*a)+' mm를 m로 바꿔요.');
-     eq=round(3.14*b*a)+' ÷ 1000 → '+key
-    }else if(slow){
-     sub='같은 절삭 길이에 더 걸리는 시간';why='접근과 이탈을 빼고 가운데 길이만 써요. 전체 시간을 구한 뒤 원래 시간을 빼야 더 걸린 시간이에요.';
-     work=note(125,'처음 '+round(a*c)+' → 변경 '+round(a*c*.8)+' mm/min',gold)+note(149,'시간 = 거리 ÷ 분당 이송 × 60');
-     eq='변경 뒤 시간 − 처음 시간 → '+key
-    }else{
-     sub='공구가 한 바퀴에 가는 거리';why='한 바퀴마다 '+c+' mm씩 전진해요. 분당 이송에는 공구 지름과 총 가공 거리를 곱하지 않아요.';
-     work=cells(4,i=>tag(18+72*i,118,68,c+' mm',mint))+note(162,'같은 움직임을 1분에 '+a+'번');
-     eq=a+' × '+c+' = '+key
+    const half=p.includes('절반'),speed=p.includes('원주율'),slow=p.includes('80%'),perMin=round(a*c);
+    const exclude=y=>note(y,'접근·이탈 각 '+t+' mm는 계산에서 제외',muted);
+    const wheel=(x,y,r,color)=>dot(x,y,r,slate,color)+path('M'+(x-r)+' '+y+'h'+(2*r),color,2)+dot(x,y,3,color);
+    if(speed){
+     const one=round(3.14*b),minute=round(one*a);
+     const s=wheel(64,89,43,mint)+text(64,77,b+' mm',white)+text(64,111,'지름',mint)+
+      dot(64,46,4,gold)+text(203,52,'노란 점은 날 끝',gold)+text(203,79,'1회전은 원 한 바퀴')+
+      text(203,104,one+' mm',mint)+text(203,130,'1분에 '+a+'바퀴',sky)+
+      path('M18 149H302',mint,3)+dot(18,149,4,gold)+dot(302,149,4,gold)+note(174,'원 둘레를 펴면 지름의 약 3.14배예요.');
+     view('날 끝이 도는 속도','가운데 가로선은 지름이고 노란 점이 지나간 길은 원 둘레예요. 원 둘레에 분당 회전수를 곱한 뒤 1000 mm를 1 m로 바꿔요.',s+exclude(198),211,minute+' ÷ 1000 = '+key,
+      [row('한 바퀴','3.14 × '+b,one+' mm'),row('1분 거리',one+' × '+a,minute+' mm'),row('단위 변환',minute+' ÷ 1000',key,'pass')]);return
     }
-    view(sub,why,s+work,half||speed||slow?163:175,eq,steps);return
+    if(half){
+     const s=wheel(75,82,39,sky)+wheel(241,82,19.5,mint)+link(126,82,202)+text(161,65,'절반',gold)+
+      text(75,143,'지름 '+b+' mm',sky)+text(241,143,b/2+' mm',mint)+
+      text(75,167,a+' rpm',sky)+link(134,163,183)+text(241,167,2*a+' rpm',mint)+note(193,'분당 이송은 '+perMin+' mm로 같게',gold);
+     view('작은 원은 두 바퀴 돌아야 해요','지름이 절반이면 원 둘레도 절반이에요. 같은 시간에 날 끝이 같은 거리를 가려면 두 배로 돌아야 해요. 공구의 분당 전진 거리는 그대로 두고 새 회전수로 나누세요.',s+exclude(217),229,perMin+' ÷ '+(2*a)+' = '+key,
+      [row('기존 이송',a+' × '+c,perMin+' mm/min'),row('새 회전수',a+' × 2',2*a+' rpm'),row('한 바퀴당',perMin+' ÷ '+(2*a),key,'pass')]);return
+    }
+    if(slow){
+     const low=round(perMin*.8),before=60*f/perMin,after=60*f/low;
+     const s=note(43,'같은 절삭 구간 '+f+' mm만 비교해요.')+box(15,59,290,20,slate,muted,1)+
+      box(15+290*t/(f+2*t),59,290*f/(f+2*t),20,green,mint,1)+text(160,74,'절삭',mint)+note(102,'접근과 이탈은 각각 '+t+' mm · 제외',muted)+
+      meter(132,'원래 시간',round(before),after,'초',sky)+meter(161,'감속 후',round(after),after,'초',gold);
+     view('속도가 줄면 걸리는 시간은 늘어요','같은 길이를 분당 이송으로 나누면 단위가 분이에요. 60을 곱해 초로 바꾸고, 반올림하기 전 두 시간의 차를 구하세요.',s,176,'감속 뒤 시간 − 원래 시간 → '+key,
+      [row('속도 변경',perMin+' × 0.8',low+' mm/min'),row('원래',f+' × 60 ÷ '+perMin,'약 '+round(before)+'초'),row('감속 뒤',f+' × 60 ÷ '+low,'약 '+round(after)+'초'),row('추가 시간','감속 뒤 − 원래',key,'pass')]);return
+    }
+    const s=note(44,'주축이 한 바퀴 돌 때의 위치 변화')+
+     wheel(66,91,12+b*.11,sky)+wheel(253,91,12+b*.11,mint)+link(103,91,214)+text(158,78,c+' mm',gold)+
+     text(66,141,'출발',sky)+text(253,141,'한 바퀴 뒤',mint)+note(169,'이만큼씩 1분에 '+a+'번 전진해요.');
+    view('한 바퀴에서 1분으로','두 원은 같은 공구가 이동하기 전과 후를 나타내요. 화살표는 이동 방향을 보이도록 늘려 그렸어요. 1분 동안 몇 번 도는지에 한 번의 전진 거리를 곱해요.',s+note(192,'지름 '+b+' mm는 회전당 이송과 달라요.',sky)+exclude(215),227,a+' × '+c+' = '+key,
+     [row('회전당','한 바퀴의 이동',c+' mm'),row('회전수','1분 동안',a+'회'),row('분당 이송',a+' × '+c,key,'pass')]);return
    }
    if(kind==='gear'){
     const dist=p.includes('중심거리'),diam=p.includes('피치원'),two=p.includes('2단'),reverse=p.includes('재배치'),travel=p.includes('리드');
@@ -947,21 +961,32 @@ const CaseDiagrams=(()=>{
      }
      s+=note(207,'왼쪽부터 입력 · 중간 · 출력 잇수',muted)
     }
+    if(travel){
+     const [lead,seconds]=ask,rpm=t*a/c,turns=rpm*seconds/60;
+     s+=note(232,'출력축 1회전 → 나사 '+lead+' mm 이동',gold)+
+      note(255,seconds+'초 동안 '+turns+'바퀴 · 분당 '+rpm*lead+' mm',mint);
+     view('한 바퀴마다 나사가 나아가는 거리','가운데 기어는 방향을 한 번 더 바꿔요. 처음과 끝의 잇수로 분당 회전수를 구해요. 15초는 1분의 4분의 1이에요. 실제로 돈 횟수에 리드, 즉 한 바퀴의 이동 거리를 곱하세요.',
+      s,268,turns+' × '+lead+' = '+key,
+      [row('분당 회전',t+' × '+a+' ÷ '+c,rpm+' rpm'),row('실제 회전',rpm+' × '+seconds+' ÷ 60',turns+'회'),row('이동 거리',turns+' × '+lead,key,'pass')]);return
+    }
     const msg=diam?['중간 기어의 피치원','속도는 지름에 영향을 주지 않아요. 중간 원의 잇수에 모듈을 곱해요.',b+' × '+f+' = '+key]:
      dist?['두 중심 사이에 놓인 반지름','서로 닿는 두 기어만 보세요. 각 피치원 지름을 반으로 나눠 더합니다.',b*f/2+' + '+c*f/2+' = '+key]:
      reverse?['중간 기어를 뺐을 때','맞물린 곳마다 회전 방향이 뒤집혀요. 중간 기어의 잇수는 전체 속도비에서 약분돼요.','두 번 반전 → 한 번 반전 · '+key]:
      two?['중간축의 작은 기어도 함께 회전','중간축에 잇수 '+a+'인 작은 기어를 붙이면 한 축의 두 기어는 같은 속도로 돌아요.','('+t+' × '+a+'/'+b+') × '+a+'/'+c+' → '+key]:
-     travel?['출력 회전을 직선 거리로','출력축 한 바퀴마다 리드만큼 이동해요. 먼저 초를 분으로 바꿔 회전 수를 구하세요.',ask[1]+'초 동안 회전 수 × '+ask[0]+' mm → '+key]:
      ['출력축이 돈 횟수','입력과 출력의 잇수 비로 출력축의 분당 회전수를 구해요. 초 단위 시간은 60으로 나눠요.',t+' × '+a+'/'+c+' × '+ask[0]+'/60 → '+key];
     view(msg[0],msg[1],s,two?231:222,msg[2]);return
    }
    if(kind==='path'){
     const [[,x,y],[,u,v],[,cx,cy]]=rows;
     const dx=u-x,dy=v-y;
-    let s=path('M38 133H143V48',muted,1.5,'4 3')+path('M38 133L143 48',mint,3)+dot(38,133,4)+dot(143,48,4)+
-     text(82,155,dx+' mm',sky)+text(180,98,dy+' mm',sky)+text(33,118,'A',mint)+text(134,40,'B',mint)+
-     text(240,43,'A ('+x+', '+y+')')+text(240,65,'B ('+u+', '+v+')')+note(182,'다음 점 C ('+cx+', '+cy+')까지는 가지 않아요.',gold);
-    view('A에서 B까지만 · 좌표 단위 mm','좌표 두 개를 바로 더하지 말고 각 방향으로 얼마나 움직였는지 빼요. 직각을 낀 두 변으로 대각선을 구해요.',s,193,'√('+dx+'² + '+dy+'²) = '+key);return
+    const size=90/Math.max(dx,dy),X=34+size*dx,Y=138-size*dy;
+    let s=path('M34 138H'+X+'V'+Y,sky,1.6,'4 3')+path('M'+(X-9)+' 138v-9h9',gold,1.5)+
+     path('M34 138L'+X+' '+Y,mint,3)+dot(34,138,4,mint)+dot(X,Y,4,mint)+
+     text((34+X)/2,159,dx+' mm',sky)+text(X+10,(138+Y)/2+4,dy+' mm',sky,13,'start')+
+     text(22,127,'A',mint)+text(X,39,'B',mint)+text(241,54,'A ('+x+', '+y+')')+text(241,80,'B ('+u+', '+v+')')+
+     text(241,116,'직선은 빗변',mint)+text(241,141,'노란 각은 90°',gold)+note(184,'다음 점 C ('+cx+', '+cy+')까지는 가지 않아요.',muted);
+    view('A에서 B까지 · 좌표 단위 mm','가로와 세로는 각 좌표의 차예요. 점선 두 개를 따라가면 돌아가는 길이에요. 바로 잇는 초록색 빗변은 두 길이의 제곱을 더한 뒤 제곱근을 구해요.',s,198,'√('+dx+'² + '+dy+'²) = '+key,
+     [row('가로',u+' − '+x,dx+' mm'),row('세로',v+' − '+y,dy+' mm'),row('제곱 합',dx+'² + '+dy+'²',dx*dx+dy*dy+' mm²'),row('직선 거리','√'+(dx*dx+dy*dy),key,'pass')]);return
    }
    if(kind==='weld'){
     const gap=c-b,length=(a-1)*c+b;
@@ -986,25 +1011,29 @@ const CaseDiagrams=(()=>{
      stress?'하중의 kN을 N으로 바꾸고 시험 전 면적으로 나눠요. 파단 뒤 줄어든 단면은 쓰지 않아요.':pct?'막대 끝의 차이는 '+diff+' mm예요. 기준은 늘어나기 전의 '+a+' mm예요.':'처음과 나중의 표점 거리를 같은 단위로 놓고 차이만 읽습니다. 면적과 힘은 이 계산에 쓰지 않아요.',
      s,160,stress?round(1000*t)+' ÷ '+c+' = '+key:pct?diff+' ÷ '+a+' × 100 → '+key:b+' − '+a+' = '+key);return
    }
-   if(kind==='gas'){
-    const pressure=a+b,warm=p.includes('330'),less=p.includes('절반');
-    const s=note(42,'처음 '+c+' L · '+f+' K · 대기압 '+a+' kPa')+
-     box(15,58,290*a/pressure,25,slate,sky,0)+box(15+290*a/pressure,58,290*b/pressure,25,green,mint,0)+
-     text(15+145*a/pressure,75,a,sky)+text(160+145*a/pressure,75,b,mint)+
-     note(104,'대기압 + 게이지압 = '+pressure+' kPa')+
-     note(132,less?c+' L → '+c/2+' L · 온도 일정':warm?f+' K → 330 K · 부피 일정':'부피와 온도는 이번 덧셈에 쓰지 않아요.',gold);
-    view(warm?'절대 압력으로 바꾼 뒤 온도비 적용':less?'같은 온도에서 부피를 절반으로':'두 압력의 영점이 달라요',
-     warm?'온도비를 곱할 때는 절대 압력을 써요. 마지막에 대기압을 한 번 빼면 게이지압이에요.':less?'기체의 양과 온도가 같으면 부피가 줄어든 만큼 절대 압력은 반대로 커져요.':'게이지가 0을 가리킬 때도 대기압은 남아 있어요. 대기압에 게이지로 읽은 값을 더하세요.',
-     s,146,warm?pressure+' × 330/'+f+' − '+a+' → '+key:less?pressure+' × 2 = '+key:a+' + '+b+' = '+key);return
-   }
    if(kind==='power'){
     const loss=p.includes('손실'),save=p.includes('절감량'),off=p.includes('정지');
-    const s=note(42,'처음 '+c+'대 · 각각 '+f+'시간 운전')+
-      meter(71,'입력',a,a,' W',sky)+meter(98,'출력',b,a,' W')+meter(125,'손실',a-b,a,' W',gold)+
-      cells(c,i=>tag(12+i*296/c,143,296/c-4,i===0&&off?'정지':loss||save?i===0?'한 대':'—':i+1+'번',i===0&&off?gold:mint));
-    view(loss?'한 대에서 사라지는 전력':save?'기계 출력을 유지하며 입력 줄이기':off?'정지한 한 대의 기계 출력':'모든 전동기에 들어간 전기 에너지',
-     loss?'들어간 전력에서 기계로 전달된 전력을 뺍니다. 전력을 물었으므로 시간을 곱하지 않아요.':save?'효율은 출력 ÷ 입력이에요. 같은 출력을 0.9로 나눠 새 입력을 구한 뒤 기존 입력에서 빼요.':off?'줄어든 양은 멈춘 한 대가 냈을 에너지예요. W는 매초의 J이므로 시간은 초, 결과는 kJ로 바꿔요.':'한 대의 전기 입력에 대수와 시간을 곱해요. Wh를 1000으로 나누어 kWh로 바꿉니다.',
-     s,181,loss?a+' − '+b+' = '+key:save?a+' − '+b+' ÷ 0.9 → '+key:off?b+' × '+f+' × 3.6 = '+key:a+' × '+c+' × '+f+' ÷ 1000 = '+key);return
+    if(save||loss){
+     const fresh=b/.9,fmt=x=>Math.round(x*1000)/1000,scale=272/a;
+     const bar=(v,y,label)=>note(y,label+' 입력 '+fmt(v)+' W')+box(24,y+10,b*scale,22,mint,ink,1)+
+      box(24+b*scale,y+10,(v-b)*scale,22,gold,ink,1)+text(24+b*scale/2,y+26,'축 출력 '+b+' W',ink);
+     const s=bar(a,44,'기존')+(save?bar(fresh,105,'개선 후')+note(160,'같은 출력 · 주황색 손실만 줄어요.',gold):
+      note(105,'주황색 손실 = 입력 − 축 출력',gold)+note(131,c+'대 중 한 대 · '+f+'시간은 제외',sky));
+     if(loss)view('전동기 한 대의 전력 흐름','전체 막대는 들어온 전기 입력이에요. 초록색은 축으로 전달된 기계 출력이고 남은 주황색만 손실이에요. 단위가 W이므로 운전 시간을 곱하지 않아요.',s,145,a+' − '+b+' = '+key,
+      [row('전기 입력','한 대에 들어온 값',a+' W'),row('기계 출력','축으로 전달된 값',b+' W'),row('손실',a+' − '+b,key,'pass')]);
+     else view('효율이 높아지면 필요한 입력이 줄어요','효율 90%는 입력의 0.9배가 출력이 된다는 뜻이에요. 출력을 그대로 두고 0.9로 나눠 새 입력을 구해요. 그림은 소수 셋째 자리까지 표시하고 계산은 마지막에 반올림해요.',s+note(184,c+'대 중 한 대 · '+f+'시간은 제외',muted),197,a+' − ('+b+' ÷ 0.9) → '+key,
+      [row('같은 출력','전과 후가 같아요',b+' W'),row('새 입력',b+' ÷ 0.9','약 '+fmt(fresh)+' W'),row('입력 절감',a+' − ('+b+' ÷ 0.9)',key,'pass')]);
+     return
+    }
+    const s=note(44,'총 '+c+'대 · 한 대의 운전 시간 '+f+'시간')+
+     cells(c,i=>tag(12+i*296/c,60,296/c-4,i===0&&off?'정지':i+1+'번',i===0&&off?gold:mint,i===0&&off?amber:green))+
+     (off?note(112,'줄어든 양은 정지한 한 대의 몫',gold)+note(139,'기계 출력 '+b+' W × '+f*3600+'초'):
+     note(112,'모든 전동기의 전기 입력을 합쳐요.',mint)+note(139,a+' W × '+c+'대 = '+a*c+' W'));
+    view(off?'한 대가 멈춰 줄어든 기계 에너지':'전동기 전체가 쓴 전기 에너지',
+     off?'이 문제는 축으로 나가는 에너지를 물어요. 1 W는 1초에 1 J이에요. 시간을 초로 바꾼 뒤 줄(J)을 1000으로 나누면 킬로줄(kJ)이에요.':'한 대의 전기 입력에 대수와 시간을 곱해요. Wh를 1000으로 나누어 kWh로 바꿔요.',
+     s,154,off?b+' × '+f*3600+' ÷ 1000 = '+key:a+' × '+c+' × '+f+' ÷ 1000 = '+key,off?
+     [row('초로 환산',f+' × 3600',f*3600+'초'),row('한 대 몫',b+' × '+f*3600,b*f*3600+' J'),row('단위 변환',b*f*3600+' ÷ 1000',key,'pass')]:
+     [row('입력 합계',a+' × '+c,a*c+' W'),row('총 전력량',a*c+' × '+f,a*c*f+' Wh'),row('단위 변환',a*c*f+' ÷ 1000',key,'pass')]);return
    }
    if(kind==='heat'){
     const [heat,work]=[a,b];
@@ -1013,19 +1042,25 @@ const CaseDiagrams=(()=>{
    }
    if(kind==='project'){
     if(values.length===6){
-     const pack=ask[0],net=pack*g+c+f-t;
-     view('예비품은 조립 전에 빼놓아요','주문한 '+a+'개보다 많이 만들어도 돼요. 실제로 쓸 수 있는 부품을 한 대분씩 묶고, 모자란 묶음은 세지 않아요.',
-       list([['구매 '+pack+'묶음',pack+' × '+g+'개'],['재고와 입고',c+' + '+f+'개'],['남길 예비품',t+'개',gold]])+note(148,'목표 '+a+'대 · 가용 '+net+'개 · 한 대에 '+b+'개'),161,net+' ÷ '+b+' → '+key+' 완성');return
+     const pack=ask[0],net=pack*g+c+f-t,left=net%b,used=net-left;
+     view('예비품은 조립 전에 빼놓아요','목표 '+a+'개를 넘어도 돼요. 부품 '+b+'개가 모여야 완제품 한 개가 돼요. 남는 낱개는 완제품 수에 더할 수 없어요.',
+       list([['구매 '+pack+'묶음',pack+' × '+g+'개'],['재고와 입고',c+' + '+f+'개'],['남길 예비품',t+'개',gold]])+note(148,'목표 '+a+'개 · 가용 '+net+'개 · 한 개당 '+b+'개')+
+       tag(18,164,179,'조립에 사용 '+used+'개',mint,green)+tag(205,164,99,'잔여 '+left+'개',gold,amber),201,net+' ÷ '+b+' → 완제품 '+key,
+       [row('확보',pack+' × '+g+' + '+c+' + '+f,net+t+'개'),row('예비 제외',net+t+' − '+t,net+'개'),row('묶기',net+' ÷ '+b+' (나머지 '+left+')',key,'pass')]);return
     }
-    const seq=p.startsWith('B'),u=278/(a+b+c+2*f);
+    const seq=p.startsWith('B'),u=282/(a+b+(seq?c+2*f:f)),base=a+b+f;
     let s=note(42,'A 설계 '+a+'일 · B 제작 '+b+'일 · C 문서 '+c+'일');
     const bar=(x,y,len,name,col)=>box(18+u*x,y,u*len,21,col,ink,1)+text(18+u*(x+len/2),y+15,name,ink,12);
-    s+=bar(0,54,a,'A',white)+bar(a,54,b,'B',sky)+bar(a+b,54,f,'D',mint)+bar(a,78,c,'C',sky)+box(18+u*(a+c),78,u*(b-c),21,amber,gold,1)+
-      note(120,'D 시험 '+f+'일 · 나란히 하면 '+(a+b+f)+'일');
-    if(seq)s+=bar(0,136,a,'A',white)+bar(a,136,b,'B',sky)+bar(a+b,136,c,'C',sky)+bar(a+b+c,136,f,'D',mint)+bar(a+b+c+f,136,f,'D',gold);
+    s+=bar(0,54,a,'A',white)+bar(a,54,b,'B',sky)+bar(a+b,54,f,'D',mint)+bar(a,78,c,'C',sky)+
+      box(18+u*(a+c),78,u*(b-c),21,amber,gold,1)+path('M'+(18+u*(a+b))+' 50v56',mint,1.6,'3 2')+
+      note(120,'D 시험 '+f+'일 · 나란히 하면 '+base+'일')+note(144,'주황색은 C가 먼저 끝나 비는 '+(b-c)+'일',gold);
+    if(seq)s+=bar(0,159,a,'A',white)+bar(a,159,b,'B',sky)+bar(a+b,159,c,'C',sky)+bar(a+b+c,159,f,'D',mint)+bar(a+b+c+f,159,f,'D',gold)+
+      note(202,'순서대로 제작과 문서화 후 D 두 번 · '+(base+c+f)+'일');
     view(seq?'한 명이 차례로 하고 시험 두 번':'먼저 끝난 C가 기다릴 수 있는 시간',
-      seq?'원래는 B가 끝나기 전에 C가 끝났어요. 이제 C가 통째로 뒤로 밀리고 시험도 한 번 더 해요.':'두 작업이 모두 끝나야 시험을 시작해요. C가 B보다 먼저 끝나는 만큼이 주황색 여유 시간입니다.',
-      s,seq?170:135,seq?c+' + '+f+' = '+key:b+' − '+c+' = '+key);return
+      seq?'처음에는 B 작업 중 C도 끝냈어요. 이제 C만큼 더 일하고 시험도 한 번 더 해요. 일정표의 마지막 주황색 D가 추가 시험이에요.':'B와 C가 모두 끝나야 시험을 시작해요. C가 B보다 먼저 끝나는 만큼은 C가 늦어져도 시험일이 바뀌지 않아요.',
+      s,seq?216:158,seq?c+' + '+f+' = '+key:b+' − '+c+' = '+key,seq?
+      [row('처음',a+' + '+b+' + '+f,base+'일'),row('변경',a+' + '+b+' + '+c+' + 2 × '+f,base+c+f+'일'),row('추가',base+c+f+' − '+base,key,'pass')]:
+      [row('B 완료',a+' + '+b,a+b+'일째'),row('C 완료',a+' + '+c,a+c+'일째'),row('여유 기간',a+b+' − '+(a+c),key,'pass')]);return
    }
    if(kind==='net'){
     const s=note(42,'센서 '+a+'개 · 각각 초당 '+b+'번')+
@@ -1039,7 +1074,7 @@ const CaseDiagrams=(()=>{
    }
    if(kind==='db'){
     const fix=p.startsWith('M1'),join=p.includes('조인');
-    let s=note(42,'설비번호       전체 검사       부적합');
+    let s=q.table.head.map((name,i)=>text([55,162,266][i],42,join&&i===2?'부적합 × 2명':name)).join('');
     for(const [i,[name,total,bad]]of rows.entries()){
      s+=tag(18,55+i*33,74,name,fix&&i===0?gold:sky)+tag(125,55+i*33,74,total,join?sky:+total?mint:muted)+tag(229,55+i*33,74,join?bad+' × 2':bad,join?gold:sky)
     }
@@ -1047,11 +1082,18 @@ const CaseDiagrams=(()=>{
      fix?'검사 표에서 설비번호로 이름을 찾도록 해요. M1이 여러 번 나와도 원래 이름은 한 번만 바꿔요.':join?'부적합만 고르고 각 건을 두 사람이 맡는다고 생각해요. 설비번호가 같아도 담당자가 다르면 서로 다른 행이에요.':'전체 검사 수가 0이면 검사 표에 그 번호가 없어요. 여러 건 등장한 번호도 한 종류로 세세요.',s,162,fix?'M1 이름 한 곳 변경 · 연결은 유지':join?'('+rows[0][2]+' + '+rows[1][2]+') × 2 = '+key:'M1과 M2만 남아요 → '+key);return
    }
    if(kind==='layout'){
-    const W=ask[3],H=W*3/4;
-    const s=note(42,'가로 '+f+'개 배치와 세로 두 줄은 따로 봐요.')+cells(2,i=>box(22,53+i*62,100,49,slate,sky,0)+box(22,92+i*62,100,10,gold,'none',0)+text(72,78+i*62,W+' cm 폭',sky))+
-     text(220,75,'그림 높이 '+H+' cm')+text(220,99,'제목 1 cm씩',gold)+text(220,124,'사이 0.5 cm 한 번',mint)+text(220,149,'한 줄 '+(H+1)+' cm');
-    view('위아래로 쌓은 그림과 제목','폭의 3/4이 그림의 높이예요. 그림과 제목은 두 개씩이지만 두 줄 사이의 간격은 한 번만 있어요.',s,178,'('+H+' + 1) × 2 + 0.5 = '+key)
+    const W=ask[3],H=W*3/4,k=136/(2*(H+1)+.5),width=W*k;
+    const s=note(43,'가로 '+f+'개 예시와 별도로 세로 두 줄')+
+     cells(2,i=>{
+      const top=54+i*(H+1.5)*k;
+      return box(74-width/2,top,width,k*H,slate,sky,0)+box(74-width/2,top+k*H,width,k,gold,'none',0)+
+       text(74,top+k*H/2+4,W+' cm 폭',sky)
+     })+path('M'+(74-width/2)+' 122H'+(74+width/2),mint,1.6)+
+     text(219,75,'그림 높이 '+H+' cm')+text(219,99,'제목 1 cm씩',gold)+text(219,125,'사이 0.5 cm 한 번',mint)+text(219,157,'한 줄 '+(H+1)+' cm')+text(219,182,'위아래 두 줄');
+    view('위아래로 쌓은 그림과 제목','폭의 3/4이 그림의 높이예요. 그림과 주황색 제목은 두 개씩이지만 두 줄 사이의 간격은 한 번만 있어요.',s,202,'('+H+' + 1) × 2 + 0.5 = '+key,
+     [row('그림 높이',W+' × 3 ÷ 4',H+' cm'),row('제목 포함',H+' + 1',H+1+' cm'),row('간격 추가',(H+1)+' × 2 + 0.5',key,'pass')])
    }
+
   }
 
   function reports(){
@@ -1059,12 +1101,13 @@ const CaseDiagrams=(()=>{
    if(cond.startsWith('학생의')){
     const [,a,b,c,f]=values,limit=p.includes('최대 시간'),result=limit?ask[0]:c,part=limit?60-a-f-result:b;
     const scale=286/Math.max(60,a+part+result+f);
-    let s=note(43,'처음 과정 '+b+'초 · 결과 '+c+'초',muted),x=17;
+    const duration=a+b+c+f,delta=duration-60;
+    let s=note(43,'초안 '+duration+'초 · '+(delta>0?delta+'초 초과':delta<0?-delta+'초 여유':'1분에 맞아요'),muted),x=17;
     [a,part,result,f].forEach((len,i)=>{
      s+=box(x,60,len*scale,23,[sky,mint,gold,white][i],ink,1)+text(x+len*scale/2,76,len,ink,12);x+=len*scale
     });
-    s+=text(17+a*scale+part*scale/2,102,'내 과정',mint)+note(125,'배경 → 내 과정 → 결과 → 인사');
-    if(limit)view('정해진 60초 안에 넣기','바꾼 결과 시간을 사용하세요. 처음 과정 '+b+'초는 남은 칸에 맞춰 다시 정할 값이에요.',s,138,'60 − '+a+' − '+result+' − '+f+' = '+key);
+    s+=text(17+a*scale+part*scale/2,102,'내 과정',mint)+note(125,limit?'수정안 · 결과 '+c+'초 → '+result+'초로 변경':'초안 · 배경 → 내 과정 → 결과 → 인사');
+    if(limit)view('정해진 60초 안에 넣기','막대는 수정안이에요. 배경 '+a+'초, 결과 '+result+'초, 인사 '+f+'초를 먼저 확보해요. 처음 과정 '+b+'초는 남은 칸에 맞춰 다시 정할 값이에요.',s,138,'60 − '+a+' − '+result+' − '+f+' = '+key);
     else view('과정 '+b+'초에 담을 본인의 행동','시간은 초안의 구간을 찾는 단서예요. 팀 결과를 말하는 대신 내가 찾은 문제와 직접 바꾼 기록을 짝지어 보여 주세요.',
      s+list([['발견','누락된 행'],['내가 한 조치','대조 열 추가']],141),209,'작성자와 바꾼 부분이 함께 남은 이력');return
    }
@@ -1115,10 +1158,33 @@ const CaseDiagrams=(()=>{
    if(mode==='깊이')s+=path('M200 34V71M216 83H303',gold,4)+path('M200 34H303V83M200 71H216V83',gold,1,'4 3');
    view(name,hint,s,181,'제3각법  ·  '+key)
   }
+  // 도면의 칸 수와 배선 순서처럼 표 밖의 기준이 필요한 경우 먼저 근거를 그린다.
+  function reference(){
+   if(id===1467){
+    const scale=286/1159,edge=29.5*scale,step=50*scale;
+    return [note(42,'전체 1159 mm · 24칸 중 양 끝만 조정')+
+     box(17,56,edge,19,gold,'none',0)+cells(22,i=>box(17+edge+i*step,56,step,19,sky,ink,0))+
+     box(303-edge,56,edge,19,gold,'none',0)+note(96,'가운데 22칸 × 50 = 1100 mm',sky)+
+     note(118,'양 끝은 (1159 − 1100) ÷ 2 = 29.5 mm',gold)+
+     note(140,'25 mm씩 두면 1100 + 50 = 1150 mm'),166]
+   }
+   if(id===939||id===699){
+    const labels=id===939?['기동','정지','끝 위치 LS1']:['기동','정지','운전 코일'];
+    return [cells(3,i=>tag(10+100*i,34,96,i===2&&id===699?'Y0':'X'+i,i===2&&id===699?gold:mint)+
+     path('M'+(58+100*i)+' 59v10',muted)+text(58+100*i,86,labels[i])),114]
+   }
+   if(id===6459)return [list([['2번만 전진','녹색 표시'],['3번만 후진','황색 표시',gold]]),115];
+   if(id===30315)return [note(46,'교체 전 = 교체 후 3분 + 줄인 45분',sky)+
+    meter(74,'교체 전',48,48,'분')+meter(101,'교체 후',3,48,'분',gold),130];
+   if(id===30411)return [note(45,'1 cm는 10 mm예요.',sky)+meter(74,'수정 전',170,170,' mm')+meter(101,'수정 후',160,170,' mm',gold),130];
+   return ['',34]
+  }
   function proposal(){
-   let s='',y=31;
+   const field=q.table.head[1],prefix=field==='조건'?'':field+' ';
+   let [s,y]=reference();
    rows.forEach(([no,condition,old,change],i)=>{
-    const keep=d.rows[i].tone==='pass',condLines=wrap(no+'번  '+condition,285);
+    const keep=d.rows[i].tone==='pass',condLines=wrap(no+'번 · '+prefix+condition,285);
+    if(field==='입력열')d.rows[i].value='입력 '+condition+' · 출력 '+(keep?old:change);
     const l=wrap(old,122),r=wrap(change,122),h=Math.max(l.length,r.length)*17+12;
     s+=lines(160,y+8.5*(condLines.length-1),condLines,sky);
     y+=17*condLines.length+12;
@@ -1127,7 +1193,8 @@ const CaseDiagrams=(()=>{
     }
     y+=h+47
    });
-   view('각 조건에 맞는 칸을 하나씩 고르기','왼쪽의 원래 기록부터 읽어요. 맞으면 그대로 두고, 맞지 않을 때만 오른쪽 제안이 조건과 맞는지 확인해요. 체크 표시가 최종 기록이에요.',s,y-9,'1번 '+key.split(' / ')[0]+'   ·   2번 '+key.split(' / ')[1])
+   const help=(cond?cond+' ':'')+'왼쪽 기록이 조건과 맞으면 유지해요. 틀리면 오른쪽 변경안과 대조해요. ✓ 표시가 붙은 값이 최종 기록이에요.';
+   view(field==='지령'?topic.split(' ')[0]+' 지령 · '+rows.map(r=>r[1]).join(' / '):topic.length>20?'두 기록 대조 · '+rows.length+'건':topic,help,s,y-9,'1번 '+key.split(' / ')[0]+'   ·   2번 '+key.split(' / ')[1])
   }
   function trace(id){
    if(kind==='proposal')return proposal();
@@ -1232,6 +1299,445 @@ const CaseDiagrams=(()=>{
    pair(label,cue,key)
   }
   const id=tools.id*48+j;
+  // 제도와 투상 실습. 채점 뒤에만 해당 문제에서 읽을 치수와 선을 강조한다.
+  if([48,49,50].includes(id)){
+   const grade=id===48,sides=id===49,half=id===50;
+   const s=path('M54 58A54 54 0 1 0 102 58',white,2)+path('M54 58V85H102V58',mint,2)+
+    path('M78 49V166',muted,1,'11 3 2 3')+path('M54 42V56M102 42V56',sky,1)+
+    path('M54 49H102M60 45L54 49L60 53M96 45L102 49L96 53',half?sky:gold,1.6)+
+    text(78,39,'8',gold)+text(220,49,'8  Js9',white,18)+
+    (grade?path('M235 54H245',gold,3)+text(220,83,'8  ·  기준 폭',sky)+text(220,109,'Js  ·  공차 위치',mint)+text(220,135,'9  ·  공차 등급',gold):
+     sides?path('M54 58V85M102 58V85',gold,4)+text(220,84,'왼쪽 벽과 오른쪽 벽',gold)+text(220,109,'사이의 거리가 폭',white)+text(220,135,'바닥은 깊이를 잴 때',mint):
+     path('M78 49H102M78 44V54M96 45L102 49L96 53',gold,3)+text(90,69,'4',gold)+text(220,85,'중심선에서 양쪽으로',sky)+text(220,110,'4 mm씩 나뉘어요',gold)+text(220,135,'4 + 4 = 8 mm',mint));
+   view(grade?'키홈 공차 표기를 세 부분으로 읽기':sides?'키홈의 너비를 재는 두 면':'대칭인 홈의 한쪽 길이',
+    grade?'표기에서 숫자 8과 9가 맡은 역할이 달라요. 문자 뒤 숫자를 살펴보세요.':sides?'키가 옆으로 움직일 때 어느 벽에 닿을지 짚어 보세요.':'중심선은 홈을 같은 폭으로 둘로 나눠요. 주황색 구간만 구해요.',
+    s,173,grade?'8은 기준 치수이고 Js 뒤의 9가 공차 등급이에요.':sides?'주황색 두 선이 마주 보는 홈의 양쪽 옆면이에요.':'8 mm의 절반은 4 mm예요.',
+    grade?[row('숫자와 문자','8은 폭, Js는 공차 위치','등급은 뒤에 있어요'),row('등급','Js 뒤의 숫자',key,'pass')]:
+    sides?[row('측정 방향','폭은 좌우 거리','가로로 재요'),row('두 기준면','가로선의 양 끝',key,'pass')]:
+    [row('대칭','중심선에서 양쪽까지','두 길이가 같아요'),row('한쪽 폭','8 ÷ 2 (mm)',key,'pass')]);return
+  }
+  if([1536,1537,1538,1552].includes(id)){
+   const letters=id===1536,cut=id===1537,reverse=id===1552;
+   const arrowColor=reverse||id===1538?gold:white;
+   let s=box(57,39,206,86,slate,sky,0)+box(58,reverse?82:40,204,42,green,'none',0)+
+    dot(160,82,23,ink,mint)+path('M32 82H288',cut?gold:white,cut?2.4:1.6,'16 3 2 3')+
+    text(160,reverse?119:55,'남겨서 보는 쪽',mint,12);
+   for(const x of [32,288]){
+    s+=text(x,reverse?105:67,'A',letters?gold:white,16)+path('M'+x+' '+(reverse?45:119)+'V82'+
+     (reverse?'l-6 -8m6 8l6 -8':'l-6 8m6 -8l6 8'),arrowColor,2.5)
+   }
+   const why=letters?'두 끝에 적힌 A가 단면도의 이름 A–A와 이어져요.':
+    cut?'자를 구멍의 중심을 지나도록 절단선을 옮겨요.':
+    reverse?'절단선은 그대로예요. 이제 아래쪽을 남기므로 절단면 뒤의 형상이 달라져요.':'자르는 위치는 유지하고 두 화살표의 방향만 바꿔요.';
+   s+=note(147,letters?'A    +    A     →     단면도 A–A':cut?'구멍의 중심을 지나는 절단선':reverse?'원래 ↑   →   뒤집은 뒤 ↓':'두 화살표가 가리키는 쪽으로 봐요',gold);
+   view(letters?'단면도 이름의 출처':cut?'어디를 자를까요?':reverse?'화살표를 뒤집은 뒤의 모습':'절단 위치와 보는 방향',
+    'A는 이름, 가로선은 자르는 자리, 화살표는 바라보는 방향이에요. 화살표의 꼬리 쪽을 걷어 낸다고 생각해 보세요.',
+    s,158,why,[row('먼저 찾기',letters?'단면도의 이름':cut?'구멍 중심':reverse?'자른 위치':'가로선의 양 끝',letters?'A–A':cut?'가로선 위':'양 끝을 잇는 선은 그대로'),
+    row(letters?'연결 표시':cut?'옮길 것':reverse?'달라진 것':'바꿀 것',letters?'두 A를 대조해요':cut?'다른 구멍을 지나도록':reverse?'위쪽 대신 아래쪽을 남겨요':'보는 쪽을 정하는 표시',key,'pass')]);return
+  }
+  if([1824,1825,1826].includes(id)){
+   const copy=id===1825,inverse=id===1826;
+   const s=copy?meter(52,'원도',1,2,'칸',sky)+meter(89,'복사본',2,2,'칸',gold)+note(120,'실물 2칸에 대응하는 길이를 비교해요'):
+    meter(52,inverse?'종이':'실물',inverse?36:48,inverse?72:48,' mm',sky)+meter(89,inverse?'실물':'종이',inverse?72:24,inverse?72:48,' mm',gold)+
+    note(120,inverse?'종이에서 실물로 갈 때는 2배':'실물에서 종이로 갈 때는 절반');
+   view(copy?'복사한 뒤의 척도':'1대2로 그린 부품의 길이',
+    '척도는 종이에 그린 길이와 실물 길이의 비예요. 치수로 적는 숫자는 실물 기준이에요.',
+    s,134,copy?'200% 복사는 선을 두 배로 늘려요. 종이 2칸과 실물 2칸이 같아져요.':inverse?'종이 36 mm에 2를 곱하면 실물은 72 mm예요.':'실물 48 mm의 절반은 24 mm예요.',
+    [row('원래 척도','종이 1칸','실물 2칸'),row(copy?'복사 후':inverse?'실물 길이':'종이 길이',copy?'(1 × 2) 대 2':inverse?'36 × 2':'48 ÷ 2',key,'pass')]);return
+  }
+  if([2016,2017,2018,2032].includes(id)){
+   const compare=id===2018,corner=id===2032,diam=id===2017;
+   let s=dot(79,88,compare?22:44,slate,sky)+path(compare?'M57 88H101':'M35 88H123',sky,2)+
+    path('M79 88H'+(compare?101:123),gold,3)+dot(79,88,3,white)+text(79,153,compare?'Ø8 → 반지름 4':'Ø12 → 반지름 6',sky);
+   if(corner){
+    s+=path('M180 44H237A44 44 0 0 1 281 88V132',white,2.5)+path('M237 88V44M237 88H281',muted,1,'4 3')+
+     path('M237 88L268.1 56.9',gold,3)+dot(237,88,3,white)+text(237,153,'모서리 R6',gold)
+   }else{
+    s+=dot(237,88,44,slate,sky)+path('M237 88L268.1 56.9',gold,3)+dot(237,88,3,white)+text(237,153,compare?'R8 → 반지름 8':'R6 → 반지름 6',gold)
+   }
+   if(diam)s+=path('M35 88H79',mint,3)+text(57,80,'6',mint)+text(101,80,'6',gold)+dot(79,88,3,white);
+   const why=compare?'Ø8의 반지름은 4 mm예요. R8의 반지름은 그 두 배예요.':corner?'두 반지름은 모두 6 mm예요.':
+    diam?'반지름 6 mm 두 개를 이으면 지름 12 mm가 돼요.':'구멍 중심에서 벽까지는 지름 12 mm의 절반이에요.';
+   view(compare?'숫자 8, 기호에 따라 다른 크기':corner?'구멍과 모서리의 둥근 부분':diam?'반지름 두 개를 이어 지름 만들기':'중심에서 가장자리까지의 거리',
+    '흰 점이 중심이에요. 주황색은 반지름이에요. Ø는 원을 가로지르는 지름, R은 반지름을 나타내요.',
+    s,166,why,[row(diam?'주어진 반지름':'지름을 반으로',diam?'R6':compare?'8 ÷ 2':'12 ÷ 2',compare?'4 mm':'6 mm'),
+    row(compare?'큰 쪽':corner?'두 값 비교':diam?'지름 표기':'중심부터 벽까지',compare?'4 mm < 8 mm':corner?'6 mm = 6 mm':diam?'6 × 2 = 12 mm':'반지름 (mm)',key,'pass')]);return
+  }
+  if([2112,2113,2114,2128,2147].includes(id)){
+   const axis=id===2114,inside=id===2128,both=id===2147;
+   const inner=inside||both?gold:white,outer=axis||inside?sky:gold,center=axis?gold:muted;
+   const s=path('M22 92H150M86 28V156',center,1.3,'16 3 2 3')+
+    path('M122 92A36 36 0 1 1 50 92A36 36 0 1 1 122 92',inner,3.7)+
+    path('M137 92A51 51 0 1 1 86 41',outer,1.4)+
+    text(228,55,'작은 원 · 굵게 한 바퀴',inner)+text(228,91,'큰 원 · 가늘게 약 ¾',outer)+
+    text(228,127,'교차선 · 축의 위치',center)+(id===2113?path('M86 40V31M137 92H146',gold,3)+text(130,54,'¼',gold,15):'')+
+    note(176,axis?'가로·세로의 긴 선 사이에 짧은 점이 있어요':inside?'안쪽 경계인 작은 원을 따라가 보세요':id===2113?'¼을 비워 두고 나머지 ¾만 그려요':'큰 원은 오른쪽 위가 열려 있어요',gold);
+   const why=axis?'가로·세로의 가는 1점 쇄선은 중심선이에요.':inside?'암나사의 안지름을 나타내는 작은 원은 굵게 닫아 그려요.':
+    both?'작은 원 전체를 굵게, 큰 원의 약 4분의 3을 가늘게 그려요.':id===2112?'바깥지름인 큰 원에서 가는 선을 사용해요.':'일부가 비어 있는 큰 원은 가는 실선이에요.';
+   view(axis?'암나사에서 축이 지나는 자리':both?'바르게 고친 암나사 끝면':inside?'안지름을 그리는 굵은 선':'암나사 끝면의 가는 원',
+    '구멍 정면을 봐요. 작은 원은 나사산의 안쪽 끝을 잇고, 큰 원은 골의 위치를 보여 줘요.',
+    s,188,why,axis?[row('선 모양','길게, 점, 다시 길게','가는 1점 쇄선'),row('교차점','구멍의 중심',key,'pass')]:
+    both?[row('작은 원','산의 안쪽 끝','굵은 실선 전체'),row('큰 원','골의 위치','가는 실선 약 3/4','pass')]:
+    [row('안지름','작은 원','굵게 한 바퀴'),row('바깥지름','큰 원','가늘게 약 3/4'),row('찾은 단서',inside?'굵은 경계':id===2112?'가는 선의 위치':'일부만 그린 선의 굵기',key,'pass')]);return
+  }
+  if([2208,2209,2210].includes(id)){
+   const dir=id===2210,rpm=id===2209;
+   const gear=(x,r,z,c)=>dot(x,97,r-3,slate,c)+cells(z,i=>
+    '<g transform="rotate('+((i+(z===36?0.5:0))*360/z)+' '+x+' 97)">'+box(x-2,97-r-2,4,7,c,'none',0)+'</g>');
+   const s=gear(103,36,24,sky)+gear(193,54,36,gold)+text(103,dir?115:102,'24잇',white)+text(193,dir?115:102,'36잇',white)+
+    (dir?path('M127 97A24 24 0 0 0 79 97l-4 -7m4 7l5 -7',sky,2.2)+path('M154 97A39 39 0 0 1 232 97l-5 -7m5 7l4 -7',gold,2.2):
+     rpm?text(103,46,'90 rpm',sky)+text(193,124,'60 rpm',gold):text(103,46,'3바퀴',sky)+text(193,124,'2바퀴',gold))+
+    text(86,177,dir?'구동 · 반시계':'구동 · 돌리는 쪽',sky)+text(222,177,dir?'종동 · 시계':'종동 · 따라 도는 쪽',gold);
+   view(dir?'직접 맞물린 두 기어의 회전 방향':rpm?'1분 동안 맞물리는 이의 수':'같은 시간에 몇 바퀴 돌까요?',
+    dir?'접촉점에서 왼쪽 기어의 오른쪽 끝이 위로 움직여요. 오른쪽 기어의 왼쪽 끝도 위로 움직여야 해요.':'두 기어에서 맞물려 지나간 이의 수는 같아요. 1회전에 이가 더 많이 필요한 쪽이 천천히 돌아요.',
+    s,190,dir?'두 바깥 기어는 서로 반대 방향으로 돌아요.':rpm?'90 × 24 = 2160이에요. 이를 36으로 나누면 분당 60바퀴예요.':'이 72개가 지나갈 때 24잇은 3바퀴, 36잇은 2바퀴 돌아요.',
+    dir?[row('맞물리는 곳','왼쪽 기어의 오른쪽 끝','위로 움직여요'),row('오른쪽 기어','왼쪽 끝이 위로 가려면',key,'pass')]:
+    rpm?[row('1분간 통과','90 × 24','이 2160개'),row('종동 회전수','2160 ÷ 36 (rpm)',key,'pass')]:
+    [row('이 72개 기준','72 ÷ 24와 72 ÷ 36','3바퀴와 2바퀴'),row('느린 쪽','두 바퀴만 도는 기어',key,'pass')]);return
+  }
+  if([2496,2497,2498,2512,2531].includes(id)){
+   const top=id===2496,front=id===2497,arm=id===2498,both=id===2531,side=!top&&!front;
+   const tc=top?gold:muted,fc=front||both?gold:muted,sc=side?gold:muted;
+   const s=box(20,63,74,55,slate,tc,2)+box(20,49,74,8,tc,'none',1)+
+    path('M24 64V106M90 64V106',tc,5)+
+    path('M126 118V51H192V118M126 118V137M192 118V137M126 95H134V112M192 95H184V112',fc,2.3)+
+    box(126,51,66,30,slate,fc,2)+box(124,110,70,8,fc,'none',1)+
+    path('M231 137V113H289V137M289 113L303 49',sc,3)+path('M297 78L303 49',side&&!arm?gold:muted,6)+
+    path('M236 112V91H285V112',arm?gold:muted,arm?4:2)+
+    (top?path('M20 128H94M20 124V132M94 124V132M104 63V118M100 63H108M100 118H108',gold,1.7):
+     front||both?path('M126 40H192M126 36V44M192 36V44',gold,1.7)+(front?path('M115 51V81M111 51H119M111 81H119',gold,1.7):''):'')+
+    (side&&!arm?path('M289 113V45',sky,1.3,'5 3')+path('M289 69A44 44 0 0 1 298.4 70',white,2.5):'')+
+    text(57,158,'위 · 평면도',tc)+text(159,158,'앞 · 정면도',fc)+text(263,158,'옆 · 측면도',sc)+
+    text(57,180,'폭과 깊이',tc)+text(159,180,'폭과 높이',fc)+text(263,180,'깊이와 높이',sc);
+   const why=top?'위에서 내려다보면 앉는 판의 좌우와 앞뒤 길이가 함께 보여요.':front?'등받이를 앞에서 마주 보면 좌우 폭과 세로 높이가 보여요.':
+    arm?'팔을 얹는 부분이 앞뒤로 얼마나 긴지, 얼마나 높은지는 옆에서 보여요.':
+    both?'기울기는 옆모습에서, 좌우 폭은 앞모습에서 읽어요.':'옆모습에서 수직인 점선과 등받이를 비교하면 뒤로 기운 정도를 알 수 있어요.';
+   view(top?'앉는 판을 펼쳐 보이는 방향':front?'등받이의 폭과 높이':arm?'팔걸이의 길이와 높이':'등받이 기울기가 드러나는 방향',
+    '폭은 좌우, 깊이는 앞뒤, 높이는 위아래 길이예요. 각 그림 아래에서 필요한 두 길이를 찾아보세요.',
+    s,194,why,both?[row('첫째 · 경사','앞뒤로 기운 등받이','측면도'),row('둘째 · 폭','좌우로 벌어진 거리','정면도'),row('순서','경사 다음 폭',key,'pass')]:
+    [row('필요한 치수',top?'좌판의 좌우·앞뒤':front?'등받이의 좌우·위아래':arm?'팔걸이의 앞뒤·위아래':'등받이 경사·좌판 높이',top?'폭과 깊이':front?'폭과 높이':'깊이와 높이'),
+    row('시선',top?'위에서 아래로':front?'등받이 정면에서':'옆에서 바라봐요',key,'pass')]);return
+  }
+  if([2736,2833,2848].includes(id)){
+   const bands=id===2736,axis=id===2833;
+   // 각 빗금의 시작점과 끝점을 실제 단면의 테두리에 맞춘다.
+   function hatch(x,y,w,h){
+    let part=box(x,y,w,h,slate,white,0);
+    for(let u=9;u<w+h;u+=9){
+     const a=Math.max(0,u-h),b=Math.min(w,u);
+     part+=path('M'+(x+a)+' '+(y+u-a)+'L'+(x+b)+' '+(y+u-b),bands?gold:sky,1.3)
+    }
+    return part
+   }
+   const s=bands?hatch(64,38,192,30)+hatch(64,110,192,30)+text(37,58,'위',gold)+text(37,130,'아래',gold)+
+    text(160,94,'비어 있는 통로',mint):hatch(25,49,50,76)+hatch(135,49,50,76)+hatch(245,49,50,76)+
+    path('M105 35V139M215 35V139',axis?gold:mint,1.3,'15 4 2 4')+
+    text(105,160,axis?'중심선':'구멍 1',gold)+text(215,160,axis?'중심선':'구멍 2',gold);
+   view(bands?'잘린 재료에만 빗금이 있어요':axis?'구멍의 중심을 표시한 가는 선':'구멍 하나마다 중심선 하나',
+    bands?'구멍을 통해 공기가 지나는 자리를 먼저 빼고 보세요. 그 위와 아래에 남은 재료만 잘렸어요.':'빗금은 잘린 재료이고 빗금 없는 두 칸은 관통 구멍이에요. 한 구멍마다 양쪽 벽 사이에 축을 한 줄로 표시해요.',
+    s,bands?154:174,bands?'빈 통로를 사이에 두고 위 한 띠와 아래 한 띠가 보여요.':axis?'긴 선과 짧은 점이 번갈아 나타나는 중심선이에요.':'마주 보는 벽 두 개가 한 구멍을 만들어요. 중심선은 두 줄이에요.',
+    bands?[row('빈 공간','가운데 통로','빗금 없음'),row('남은 재료','위 1띠 + 아래 1띠',key,'pass')]:
+    axis?[row('위치','양쪽 벽 가운데','구멍의 축'),row('모양','긴 선과 점 반복',key,'pass')]:
+    [row('벽 네 곳','한 쌍에 통로 하나','네 곳을 둘씩 묶어요'),row('중심선 수','왼쪽 1 + 오른쪽 1',key,'pass')]);return
+  }
+  if([3275,3360,3361,3381].includes(id)){
+   const dual=id===3381,ratio=id===3275,half=id===3360,depth=dual||ratio?40:64;
+   // 앞면 크기는 유지하고 45도 깊이선의 길이만 1 대 2로 바꾼다.
+   function oblique(x,v,c,name){
+    const top=92-v;
+    return box(x,92,65,46,slate,sky,0)+path('M'+(x+v)+' '+top+'h65v46',sky,1.5)+
+     path('M'+x+' 92l'+v+' -'+v+'M'+(x+65)+' 92l'+v+' -'+v+'M'+(x+65)+' 138l'+v+' -'+v,c,3)+
+     text(x+47,158,name,c)
+   }
+   const s=note(40,'실제 깊이 '+depth+' mm · 앞면의 크기는 같아요')+
+    oblique(27,18,half||dual?gold:muted,'캐비닛 · ½')+oblique(185,36,half?muted:gold,'카발리에 · 1')+
+    text(74,181,depth+' ÷ 2 = '+depth/2+' mm',half||dual?gold:white)+text(232,181,depth+' × 1 = '+depth+' mm',half?white:gold);
+   view(ratio?'카발리에의 깊이비 구하기':dual?'깊이선의 길이와 비율 구분':'기울어진 깊이선 길이 비교',
+    '깊이비는 그린 깊이선 길이를 실제 깊이로 나눈 값이에요. 빗변 방향의 선을 따라 비교해요.',
+    s,194,dual?'첫 칸은 길이 20 mm, 둘째 칸은 카발리에의 깊이비 1이에요.':
+    ratio?'40 mm를 그대로 40 mm로 그리면 깊이비는 40 ÷ 40 = 1이에요.':
+    half?'캐비닛은 실제 깊이의 절반인 32 mm만 그려요.':'카발리에는 실제 깊이인 64 mm를 그대로 그려요.',
+    dual?[row('캐비닛 길이','40 mm × 1/2','20 mm'),row('카발리에 비율','40 mm ÷ 40 mm','1'),row('두 칸 순서','길이 다음 비율',key,'pass')]:
+    ratio?[row('카발리에','실제 깊이 40 mm','깊이선 40 mm'),row('깊이비','40 ÷ 40',key,'pass')]:
+    [row('깊이비',half?'캐비닛은 절반':'카발리에는 전체',half?'1/2':'1'),row('길이 (mm)',half?'64 ÷ 2':'64 × 1',key,'pass')]);return
+  }
+  if(id===3936){
+   const s=path('M20 49H157',sky,1.3)+path('M20 81H157',sky,3.7)+path('M20 113H157',gold,1.3,'17 4 2 4')+
+    text(235,54,'가는 실선',sky)+text(235,86,'굵은 실선',sky)+text(235,118,'가는 1점 쇄선',gold)+
+    note(149,'긴 선  →  점 하나  →  긴 선',gold);
+   view('중심선 층의 선 모양 고르기','가늘다는 조건만으로는 두 종류가 남아요. 선이 이어지는지, 점을 사이에 두고 끊기는지 보세요.',
+    s,162,'중심을 지나는 선은 긴 선과 점 하나가 반복되는 가는 1점 쇄선이에요.',
+    [row('선 굵기','굵은 외형선 제외','가는 두 종류'),row('무늬','긴 선 사이에 점 하나',key,'pass')]);return
+  }
+  // 두 측정 시점의 입력을 각각 계산한 뒤, 출력표에서 일치하는 카드를 찾아요.
+  if(q.table?.head?.[0]==='기호'&&q.table.head[1]==='출력'){
+   const rule={
+    '직렬·병렬 비교':['직렬 · 병렬','직렬은 둘 다 1일 때, 병렬은 하나라도 1일 때 통해요. 통하면 1을 써요.',(a,b)=>[a&b,a|b]],
+    '반전 신호 비교':['A 반전 · B 반전','두 자리 모두 0은 1로, 1은 0으로 바꿔요.',(a,b)=>[1-a,1-b]],
+    '래더 접점 해독':['A의 b접점은 반전 · B의 a접점은 그대로','첫 자리의 b접점은 A가 0일 때 통해서 1, 1일 때 끊겨서 0이에요. 둘째 자리의 a접점은 B를 그대로 써요.',(a,b)=>[1-a,b]],
+    '두 게이트 출력':['다르면 1 · 둘 다 1이면 1','첫 자리 XOR은 두 값이 다를 때만 1이에요. 둘째 자리 AND는 둘 다 1일 때만 1이에요.',(a,b)=>[a^b,a&b]],
+    '반가산기 기록':['합 · 올림','1과 1을 더하면 이진수로 10이에요. 이 표는 일의 자리인 합을 먼저 쓰고 올림을 뒤에 써서 01로 적어요.',(a,b)=>[a^b,a&b]],
+    '전가산기 기록':['출력 올림 · 합','A와 B에 입력 올림 C까지 더해요. 합계가 2면 이진수 10이므로 출력 올림은 1, 합은 0이에요.',(a,b,c)=>[(a+b+c)>>1,(a+b+c)%2]],
+    '반감산기 기록':['A에서 B를 뺀 차 · 빌림','A와 B가 다를 때 차는 1이에요. 0에서 1을 뺄 때만 윗자리에서 빌리므로 빌림은 1이에요.',(a,b)=>[a^b,(1-a)&b]],
+    '문과 경고등':['문 열림 · 감시 중 문 열림','A는 닫힘을 뜻하므로 열림은 A를 뒤집어요. 둘째 자리는 문이 열리고 허가 B도 1일 때만 1이에요.',(a,b)=>[1-a,(1-a)&b]],
+    '동시 조건과 단독 조건':['하나라도 1 · 둘 다 1','첫 자리 OR은 하나라도 1이면 1이고, 둘째 자리 AND는 둘 다 1이어야 1이에요.',(a,b)=>[a|b,a&b]],
+    '숨은 게이트 감별':['상자 가 OR · 상자 나 XOR','첫 자리는 하나라도 1이면 1, 둘째 자리는 둘이 다를 때만 1이에요. 이 두 자리를 모두 보고 표의 카드 기호를 찾아요.',(a,b)=>[a|b,a^b]],
+    '회로 E의 중간선':['중간선 M · 최종 출력 Y','A와 B가 모두 1이면 M이 1이에요. 그다음 M과 C 중 하나라도 1이면 Y가 1이에요.',(a,b,c)=>[a&b,(a&b)|c]],
+    'U와 R의 출력 비교':['U는 A만 반전 · R은 OR 결과 반전','U는 A만 뒤집은 뒤 B와 OR을 해요. R은 A와 B를 먼저 OR로 합친 뒤 그 값을 뒤집어요. OR은 하나라도 1이면 1이에요.',(a,b)=>[(1-a)|b,1-(a|b)]]
+   }[topic];
+   if(rule&&[490,505,4921,7609,15226,15562,15577,15625,15658,16537,16618,16633,16714,16729,16777,16921].includes(id)){
+    const [order,reason,calculate]=rule;
+    const results=Array.from(p.matchAll(/「([01]{2,3} → [01]{2,3})」/g),([,input])=>{
+     const output=input.split(' → ').map(v=>calculate(...Array.from(v,Number)).join('')).join(' → ');
+     return {input,output,card:rows.find(([,v])=>v===output)?.[0]}
+    });
+    // 해설의 계산과 원래 정답이 일치할 때만 표시하고 채점 자료는 건드리지 않아요.
+    if(results.length===2&&results.map(r=>r.card).sort().join('·')===key){
+     let s=note(42,order)+text(56,67,'문제의 입력',sky)+text(180,67,'계산한 출력',mint)+text(283,67,'카드',gold);
+     const steps=results.map(({input,output,card},i)=>{
+      const y=76+34*i;
+      s+=tag(6,y,100,input)+link(110,y+12,125)+tag(130,y,100,output,mint,green)+link(234,y+12,249,gold)+tag(254,y,58,card,gold,amber);
+      return row((i+1)+'번 입력',input,'출력 '+output+' · '+card+' 카드','pass')
+     });
+     steps.push(row('표 순서','위에서부터 일치한 카드만 읽기',key,'pass'));
+     view(topic+' · 출력의 두 자리 순서','문제의 「 」 안은 입력이고 카드 표에 적힌 값은 출력이에요. 숫자 사이의 →는 첫 측정과 다음 측정을 구분해요. '+reason,
+      s,145,'결과표 위에서부터 고른 카드 · '+key,steps);
+     return
+    }
+   }
+  }
+  if(id===6817||id===6818){
+   const all=id===6817,central=all?gold:mint,upper=all?muted:gold,leg=all?muted:mint;
+   let s=tag(103,31,114,'상위망',upper,all?slate:amber)+path('M160 56V78',upper,2)+
+    tag(97,78,126,'중앙 스위치',central,all?amber:green)+text(185,71,all?'':'외부 연결 점검',upper,13,'start');
+   for(const [i,name]of ['A','B','C'].entries()){
+    const x=55+105*i;
+    s+=path('M160 103V119H'+x+'V135',leg,2)+tag(x-44,135,88,name+(all?' 소등':' 정상'),leg,all?slate:green)
+   }
+   view(all?'모든 분기가 만나는 장치':'내부에서 외부로 나가는 길',
+    all?'아래의 세 분기에서 선을 거꾸로 따라가요. 셋이 함께 연결된 장치가 어디인지 찾아보세요.':'아래 세 장치끼리 통신할 때 지나는 곳과 외부로 나갈 때만 지나는 곳을 구별해요.',
+    s,171,'이 모형에서 먼저 확인할 곳 · '+key,all?[
+     row('증상','A, B, C가 동시에 꺼짐','세 분기에 공통인 곳 찾기'),
+     row('경로','세 분기선을 위로 따라가기','한 스위치에 모두 연결돼요.'),
+     row('점검','각 분기가 만나는 장치',key,'pass')
+    ]:[
+     row('증상','내부 통신은 정상','세 분기와 중앙 스위치를 통해 서로 연결돼요.'),
+     row('경로','외부 통신만 끊김','바깥으로 나가려면 스위치 위의 선도 지나야 해요.'),
+     row('점검','외부로 나갈 때 추가되는 경로',key,'pass')
+    ]);
+   return
+  }
+  // 기억 회로의 데이터와 별도로 주어진 토글 회로를 구분한다.
+  if(kind==='flip'&&ask[1]===3){
+   const [hz,stages,sec]=ask,bits=cond.match(/2진수 ([01]+)/)?.[1],out=hz/8;
+   let s=note(41,'저장용 '+bits+'과 별개인 '+hz+' Hz 회로',gold)+note(63,'같은 시간에 반복된 파형 수',white);
+   const steps=[];
+   for(let i=0;i<=stages;i++){
+    const y=83+26*i,n=8>>i,w=160/n,c=i===stages?mint:sky;
+    s+=text(24,y,i?i+'단':'입력',c)+text(224,y,n+'회',c)+text(309,y,hz/2**i+' Hz',white,13,'end');
+    // 모든 줄에서 같은 시간축. 매번 입력이 0에서 1이 될 때마다 다음 단이 반전한다.
+    s+=path('M45 '+(y+3)+cells(n,()=> 'v-13h'+w/2+'v13h'+w/2),c,2);
+    if(i)steps.push(row(i+'단 분주',hz/2**(i-1)+' Hz ÷ 2',hz/2**i+' Hz'));
+   }
+   steps.push(row('관찰 시간','1초에 '+out+'회 × '+sec+'초',key));
+   d.title='파형 한 주기와 초당 반복 횟수';
+   view('입력 8주기 동안 마지막 단은 1주기','높아졌다 낮아지는 한 묶음이 한 주기예요. 한 단을 지날 때마다 주파수는 절반이 돼요. '+out+' Hz는 1초에 '+out+'번이므로 마지막에 관찰 시간 '+sec+'초를 곱해요.',s,175,out+'회/초 × '+sec+'초 = '+key,steps);
+   return;
+  }
+  if(id===16002&&key==='1110'){
+   const src='1011',steps=[row('첫 자리','맨 왼쪽 1을 복사','1')];
+   const s=text(37,46,'이진수',sky)+text(37,86,'비교',gold)+text(37,126,'그레이',mint)+
+    cells(4,i=>{
+     const x=74+i*60;
+     if(i)steps.push(row((i+1)+'번째',src[i-1]+' ⊕ '+src[i],src[i-1]===src[i]?'같아서 0':'달라서 1'));
+     return tag(x,29,53,src[i])+path('M'+(x+27)+' 54V65'+(i?'M'+(x-33)+' 54l49 12':''),muted,1.5)+
+      tag(x,68,53,i?src[i-1]+' ⊕ '+src[i]:'복사',gold,amber)+path('M'+(x+27)+' 93V108',muted,1.5)+tag(x,109,53,key[i],mint,green);
+    })+note(157,'⊕ 는 서로 다르면 1, 같으면 0',gold);
+   d.title='이진수에서 그레이 부호로';
+   view('원래 이진수에서 이웃한 두 자리 비교','첫 자리는 그대로 써요. 두 번째부터는 맨 위 줄에서 바로 왼쪽 숫자와 지금 숫자를 비교해요. 이 연산을 배타적 논리합(XOR)이라고 해요.',s,169,src+' → '+key,steps);
+   return;
+  }
+  if(id===16332&&key==='1011'){
+   const seq=['1110','1101','1011'];
+   let s=seq.map((bits,i)=>{
+    const y=33+53*i;
+    return text(44,y+17,['출력','왼쪽 1회','왼쪽 2회'][i],sky)+cells(4,j=>{
+     const start=i<2&&j===0,moved=i>0&&j===3;
+     return tag(88+55*j,y,44,bits[j],start?gold:moved?mint:white,start?amber:moved?green:slate);
+    })+(i===2?'':path('M110 '+(y+25)+'v13h165v12m-5 -5l5 5l5 -5',gold,1.8));
+   }).join('');
+   s+=note(186,'첫 숫자를 맨 뒤로 두 번 보내요.',gold);
+   d.title='오른쪽 순환을 거꾸로 풀기';
+   view('출력에서 시작해 왼쪽으로 되돌리기','원래 회로는 오른쪽 끝을 맨 앞으로 옮겨요. 처음 값을 찾을 때는 반대로 왼쪽 끝을 맨 뒤로 옮겨요. 나머지 세 자리의 순서는 그대로 둬요.',s,198,'검산 · '+key+' → 1101 → 1110',[
+    row('왼쪽 1회','1 | 110 → 110 | 1','1101'),row('왼쪽 2회','1 | 101 → 101 | 1',key),row('오른쪽 검산',key+' → 1101','1110')]);
+   return;
+  }
+  if(!kind&&id>=15220&&id<=16902&&d.rows.length===2&&d.rows.every(r=>/^입력 [01]{2,3}$/.test(r.value)&&/^출력 [01]{2}$/.test(r.result))){
+   const rules={
+    '두 게이트 출력':['XOR','AND','두 입력이 다르면 첫 칸이 1이에요. 둘 다 1이면 두 번째 칸이 1이에요.'],
+    '반가산기 기록':['합','올림','합을 먼저 써요. 1+1일 때 합은 0이고 다음 자리에 1이 올라가요.'],
+    '전가산기 기록':['올림','합','A와 B에 앞자리에서 넘어온 C도 더해요. 1이 두 개 이상이면 올림은 1이고, 1의 개수가 홀수면 합이 1이에요.'],
+    '반감산기 기록':['차','빌림','A에서 B를 빼요. 0에서 1을 뺄 때만 윗자리에서 빌려요. 이때 차도 1, 빌림도 1이에요.'],
+    '문과 경고등':['문 열림','경고등','문이 열리면 A가 0이어서 첫 출력은 1이에요. 이때 감시 허가 B까지 1이면 경고등도 켜져요.'],
+    '동시 조건과 단독 조건':['OR','AND','입력 중 하나라도 1이면 첫 칸은 1이에요. 두 입력이 모두 1이어야 둘째 칸도 1이에요.'],
+    '숨은 게이트 감별':['가 OR','나 XOR','가는 하나 이상이 1일 때, 나는 두 입력이 서로 다를 때만 1이에요. 입력 11일 때 출력이 갈려요.'],
+    '회로 E의 중간선':['M','Y','A와 B가 모두 1이면 중간선 M은 1이에요. 이어서 M과 C 중 하나라도 1이면 Y도 1이에요.'],
+    'U와 R의 출력 비교':['U','R','U는 A만 뒤집은 후 B와 논리합을 구해요. R은 A와 B의 논리합을 구한 후 그 결과를 뒤집어요.']
+   }[topic];
+   if(rules){
+    const rev=p.includes('입력열 중'),abc=d.rows[0].value.length===6?'ABC':'AB';
+    const s=text(85,45,'입력 '+abc,sky)+text(201,45,rules[0],mint)+text(273,45,rules[1],gold)+
+     d.rows.map((r,i)=>{
+      const y=56+38*i,bits=r.result.slice(3);
+      return text(22,y+18,(i+1)+'회')+tag(44,y,82,r.value.slice(3))+arrow(rev?161:133,y+12,rev?133:161,rev?gold:mint)+
+       tag(170,y,62,bits[0],mint,green)+tag(242,y,62,bits[1],gold,amber);
+     }).join('')+note(144,rev?'두 출력이 모두 맞는 보기를 골라요.':'두 칸을 붙여 출력 한 쌍을 만들어요.');
+    d.title=rev?'입력 보기를 출력과 대조하기':'출력 두 자리의 순서 확인하기';
+    view(topic+' · '+(rev?'출력부터':'입력부터'),rules[2]+(rev?' 같은 출력이 나오는 입력이 여럿일 수 있어요. 보기에서 두 번의 기록이 모두 맞는지 확인해요.':' 화살표 앞은 첫 측정, 뒤는 둘째 측정이에요.'),s,156,(rev?'입력 ':'출력 ')+key);
+    return;
+   }
+  }
+  if(kind==='dc'&&p.includes('1/4')){
+   const [v,,r1,,old]=values,one=v/4,up=3*one;
+   const s=note(42,'전원 '+v+' V · 기존 R2 '+old+' kΩ만 교체')+
+    path('M69 55V166M69 126H132',white,2)+dot(69,126,3,mint)+tag(11,77,116,'R1 = '+r1+' kΩ')+
+    tag(11,132,116,'새 R2',mint,green)+text(174,64,'전압',sky)+
+    cells(4,i=>box(150,73+i*22,49,21,i===3?green:slate,i===3?mint:sky,1))+
+    path('M206 73h6v65h-6M206 140h6v20h-6',white,1.5)+text(261,99,'3칸 · 위',sky)+text(261,119,up+' V',sky)+text(261,155,one+' V',mint)+
+    note(187,'같은 전류 → 전압비와 저항비가 3 : 1',gold);
+   d.title='출력 한 칸에 맞는 저항 구하기';
+   view('직렬 저항 두 개와 전압 네 칸','네 칸은 전압을 똑같이 나눈 눈금이에요. 위쪽 저항 하나에 세 칸, 새 아래쪽 저항에 한 칸이 걸려요. 같은 전류가 흐르므로 새 R2는 R1의 3분의 1이에요.',s,199,r1+' kΩ ÷ 3 ≈ '+key,[
+    row('출력','전체 '+v+' V ÷ 4',one+' V'),row('위쪽 전압',v+' V − '+one+' V',up+' V'),row('저항비','R1 : 새 R2','3 : 1'),row('새 R2',r1+' kΩ ÷ 3',key)]);
+   return;
+  }
+  if([17713,17905,18290,18385].includes(id)){
+   const [total,lower]=({17713:[10,5],17905:[10,6],18290:[16,4],18385:[8,6]})[id],upper=total-lower,equal=id===17713;
+   const split=50+104*upper/total;
+   const s=note(40,equal?'두 저항의 크기가 같고 부하가 없어요.':'전원 '+total+' V가 두 저항에 나뉘어 걸려요.')+
+    path('M68 52V155M68 103H128',white,2)+dot(68,103,3,mint)+
+    tag(9,65,118,'위 R1 · '+upper+' V',equal?sky:gold,equal?slate:amber)+tag(9,115,118,'아래 R2 · '+lower+' V',mint,green)+
+    box(152,50,58,split-50,amber,gold,1)+box(152,split,58,154-split,green,mint,1)+
+    text(181,(50+split)/2+5,upper+' V',gold)+text(181,(154+split)/2+5,lower+' V',mint)+
+    path('M216 50h7v104h-7',muted,1.6)+text(269,94,'전체',sky)+text(269,117,total+' V',sky);
+   d.title=equal?'같은 저항의 분압':'위쪽 저항의 전압 찾기';
+   view(equal?'같은 저항 둘이 절반씩 나눠요':'전체에서 아래쪽 전압 빼기',
+    equal?'두 저항에는 같은 전류가 흐르고 저항도 같아요. 각 저항에 똑같은 전압이 걸리므로 입력 전압을 2로 나눠요.':'아래쪽 저항에 걸린 전압이 출력이에요. 위쪽과 아래쪽의 전압을 더하면 전원 전압이 되는지 확인해요.',
+    s,167,equal?'10 V ÷ 2 = '+key:total+' V − '+lower+' V = '+key,[
+     row('전원',equal?'같은 저항 두 개':'위쪽 + 아래쪽',total+' V'),
+     row(equal?'아래쪽':'위쪽',equal?'10 V ÷ 2':total+' V − '+lower+' V',key),
+     row('검산',upper+' V + '+lower+' V',total+' V')]);
+   return;
+  }
+  if(id===17761){
+   const s=note(43,'전압이 전류를 흐르게 하고 저항은 막아요.')+
+    path('M30 82H290',white,2)+dot(30,82,4,gold)+dot(290,82,4,muted)+
+    text(30,69,'10 V',gold)+text(290,69,'0 V',sky)+tag(121,70,78,'2 kΩ')+
+    arrow(88,110,232,mint)+note(133,'전류는 높은 전위에서 낮은 전위로',mint);
+   d.title='옴의 법칙으로 전류 구하기';
+   view('저항 양 끝의 전압 차와 전류','1 kΩ은 1,000 Ω이에요. 먼저 저항을 옴으로 바꾸고 전압을 나누세요. 전류 1 A는 1,000 mA예요.',s,146,'10 V ÷ 2 kΩ = '+key,[
+    row('저항','2 × 1,000','2,000 Ω'),row('전류','10 V ÷ 2,000 Ω','0.005 A'),row('단위 변환','0.005 × 1,000',key)]);
+   return;
+  }
+  if(id===18240){
+   const s=path('M32 82H288',muted,2)+cells(11,i=>path('M'+(32+i*25.6)+' 76v12',muted,1.4))+
+    text(32,107,'0 V',muted)+dot(160,82,5,sky)+dot(288,82,5,mint)+text(160,107,'5 V',sky)+text(288,107,'10 V',mint)+
+    text(160,48,'예측',sky)+text(288,48,'실측',mint)+path('M160 71v-9h128v9',gold,2)+
+    note(132,'한 칸은 1 V · 두 점 사이는 5칸',gold);
+   d.title='측정값과 예상값 사이의 거리';
+   view('절대오차는 두 점 사이의 거리','실측에서 예측을 빼고 두 값 사이의 거리만 읽어요. 차가 음수여도 절대오차는 음수가 될 수 없어요.',s,145,'|10 − 5| = '+key,[
+    row('예측과 실측','예측 5 V','실측 10 V'),row('차이','10 V − 5 V','5 V'),row('절대오차','차이의 절댓값',key)]);
+   return;
+  }
+  if(kind==='gas'){
+   const [atm,gauge,vol,temp]=values,abs=atm+gauge;
+   const first=row('처음 절대압',atm+' + '+gauge,abs+' kPa');
+   if(p.includes('절반')){
+    const chamber=(x,v,P,half)=>{
+     const piston=half?93:61;
+     return path('M'+x+' 54v79h108V54',sky,2)+path('M'+(x+54)+' 46V'+piston,white,4)+
+      box(x+1,piston,106,5,white,'none',1)+box(x+2,piston+5,104,127-piston,green,'none',1)+
+      cells(12,i=>dot(x+17+24*(i%4),piston+11+Math.floor(i/4)*(half?8:23),2.5,mint))+
+      text(x+54,154,v+' L',sky)+text(x+54,175,P+' kPa',mint);
+    };
+    const s=note(39,'같은 양의 기체 · 온도 '+temp+' K로 일정')+chamber(17,vol,abs,false)+
+     arrow(136,98,184,gold)+chamber(195,vol/2,abs*2,true)+note(197,'부피는 절반, 절대압은 두 배',gold);
+    d.title='온도가 같을 때 압력과 부피';
+    view('피스톤이 내려가면 기체가 더 빽빽해져요','점 개수는 같고 기체가 차지하는 부피만 절반으로 줄었어요. 온도가 같을 때 절대압과 부피의 곱을 유지하려면 압력은 두 배가 돼요. 출발값에 대기압을 더했는지 확인해요.',s,210,abs+' kPa × 2 = '+key,[
+     first,row('부피 변화',vol+' L → '+vol/2+' L','처음의 절반'),row('압력 배수',vol+' ÷ '+vol/2,'2배'),row('새 절대압',abs+' kPa × 2',key)]);
+   }else if(p.includes('330')){
+    const finalT=ask[0],ratio=round(finalT/temp),hot=round(abs*ratio);
+    const col=(x,t,P,c)=>{
+     const h=66*t/finalT;
+     return box(x,56,14,73,slate,muted,7)+box(x+3,129-h,8,h,c,'none',4)+dot(x+7,128,9,c)+
+      text(x+65,80,t+' K',c)+text(x+65,105,P+' kPa',c);
+    };
+    const s=note(41,'부피 '+vol+' L 유지 · 두 압력 모두 절대압')+col(16,temp,abs,sky)+
+     col(193,finalT,hot,gold)+arrow(129,94,177,mint)+text(153,78,'× '+ratio,mint)+
+     note(158,'게이지압으로 읽을 때는 대기압을 빼요.',gold);
+    d.title='온도가 바뀐 뒤 게이지압 구하기';
+    view('절대압에 절대온도의 비를 곱해요','먼저 게이지압에 대기압을 더해 절대압을 구해요. 부피가 같으므로 절대온도(K)가 '+ratio+'배가 되면 절대압도 '+ratio+'배가 돼요. 마지막에 대기압을 한 번 빼요.',s,171,hot+' − '+atm+' = '+key,[
+     first,row('온도비',finalT+' K ÷ '+temp+' K',ratio+'배'),row('새 절대압',abs+' × '+ratio,hot+' kPa'),row('새 게이지압',hot+' − '+atm,key)]);
+   }else{
+    const zero=26+268*atm/abs;
+    const s=note(42,'처음 '+vol+' L · '+temp+' K · 압력 단위 kPa')+
+     path('M26 100H294',white,2)+path('M26 91v18M'+zero+' 91v18M294 91v18',white,2)+
+     box(26,77,zero-26,18,slate,sky,1)+box(zero,77,294-zero,18,green,mint,1)+
+     text((zero+26)/2,69,'대기 '+atm,sky)+text((zero+294)/2,69,'게이지 '+gauge,mint)+
+     text(26,126,'0')+text(zero,126,atm,sky)+text(294,126,abs,mint)+
+     note(152,'절대압의 0은 진공, 게이지의 0은 대기압',gold);
+    d.title='압력의 기준점 비교';
+    view('눈금의 출발점이 달라요','게이지가 0을 가리킬 때도 대기압은 남아 있어요. 진공을 0으로 잡은 눈금에서 대기압만큼 이동한 다음 게이지가 가리키는 값을 더해요.',s,165,atm+' + '+gauge+' = '+key,[
+     row('기준','게이지 0 kPa','절대압 '+atm+' kPa'),row('추가 압력','게이지 눈금',gauge+' kPa'),first]);
+   }
+   return;
+  }
+  if(kind==='weld'&&p.includes('양면')){
+   const [count,mm,pitch]=values,speed=ask[0],one=count*mm,both=one*2,scale=248/((count-1)*pitch+mm);
+   const s=note(42,'비드 한 개 '+mm+' mm · 시작 간격 '+pitch+' mm')+
+    cells(2,i=>{
+     const y=56+i*34;
+     return text(28,y+16,i?'뒷면':'앞면',sky)+path('M56 '+(y+10)+'h248',grid,2)+
+      cells(count,k=>box(56+k*pitch*scale,y,mm*scale,20,green,mint,3)+text(56+(k*pitch+mm/2)*scale,y+15,k+1,mint));
+    })+note(134,'각 면 '+one+' mm · 사이 빈틈 제외',gold)+note(156,'두 면 합계 '+both+' mm · 분당 '+speed+' mm');
+   d.title='실제 용접 길이에서 시간 구하기';
+   view('앞면과 뒷면의 초록색 구간만 합쳐요','비드는 용접한 자국이에요. 비드 사이의 빈틈은 길이에 포함하지 않아요. 두 면의 용접 길이를 분당 이송 거리로 나누면 분이 나오므로 60을 곱해 초로 바꿔요.',s,169,both+' ÷ '+speed+' × 60 = '+key,[
+    row('한 면',mm+' mm × '+count+'개',one+' mm'),row('두 면',one+' mm × 2',both+' mm'),row('걸린 시간',both+' ÷ '+speed+' × 60',key)]);
+   return;
+  }
+  if(kind==='hole'&&p.includes('총체적')){
+   const [outer,pcd,diameter,count]=values,[thick]=ask,r=diameter/2,face=round(3.14*r*r),single=round(face*thick);
+   const radius=50*pcd/outer,rx=8*r,ry=rx/3,height=8*thick;
+   const ellipse=(y,fill,edge)=>'<ellipse cx="215" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+fill+'" stroke="'+edge+'" stroke-width="1.7"/>';
+   const s=note(41,'외경 '+outer+' mm · 피치원 지름 '+pcd+' mm')+
+    dot(66,108,50,slate,sky)+dot(66,108,radius,slate,muted)+cells(count,i=>{
+     const angle=i*2*Math.PI/count;
+     return dot(66+radius*Math.cos(angle),108+radius*Math.sin(angle),50*r/outer,i===0?gold:ink,mint);
+    })+arrow(126,106,162,gold)+
+    ellipse(76+height,green,mint)+box(215-rx,76,rx*2,height,green,'none',0)+
+    path('M'+(215-rx)+' 76v'+height+'M'+(215+rx)+' 76v'+height,mint,1.8)+ellipse(76,amber,gold)+
+    path('M215 76h'+rx,gold,2.5)+dot(215,76,2,gold)+text(215,58,'반지름 '+r+' mm',gold)+
+    path('M253 76h6v'+height+'h-6',sky,2)+text(288,80+height/2,thick+' mm',sky)+
+    text(66,179,'구멍 '+count+'개',mint)+text(225,179,'한 개 확대 · 높이 = 두께',sky)+note(201,'지름 '+diameter+' mm인 원의 넓이 '+face+' mm²');
+   d.title='원기둥 여섯 개의 부피 합하기';
+   view('구멍 하나로 빠진 부분은 원기둥이에요','전체 판이나 구멍 중심을 잇는 피치원의 넓이를 쓰지 않아요. 구멍 지름을 반으로 나눠 원의 넓이를 구한 뒤 판 두께를 곱해요. 같은 구멍 '+count+'개를 합치면 전체 제거 부피예요.',s,214,single+' mm³ × '+count+' = '+key,[
+    row('구멍 반지름',diameter+' mm ÷ 2',r+' mm'),row('단면적','3.14 × '+r+' × '+r,face+' mm²'),row('구멍 하나',face+' × '+thick,single+' mm³'),row('전체 부피',single+' × '+count,key)]);
+   return;
+  }
+  if([541,546].includes(tools.id)&&[4,11,12,13,18,21].includes(j)){
+   const h=tools.id===541?9:10,items=rows.length?rows.map(r=>nums(r.at(-1))):[ask];
+   const durations=items.map(([a,b])=>60-a+b),unit=228/Math.max(...durations),steps=[];
+   let s=note(43,h+'시에서 '+(h+1)+'시 정각까지  +  정각 이후');
+   items.forEach(([a,b],i)=>{
+    const name=items.length===1?'시간':'가나다'[i],y=56+i*52,first=60-a,total=durations[i];
+    s+=text(24,y+13,name,sky)+box(46,y,unit*first,15,sky,'none',1)+box(46+unit*first,y,unit*b,15,gold,'none',1)+
+     text(313,y+13,total+'분',white,13,'end')+note(y+36,h+':'+a+' → '+(h+1)+':00 → '+(h+1)+':'+String(b).padStart(2,'0')+'    '+first+' + '+b+'분');
+    steps.push(row(name+' 계산','(60 − '+a+') + '+b,total+'분'))
+   });
+   const judge={11:'가와 나 중 긴 쪽',12:'세 행 중 최솟값',13:'나행과 기준 '+durations[0]+'분 비교',21:Math.max(...durations)+' − '+Math.min(...durations)}[j];
+   if(judge)steps.push(row('비교',judge,key,'pass'));
+   else steps.splice(0,1,row('정각까지','60 − '+items[0][0],60-items[0][0]+'분'),row('정각 이후',60-items[0][0]+' + '+items[0][1],key,'pass'));
+   view(topic+' · '+(h+1)+'시를 기준으로 나누기','첫 수는 '+h+'시 몇 분인지, 둘째 수는 '+(h+1)+'시 몇 분인지 알려 줘요. 파란색은 정각까지 남은 시간이고 주황색은 정각을 지나 더 기다린 시간이에요.',s,56+52*items.length,(judge||'두 구간의 합')+' → '+key,steps);return
+  }
   switch(kind){
    case 'time':return process();
    case 'flip':case 'pulse':case 'latch':return memory();
@@ -1239,7 +1745,7 @@ const CaseDiagrams=(()=>{
    case 'hole':return flange();
    case 'lot':return quality();
    case 'gear':case 'feed':case 'weld':case 'path':return machine();
-   case 'test':case 'gas':case 'power':case 'heat':case 'project':case 'net':case 'binary':case 'db':case 'layout':return systems();
+   case 'test':case 'power':case 'heat':case 'project':case 'net':case 'binary':case 'db':case 'layout':return systems();
    case 'evidence':case 'talk':return reports();
    default:return trace(id)
   }
